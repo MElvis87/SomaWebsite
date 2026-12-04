@@ -216,15 +216,12 @@ input#themeToggle:checked + .slider::before {
   background:color-mix(in srgb, var(--soma-panel) 88%, var(--soma-blue));
   color:var(--soma-ink);
   cursor:pointer;
-  font-size:0;
   box-shadow:0 8px 20px rgba(15,23,42,.14), inset 0 1px 0 rgba(255,255,255,.35);
   transition:background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
-.soma-account-close::before {
-  content:"\00d7";
-  font-size:1.55rem;
-  font-weight:400;
+.soma-account-close i {
+  font-size:1rem;
   line-height:1;
 }
 

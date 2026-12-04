@@ -137,7 +137,7 @@
     close.className = "soma-account-close";
     close.setAttribute("data-soma-account-close", "true");
     close.setAttribute("aria-label", "Close account settings");
-    close.textContent = "X";
+    close.appendChild(icon("fas fa-times"));
 
     header.appendChild(headingWrap);
     header.appendChild(close);
