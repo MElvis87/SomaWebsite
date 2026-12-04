@@ -207,22 +207,39 @@ input#themeToggle:checked + .slider::before {
 .soma-account-close {
   display:inline-grid;
   flex:0 0 auto;
-  width:38px;
-  height:38px;
+  position:relative;
+  width:40px;
+  height:40px;
   place-items:center;
-  border:1px solid var(--soma-border);
-  border-radius:50%;
-  background:var(--soma-panel);
+  border:1px solid color-mix(in srgb, var(--soma-blue) 24%, var(--soma-border));
+  border-radius:12px;
+  background:color-mix(in srgb, var(--soma-panel) 88%, var(--soma-blue));
   color:var(--soma-ink);
   cursor:pointer;
-  box-shadow:0 5px 16px rgba(15,23,42,.13);
-  transition:transform .18s ease, box-shadow .18s ease;
+  font-size:0;
+  box-shadow:0 8px 20px rgba(15,23,42,.14), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.soma-account-close::before {
+  content:"\00d7";
+  font-size:1.55rem;
+  font-weight:400;
+  line-height:1;
 }
 
 .soma-account-close:hover,
 .soma-account-close:focus-visible {
-  transform:translateY(-1px);
-  box-shadow:0 8px 20px rgba(15,23,42,.18);
+  border-color:var(--soma-blue);
+  background:var(--soma-blue);
+  color:#fff;
+  transform:translateY(-2px) scale(1.03);
+  box-shadow:0 12px 24px color-mix(in srgb, var(--soma-blue) 28%, transparent);
+}
+
+.soma-account-close:focus-visible {
+  outline:3px solid color-mix(in srgb, var(--soma-blue) 28%, transparent);
+  outline-offset:2px;
 }
 
 .soma-account-body {
