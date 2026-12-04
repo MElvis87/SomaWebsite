@@ -215,6 +215,48 @@
     colorField.appendChild(colors);
     body.appendChild(colorField);
 
+    var security = document.createElement("section");
+    security.className = "soma-account-security";
+    var securityTitle = document.createElement("h4");
+    securityTitle.textContent = "Account security";
+    var securityHint = document.createElement("p");
+    securityHint.textContent = "Update your password or permanently remove your account.";
+    var securityActions = document.createElement("div");
+    securityActions.className = "soma-account-security-actions";
+    var changePassword = document.createElement("button");
+    changePassword.type = "button";
+    changePassword.className = "soma-account-secondary";
+    changePassword.id = "somaAccountChangePassword";
+    changePassword.appendChild(icon("fas fa-key"));
+    changePassword.appendChild(document.createTextNode("Reset password"));
+    var deleteAccount = document.createElement("button");
+    deleteAccount.type = "button";
+    deleteAccount.className = "soma-account-delete";
+    deleteAccount.id = "somaAccountDelete";
+    deleteAccount.appendChild(icon("fas fa-trash-alt"));
+    deleteAccount.appendChild(document.createTextNode("Delete account"));
+    securityActions.appendChild(changePassword);
+    securityActions.appendChild(deleteAccount);
+
+    var passwordFields = document.createElement("div");
+    passwordFields.className = "soma-account-confirmation";
+    passwordFields.id = "somaAccountPasswordFields";
+    passwordFields.hidden = true;
+    passwordFields.innerHTML = '<label class="soma-account-field"><span class="soma-account-label">Current password</span><input class="soma-account-input" id="somaAccountCurrentPassword" type="password" autocomplete="current-password"></label><label class="soma-account-field"><span class="soma-account-label">New password</span><input class="soma-account-input" id="somaAccountNewPassword" type="password" minlength="8" autocomplete="new-password"></label><label class="soma-account-field"><span class="soma-account-label">Confirm new password</span><input class="soma-account-input" id="somaAccountConfirmPassword" type="password" minlength="8" autocomplete="new-password"></label><button class="soma-account-save" id="somaAccountSavePassword" type="button">Save new password</button>';
+
+    var deleteFields = document.createElement("div");
+    deleteFields.className = "soma-account-confirmation soma-account-delete-confirmation";
+    deleteFields.id = "somaAccountDeleteFields";
+    deleteFields.hidden = true;
+    deleteFields.innerHTML = '<p>This permanently deletes your account, settings, and profile image. This cannot be undone.</p><label class="soma-account-field"><span class="soma-account-label">Password</span><input class="soma-account-input" id="somaAccountDeletePassword" type="password" autocomplete="current-password"></label><label class="soma-account-field"><span class="soma-account-label">Type DELETE to confirm</span><input class="soma-account-input" id="somaAccountDeleteConfirmation" type="text" autocomplete="off"></label><button class="soma-account-delete" id="somaAccountConfirmDelete" type="button">Permanently delete account</button>';
+
+    security.appendChild(securityTitle);
+    security.appendChild(securityHint);
+    security.appendChild(securityActions);
+    security.appendChild(passwordFields);
+    security.appendChild(deleteFields);
+    body.appendChild(security);
+
     var actions = document.createElement("div");
     actions.className = "soma-account-actions";
     var deactivate = document.createElement("button");

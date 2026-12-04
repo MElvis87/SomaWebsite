@@ -326,11 +326,71 @@ export async function onRequest(context) {
       return json({ user: await currentUser(request, env) });
     }
 
+    if (path === "account/password" && method === "PATCH") {
+      const input = await body(request);
+      const currentPassword = String(input.currentPassword || "");
+      const newPassword = String(input.newPassword || "");
+
+      if (!currentPassword || newPassword.length < 8) {
+        return json({ error: "Enter your current password and a new password of at least 8 characters." }, 400);
+      }
+
+      const row = await env.DB.prepare(`
+        SELECT password_hash, password_salt FROM users WHERE id = ? AND status = 'active'
+      `).bind(user.id).first();
+
+      if (!row || !equalValues(await passwordHash(currentPassword, row.password_salt), row.password_hash)) {
+        return json({ error: "Your current password is incorrect." }, 401);
+      }
+
+      if (equalValues(await passwordHash(newPassword, row.password_salt), row.password_hash)) {
+        return json({ error: "Choose a new password that differs from your current password." }, 400);
+      }
+
+      const salt = base64Url(crypto.getRandomValues(new Uint8Array(16)));
+      await env.DB.prepare(`
+        UPDATE users SET password_hash = ?, password_salt = ?, updated_at = ? WHERE id = ?
+      `).bind(
+        await passwordHash(newPassword, salt),
+        salt,
+        new Date().toISOString(),
+        user.id
+      ).run();
+
+      return json({ ok: true });
+    }
+
     if (path === "account/deactivate" && method === "POST") {
       await env.DB.prepare(`
         UPDATE users SET status = 'inactive', updated_at = ? WHERE id = ?
       `).bind(new Date().toISOString(), user.id).run();
 
+      return json({ ok: true }, 200, { "set-cookie": clearSessionCookie() });
+    }
+
+    if (path === "account" && method === "DELETE") {
+      const input = await body(request);
+      const password = String(input.password || "");
+      const confirmation = String(input.confirmation || "").trim().toUpperCase();
+
+      if (confirmation !== "DELETE") {
+        return json({ error: "Type DELETE to confirm permanent account deletion." }, 400);
+      }
+
+      const row = await env.DB.prepare(`
+        SELECT password_hash, password_salt, avatar_url FROM users WHERE id = ? AND status = 'active'
+      `).bind(user.id).first();
+
+      if (!row || !equalValues(await passwordHash(password, row.password_salt), row.password_hash)) {
+        return json({ error: "Your password is incorrect." }, 401);
+      }
+
+      const avatarBase = env.ASSET_BASE ? `${env.ASSET_BASE.replace(/\/$/, "")}/` : "";
+      if (env.AVATARS && avatarBase && row.avatar_url && row.avatar_url.startsWith(avatarBase)) {
+        await env.AVATARS.delete(row.avatar_url.slice(avatarBase.length));
+      }
+
+      await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id).run();
       return json({ ok: true }, 200, { "set-cookie": clearSessionCookie() });
     }
 

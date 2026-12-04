@@ -274,6 +274,62 @@
     applyGuestState();
   }
 
+  function toggleAccountPanel(id, focusId) {
+    var panel = document.getElementById(id);
+    if (!panel) return;
+    var otherId = id === "somaAccountPasswordFields" ? "somaAccountDeleteFields" : "somaAccountPasswordFields";
+    var other = document.getElementById(otherId);
+    if (other) other.hidden = true;
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden && focusId) {
+      window.setTimeout(function () {
+        var input = document.getElementById(focusId);
+        if (input) input.focus();
+      }, 0);
+    }
+  }
+
+  async function handlePasswordChange() {
+    var currentPassword = document.getElementById("somaAccountCurrentPassword").value;
+    var newPassword = document.getElementById("somaAccountNewPassword").value;
+    var confirmPassword = document.getElementById("somaAccountConfirmPassword").value;
+    if (newPassword !== confirmPassword) {
+      accountStatus("Your new passwords do not match.");
+      return;
+    }
+
+    accountStatus("Updating password...");
+    await apiRequest("/api/account/password", {
+      method: "PATCH",
+      body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword })
+    });
+    document.getElementById("somaAccountCurrentPassword").value = "";
+    document.getElementById("somaAccountNewPassword").value = "";
+    document.getElementById("somaAccountConfirmPassword").value = "";
+    document.getElementById("somaAccountPasswordFields").hidden = true;
+    accountStatus("Password updated successfully.");
+  }
+
+  async function handleAccountDeletion() {
+    if (!state.user) {
+      accountStatus("Please sign in before deleting an account.");
+      return;
+    }
+
+    accountStatus("Deleting account...");
+    await apiRequest("/api/account", {
+      method: "DELETE",
+      body: JSON.stringify({
+        password: document.getElementById("somaAccountDeletePassword").value,
+        confirmation: document.getElementById("somaAccountDeleteConfirmation").value
+      })
+    });
+    storeToken("");
+    storeSettings(null);
+    closeAccountModal();
+    applyGuestState();
+  }
+
   async function handleLogout(event) {
     if (event) event.preventDefault();
     try {
@@ -370,6 +426,30 @@ if (preview && data.user && data.user.settings && data.user.settings.avatar) {
     }, true);
 
     document.addEventListener("click", function (event) {
+      if (event.target.closest("#somaAccountChangePassword")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        toggleAccountPanel("somaAccountPasswordFields", "somaAccountCurrentPassword");
+        return;
+      }
+      if (event.target.closest("#somaAccountDelete")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        toggleAccountPanel("somaAccountDeleteFields", "somaAccountDeletePassword");
+        return;
+      }
+      if (event.target.closest("#somaAccountSavePassword")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        handlePasswordChange().catch(function (error) { accountStatus(error.message); });
+        return;
+      }
+      if (event.target.closest("#somaAccountConfirmDelete")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        handleAccountDeletion().catch(function (error) { accountStatus(error.message); });
+        return;
+      }
       if (event.target.closest("#somaAccountDeactivate")) {
         event.preventDefault();
         event.stopImmediatePropagation();

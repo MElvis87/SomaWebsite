@@ -354,6 +354,78 @@ input#themeToggle:checked + .slider::before {
   color:var(--danger, #e11d48);
 }
 
+.soma-account-security {
+  display:grid;
+  gap:.65rem;
+  padding:1rem;
+  border:1px solid var(--soma-border);
+  border-radius:12px;
+  background:rgba(37,99,235,.04);
+}
+
+.soma-account-security h4,
+.soma-account-security p {
+  margin:0;
+}
+
+.soma-account-security h4 {
+  color:var(--soma-ink);
+  font-size:1rem;
+  font-weight:850;
+}
+
+.soma-account-security p {
+  color:var(--muted-text);
+  font-size:.86rem;
+}
+
+.soma-account-security-actions,
+.soma-account-confirmation {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.6rem;
+  align-items:center;
+}
+
+.soma-account-confirmation {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  padding-top:.25rem;
+}
+
+.soma-account-confirmation > :last-child {
+  justify-self:start;
+}
+
+.soma-account-secondary,
+.soma-account-delete {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45rem;
+  min-height:40px;
+  padding:.58rem .82rem;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:800;
+}
+
+.soma-account-secondary {
+  border:1px solid var(--soma-border);
+  background:var(--soma-panel);
+  color:var(--soma-ink);
+}
+
+.soma-account-delete {
+  border:1px solid rgba(225,29,72,.42);
+  background:rgba(225,29,72,.1);
+  color:var(--danger, #e11d48);
+}
+
+.soma-account-delete-confirmation {
+  grid-template-columns:1fr;
+}
+
 .soma-account-status {
   min-height:1.3rem;
   margin:0 1.2rem 1.15rem;
@@ -408,6 +480,10 @@ body[data-theme="dark"] .soma-account-avatar-row {
 
   .soma-account-status {
     margin:0 1rem 1rem;
+  }
+
+  .soma-account-confirmation {
+    grid-template-columns:1fr;
   }
 }
 

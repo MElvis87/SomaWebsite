@@ -56,7 +56,7 @@ function corsForLocalDevelopment(req, res, next) {
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
   if (req.method === "OPTIONS") {
     res.status(204).end();
     return;
@@ -266,6 +266,50 @@ app.post("/api/account/deactivate", authOptional, authRequired, async (req, res)
     { _id: req.user._id },
     { $set: { status: "deactivated", deactivatedAt: new Date(), updatedAt: new Date() } }
   );
+  res.json({ ok: true });
+});
+
+app.patch("/api/account/password", authOptional, authRequired, async (req, res) => {
+  const currentPassword = String(req.body.currentPassword || "");
+  const newPassword = String(req.body.newPassword || "");
+  if (!currentPassword || newPassword.length < 8) {
+    res.status(400).json({ error: "Enter your current password and a new password of at least 8 characters." });
+    return;
+  }
+
+  if (!await bcrypt.compare(currentPassword, req.user.passwordHash)) {
+    res.status(401).json({ error: "Your current password is incorrect." });
+    return;
+  }
+
+  if (await bcrypt.compare(newPassword, req.user.passwordHash)) {
+    res.status(400).json({ error: "Choose a new password that differs from your current password." });
+    return;
+  }
+
+  const users = await usersCollection();
+  await users.updateOne(
+    { _id: req.user._id },
+    { $set: { passwordHash: await bcrypt.hash(newPassword, 12), updatedAt: new Date() } }
+  );
+  res.json({ ok: true });
+});
+
+app.delete("/api/account", authOptional, authRequired, async (req, res) => {
+  const password = String(req.body.password || "");
+  const confirmation = String(req.body.confirmation || "").trim().toUpperCase();
+  if (confirmation !== "DELETE") {
+    res.status(400).json({ error: "Type DELETE to confirm permanent account deletion." });
+    return;
+  }
+
+  if (!await bcrypt.compare(password, req.user.passwordHash)) {
+    res.status(401).json({ error: "Your password is incorrect." });
+    return;
+  }
+
+  const users = await usersCollection();
+  await users.deleteOne({ _id: req.user._id });
   res.json({ ok: true });
 });
 
