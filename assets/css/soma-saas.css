@@ -1214,6 +1214,15 @@ body[data-theme="dark"]::before,[data-theme="dark"] body::before {
   --soma-hero-model-radius:16px;
 }
 
+@media (min-width:992px) {
+  .hero-section-redesigned .hero-gif-container,
+  .hero-section-redesigned .hero-gif-wrapper,
+  .hero-section-redesigned model-viewer.hero-lottie-animation {
+    border-radius:var(--soma-hero-model-radius)!important;
+    overflow:hidden!important;
+  }
+}
+
 @media (max-width:767.98px) {
   .hero-section-redesigned .cta-section {
     padding:var(--soma-hero-model-inset)!important;
