@@ -342,22 +342,7 @@
     applyGuestState();
   }
 
-  function openSettingsFromDropdown(event) {
-    var item = event.target.closest(".profile-dropdown .dropdown-item");
-    if (!item || !/\bSettings\b/i.test(item.textContent || "")) return false;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    var account = Array.prototype.slice.call(document.querySelectorAll(".profile-dropdown .dropdown-item")).find(function (candidate) {
-      return /\bAccount\b/i.test(candidate.textContent || "");
-    });
-    if (account) account.click();
-    return true;
-  }
-
   function handleDropdownAction(event) {
-    if (openSettingsFromDropdown(event)) return;
-
     var item = event.target.closest(".profile-dropdown .dropdown-item");
     if (!item) return;
     if (/\bLogout\b/i.test(item.textContent || "")) {
