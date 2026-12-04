@@ -1207,3 +1207,39 @@ body[data-theme="dark"]::before,[data-theme="dark"] body::before {
 @media (prefers-reduced-motion:reduce) {
   body::before { animation:none!important; background-position:50% 50% }
 }
+
+/* Homepage hero: keep the 3D canvas close to the outer hero border on phones. */
+@media (max-width:767.98px) {
+  .hero-section-redesigned .cta-section {
+    padding:8px!important;
+  }
+
+  .hero-section-redesigned .cta-section > .container {
+    width:100%!important;
+    max-width:none!important;
+    padding:0!important;
+  }
+
+  .hero-section-redesigned .cta-section > .container > .row {
+    --bs-gutter-x:0;
+    --bs-gutter-y:0;
+    margin:0!important;
+  }
+
+  .hero-section-redesigned .cta-section > .container > .row > .col-lg-6 {
+    padding-left:0!important;
+    padding-right:0!important;
+  }
+
+  .hero-section-redesigned .hero-gif-container,
+  .hero-section-redesigned .hero-gif-wrapper,
+  .hero-section-redesigned model-viewer.hero-lottie-animation {
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+
+  .hero-section-redesigned .hero-content {
+    padding:1.25rem .5rem .5rem!important;
+  }
+}
