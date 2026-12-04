@@ -485,6 +485,19 @@ body[data-theme="dark"] .soma-account-avatar-row {
   .soma-account-confirmation {
     grid-template-columns:1fr;
   }
+
+  .soma-account-security-actions {
+    flex-wrap:nowrap;
+  }
+
+  .soma-account-security-actions .soma-account-secondary,
+  .soma-account-security-actions .soma-account-delete {
+    flex:1 1 0;
+    min-width:0;
+    padding:.55rem .4rem;
+    font-size:.78rem;
+    white-space:nowrap;
+  }
 }
 
 @media (min-width:992px) {
