@@ -1211,6 +1211,7 @@ body[data-theme="dark"]::before,[data-theme="dark"] body::before {
 /* Homepage hero: keep the 3D canvas close to the outer hero border on phones. */
 :root {
   --soma-hero-model-inset:8px;
+  --soma-hero-model-radius:16px;
 }
 
 @media (max-width:767.98px) {
@@ -1241,6 +1242,8 @@ body[data-theme="dark"]::before,[data-theme="dark"] body::before {
     width:100%!important;
     margin:0!important;
     padding:0!important;
+    border-radius:var(--soma-hero-model-radius)!important;
+    overflow:hidden!important;
   }
 
   .hero-section-redesigned .hero-content {
