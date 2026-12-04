@@ -185,6 +185,10 @@ input#themeToggle:checked + .slider::before {
   gap:1rem;
   padding:1.15rem 1.2rem .95rem;
   border-bottom:1px solid var(--soma-border);
+  position:sticky;
+  top:0;
+  z-index:3;
+  background:var(--soma-panel);
 }
 
 .soma-account-title {
@@ -211,6 +215,14 @@ input#themeToggle:checked + .slider::before {
   background:var(--soma-panel);
   color:var(--soma-ink);
   cursor:pointer;
+  box-shadow:0 5px 16px rgba(15,23,42,.13);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+
+.soma-account-close:hover,
+.soma-account-close:focus-visible {
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(15,23,42,.18);
 }
 
 .soma-account-body {
