@@ -88,7 +88,8 @@
         email: document.getElementById("customerEmail").value
       });
       var link = new URL(data.link);
-      if (link.protocol !== "https:" || link.hostname !== "checkout.flutterwave.com") throw new Error("The checkout address could not be validated.");
+      var checkoutHosts = ["checkout.flutterwave.com", "checkout-v2.dev-flutterwave.com"];
+      if (link.protocol !== "https:" || !checkoutHosts.includes(link.hostname) || link.username || link.password || link.port) throw new Error("The checkout address could not be validated.");
       window.location.assign(link.href);
     } catch (error) {
       message(error.message, "error");

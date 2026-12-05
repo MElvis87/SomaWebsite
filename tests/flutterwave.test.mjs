@@ -46,6 +46,24 @@ test("bad customer details and untrusted checkout addresses are rejected", async
   await assert.rejects(createCheckout(customer, env, async () => new Response("bad gateway", { status: 502 })), { status: 503 });
 });
 
+test("hosted checkout accepts the sandbox host returned by Flutterwave's test API", async () => {
+  const link = "https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/test";
+  const result = await createCheckout(customer, env, async () => response({ link }));
+  assert.equal(result.link, link);
+});
+
+test("checkout rejects insecure URLs, lookalike hosts and unexpected credentials or ports", async () => {
+  for (const link of [
+    "http://checkout-v2.dev-flutterwave.com/pay/test",
+    "https://checkout-v2.dev-flutterwave.com.attacker.example/pay/test",
+    "https://attacker.example/?next=https://checkout-v2.dev-flutterwave.com",
+    "https://user:password@checkout-v2.dev-flutterwave.com/pay/test",
+    "https://checkout-v2.dev-flutterwave.com:8443/pay/test"
+  ]) {
+    await assert.rejects(createCheckout(customer, env, async () => response({ link })), { status: 503 });
+  }
+});
+
 test("gateway authentication and validation errors remain distinguishable without exposing keys", async () => {
   await assert.rejects(createCheckout(customer, env, async () => new Response("Unauthorized", { status: 401 })),
     error => error.status === 503 && /rejected the configured test key/.test(error.message));
@@ -68,7 +86,8 @@ async function paymentPage(query, api) {
     return elements.get(id);
   };
   const body = { setAttribute(name, value) { this[name] = value; }, removeAttribute(name) { delete this[name]; }, getAttribute(name) { return this[name]; } };
-  const location = { protocol: "http:", pathname: "/payment.html", search: query, assign() {} };
+  const navigations = [];
+  const location = { protocol: "http:", pathname: "/payment.html", search: query, assign(url) { navigations.push(url); } };
   const context = {
     document: { body, getElementById: element }, location,
     window: { location, history: { replaceState() {} } },
@@ -80,8 +99,26 @@ async function paymentPage(query, api) {
   };
   vm.runInNewContext(await readFile(new URL("../assets/js/soma-payment.js", import.meta.url), "utf8"), context);
   await new Promise(resolve => setImmediate(resolve));
-  return { element, body };
+  return { element, body, navigations };
 }
+
+test("payment form redirects to either official checkout host and blocks lookalikes", async () => {
+  for (const host of ["checkout.flutterwave.com", "checkout-v2.dev-flutterwave.com", "checkout-v2.dev-flutterwave.com.attacker.example"]) {
+    const link = "https://" + host + "/v3/hosted/pay/test";
+    const page = await paymentPage("", async url => url.endsWith("config")
+      ? { ready: true, sandbox: true, plan: PREMIUM } : { link });
+    page.element("customerName").value = customer.name;
+    page.element("customerEmail").value = customer.email;
+    await page.element("paymentForm").events.submit({ preventDefault() {} });
+    if (host.endsWith("attacker.example")) {
+      assert.deepEqual(page.navigations, []);
+      assert.equal(page.element("paymentStatus").dataset.state, "error");
+      assert.equal(page.element("payButton").disabled, false);
+    } else {
+      assert.deepEqual(page.navigations, [link]);
+    }
+  }
+});
 
 test("payment UI disables checkout when the server is not configured", async () => {
   const page = await paymentPage("", async () => ({ ready: false, sandbox: true, plan: PREMIUM }));
