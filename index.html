@@ -3160,6 +3160,28 @@ html, body {
     </style>
     <link rel="stylesheet" href="assets/css/soma-modern.css">
     <link rel="stylesheet" href="assets/css/soma-saas.css">
+    <style>
+        /* The existing hero styles remain the dark theme. */
+        body:not([data-theme="dark"]) .hero-section-redesigned .cta-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e8f2fb 56%, #ccfbf1 100%) !important;
+            color: #0f172a;
+            border-color: rgba(15, 118, 110, 0.18);
+        }
+
+        body:not([data-theme="dark"]) .hero-section-redesigned .hero-main-title {
+            color: #0f172a;
+        }
+
+        body:not([data-theme="dark"]) .hero-section-redesigned .hero-description {
+            color: #475569 !important;
+        }
+
+        body:not([data-theme="dark"]) .hero-section-redesigned .hero-highlight {
+            background: linear-gradient(90deg, #1d4ed8, #0f766e);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+    </style>
     <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.5/dist/dotlottie-wc.js" type="module"></script>
     <script type="module">
         import { ModelViewerElement } from "./assets/js/model-viewer.min.js";
