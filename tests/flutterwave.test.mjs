@@ -42,8 +42,19 @@ test("bad customer details and untrusted checkout addresses are rejected", async
   await assert.rejects(createCheckout(null, env), { status: 400 });
   await assert.rejects(verifyCheckout(null, env), { status: 400 });
   await assert.rejects(createCheckout({ name: "", email: "bad" }, env), { status: 400 });
-  await assert.rejects(createCheckout(customer, env, async () => response({ link: "https://example.com/pay" })), { status: 502 });
-  await assert.rejects(createCheckout(customer, env, async () => new Response("bad gateway", { status: 502 })), { status: 502 });
+  await assert.rejects(createCheckout(customer, env, async () => response({ link: "https://example.com/pay" })), { status: 503 });
+  await assert.rejects(createCheckout(customer, env, async () => new Response("bad gateway", { status: 502 })), { status: 503 });
+});
+
+test("gateway authentication and validation errors remain distinguishable without exposing keys", async () => {
+  await assert.rejects(createCheckout(customer, env, async () => new Response("Unauthorized", { status: 401 })),
+    error => error.status === 503 && /rejected the configured test key/.test(error.message));
+  await assert.rejects(createCheckout(customer, env, async () => new Response(JSON.stringify({ status: "error", message: "Currency is not supported" }), { status: 400 })),
+    error => error.status === 422 && /Currency is not supported/.test(error.message));
+  await assert.rejects(createCheckout(customer, env, async () => new Response(JSON.stringify({ status: "error", message: "Invalid key " + env.FLW_SECRET_KEY }), { status: 400 })),
+    error => error.status === 422 && !error.message.includes(env.FLW_SECRET_KEY) && error.message.includes("[redacted]"));
+  await assert.rejects(createCheckout(customer, env, async () => { throw new Error("network failure"); }),
+    error => error.status === 503 && /Could not connect/.test(error.message));
 });
 
 // Exercise the actual browser script without making network requests or storing user data.
@@ -62,7 +73,10 @@ async function paymentPage(query, api) {
     document: { body, getElementById: element }, location,
     window: { location, history: { replaceState() {} } },
     localStorage: { getItem() { return "light"; }, setItem() {} }, URL, URLSearchParams, AbortSignal,
-    fetch: async (url, options) => new Response(JSON.stringify(await api(url, options)), { headers: { "Content-Type": "application/json" } })
+    fetch: async (url, options) => {
+      const result = await api(url, options);
+      return result instanceof Response ? result : new Response(JSON.stringify(result), { headers: { "Content-Type": "application/json" } });
+    }
   };
   vm.runInNewContext(await readFile(new URL("../assets/js/soma-payment.js", import.meta.url), "utf8"), context);
   await new Promise(resolve => setImmediate(resolve));
@@ -73,6 +87,13 @@ test("payment UI disables checkout when the server is not configured", async () 
   const page = await paymentPage("", async () => ({ ready: false, sandbox: true, plan: PREMIUM }));
   assert.equal(page.element("payButton").disabled, true);
   assert.match(page.element("paymentStatus").textContent, /being set up/);
+});
+
+test("a plain-text edge gateway error is not misreported as missing deployment", async () => {
+  const page = await paymentPage("", async () => new Response("error code: 502", { status: 502 }));
+  assert.equal(page.element("payButton").disabled, true);
+  assert.match(page.element("paymentStatus").textContent, /temporarily unavailable \(HTTP 502\)/);
+  assert.doesNotMatch(page.element("paymentStatus").textContent, /npm start|deploy/);
 });
 
 test("a successful redirect parameter alone never shows a verified payment", async () => {

@@ -35,14 +35,17 @@
     try {
       response = await fetch("/api/payments/" + path, {
         method: input ? "POST" : "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
         ...(input ? { body: JSON.stringify(input) } : {}),
         signal: AbortSignal.timeout(30000)
       });
     } catch (_) { throw new Error("Could not reach the payment server. Check your connection and try again."); }
     var data;
     try { data = await response.json(); } catch (_) {
-      throw new Error("The payment API is unavailable. Run Soma with npm start, or deploy its Cloudflare Pages Functions.");
+      if (response.status >= 500) {
+        throw new Error("Checkout is temporarily unavailable (HTTP " + response.status + "). Please try again shortly.");
+      }
+      throw new Error("Checkout returned an unexpected response (HTTP " + response.status + "). Please contact support if this continues.");
     }
     if (!response.ok) throw new Error(data.error || "The payment request failed. Please try again.");
     return data;
