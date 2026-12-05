@@ -168,6 +168,21 @@ app.use(corsForLocalDevelopment);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));
 
+// The same sandbox payment implementation is used by Cloudflare Pages.
+app.use("/api/payments", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const payments = await import("./lib/flutterwave.mjs");
+    const env = { ...process.env, APP_BASE_URL: process.env.APP_BASE_URL || "http://localhost:" + PORT };
+    if (req.method === "GET" && req.path === "/config") return res.json(payments.paymentConfig(env));
+    if (req.method === "POST" && req.path === "/checkout") return res.json(await payments.createCheckout(req.body, env));
+    if (req.method === "POST" && req.path === "/verify") return res.json(await payments.verifyCheckout(req.body, env));
+    return res.status(404).json({ error: "Payment route not found." });
+  } catch (error) {
+    return res.status(error.status || 500).json({ error: error.status ? error.message : "The payment service is temporarily unavailable." });
+  }
+});
+
 app.get("/api/health", async (req, res) => {
   try {
     await client().db("admin").command({ ping: 1 });

@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "check": "node --check server.js && node --check assets/js/soma-auth-client.js && node --check assets/js/soma-account-settings.js"
+    "check": "node --check server.js && node --check assets/js/soma-auth-client.js && node --check assets/js/soma-account-settings.js && node --check assets/js/soma-payment.js && node --check lib/flutterwave.mjs",
+    "test:payments": "node --test tests/flutterwave.test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

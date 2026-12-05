@@ -1,5 +1,58 @@
 # Soma 3D Education — Project and Chatbot Guide
 
+## Flutterwave sandbox checkout
+
+The homepage Premium star, pricing button and lower Premium call to action link to `payment.html`. The page reflects the homepage's **$2.99 USD/month** plan and benefits. This integration uses **Flutterwave v3 hosted Checkout**. It accepts **test secret keys only** and makes a single mock payment for one month; it does not create a recurring subscription or change account access.
+
+### Flutterwave account setup
+
+1. Create/sign in to your [Flutterwave dashboard](https://app.flutterwave.com/) and switch to **Test mode**.
+2. In the dashboard's API settings, obtain your **v3 test secret key**, starting with `FLWSECK_TEST-`. This integration uses hosted Checkout, so no public key or encryption key is needed. Do not use v4 OAuth client credentials.
+3. Keep the key on the server. Never paste it into HTML, browser JavaScript, chat, or a committed file.
+
+### Run locally with Node
+
+Use Node 20 or later. Add the following to the existing root `.env` (a placeholder-only template is provided in `.env.payments.example`):
+
+```dotenv
+FLW_SECRET_KEY=FLWSECK_TEST-your-test-secret-key
+APP_BASE_URL=http://localhost:3000
+```
+
+Run `npm install` if dependencies are missing, then `npm start`. Open **http://localhost:3000/index.html** and click the star, or open **http://localhost:3000/payment.html**. Use `localhost`, not a file URL or `127.0.0.1`, for Flutterwave checkout. The payment routes do not require MongoDB, but account registration/sign-in still require the existing database and authentication settings. Restart the server after changing `.env`.
+
+### Cloudflare Pages setup
+
+The repository also includes `functions/api/payments/[[path]].js`, backed by the same shared implementation as Node. In your **Cloudflare Pages project → Settings → Variables and Secrets**, add:
+
+- `FLW_SECRET_KEY` as an encrypted **secret**, with your Flutterwave test secret key.
+- `APP_BASE_URL` as your exact HTTPS site origin, such as `https://your-project.pages.dev` or your custom domain, with no page path.
+
+Configure the relevant production/preview environment and redeploy for the bindings to take effect. Preview checkout must return to the same origin where you opened the page. Do not put the secret in `wrangler.toml`. For local Pages development, use ignored `.dev.vars` with the same values and the actual `http://localhost:<port>` origin.
+
+### Make a mock payment
+
+Enter your name and email on the payment page, then click **Pay $2.99 · Test payment**. Flutterwave hosts the card form. From its [official test-card list](https://developer.flutterwave.com/docs/testing), a PIN-authentication success card is:
+
+- Card: `5531886652142950`
+- Expiry: `09/32`
+- CVV: `564`
+- PIN: `3310`
+- OTP: `12345`
+
+Use only test card details. Check the official list if Flutterwave updates them. Try success, cancellation and failure; the official testing page also describes failure scenarios. Your test transactions appear in the Flutterwave test dashboard. USD card availability depends on your Flutterwave account configuration; if checkout rejects the currency, check your account's USD card collection settings. Do not silently change the checkout currency without updating the homepage price and server plan together.
+
+On return, the server verifies the transaction's successful status, ID, signed order reference, amount, currency and customer email. A forged `status=successful` URL cannot confirm a payment. Orders expire after 24 hours; the hosted checkout session lasts 30 minutes. Verification can be retried safely. The page has no card fields and never receives card details. Test receipts follow Flutterwave's test-mode email delivery rules.
+
+### Current scope and validation
+
+- API routes: `GET /api/payments/config`, `POST /api/payments/checkout`, `POST /api/payments/verify`.
+- Shared server logic: `lib/flutterwave.mjs`. Frontend: `payment.html`, `assets/css/soma-payment.css`, `assets/js/soma-payment.js`.
+- Run `npm run check` and `npm run test:payments`. Automated tests use mocked gateway responses and never contact Flutterwave.
+- No payment ledger, webhook fulfilment, automatic renewal or paid entitlement enforcement is introduced. Account creation still follows the site's existing behavior, which currently creates Premium accounts without checking payment. Before accepting real payments, implement persisted orders tied to users, idempotent verified fulfilment/webhooks, subscription lifecycle and entitlement enforcement. This sandbox deliberately rejects live keys.
+
+Official references: [Hosted Checkout](https://developer.flutterwave.com/docs/collections-inflow/flutterwave-standard), [API keys](https://developer.flutterwave.com/docs/authentication), [Transaction verification](https://developer.flutterwave.com/docs/transaction-verification), [Test cards](https://developer.flutterwave.com/docs/testing).
+
 ## What this project is
 
 Soma 3D Education is a browser-based learning website. Its central experience is a set of subject pages organized into expandable learning modules. Modules can include written study notes and embedded interactive 3D models. The site also has account registration and sign-in, profile settings, and a homepage that links to the subjects.

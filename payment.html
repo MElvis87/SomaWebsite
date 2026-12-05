@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Go Premium · Soma Orbit</title>
+    <link rel="icon" href="assets/images/favicon.png">
+    <link rel="stylesheet" href="assets/css/soma-payment.css">
+    <script src="assets/js/soma-payment.js" defer></script>
+</head>
+<body>
+    <header class="payment-nav">
+        <a href="index.html" aria-label="Soma Orbit homepage"><img src="assets/images/logo.png" alt="Soma Orbit" width="126" height="36"></a>
+        <nav aria-label="Page navigation">
+            <a href="index.html#pricing">Compare plans</a>
+            <button id="paymentThemeToggle" class="theme-button" type="button" aria-label="Switch to dark mode">Dark mode</button>
+        </nav>
+    </header>
+    <main>
+        <a class="back-link" href="index.html">← Back to learning</a>
+        <div class="payment-heading">
+            <span class="eyebrow">A little upgrade. More room to learn.</span>
+            <h1>Make learning <span>yours.</span></h1>
+            <p>All the 3D exploration you love, with a more personal Soma experience.</p>
+        </div>
+
+        <div class="payment-layout">
+            <section class="benefits-card" aria-labelledby="benefitsTitle">
+                <div class="plan-label"><span aria-hidden="true">★</span> SOMA PREMIUM</div>
+                <h2 id="benefitsTitle">Your curiosity, without limits.</h2>
+                <p class="muted">Everything in Free, plus the extras in our homepage Premium plan.</p>
+                <div class="benefit-grid">
+                    <div><span class="benefit-icon" aria-hidden="true">◎</span><h3>Your own space</h3><p>Account setup and personalisation to make Soma feel like you.</p></div>
+                    <div><span class="benefit-icon" aria-hidden="true">◇</span><h3>Explore every subject</h3><p>All subjects and access to all 3D models, in one place.</p></div>
+                    <div><span class="benefit-icon" aria-hidden="true">↧</span><h3>Take models with you</h3><p>Model downloads included in the Premium plan.</p></div>
+                    <div><span class="benefit-icon" aria-hidden="true">✦</span><h3>Stay in your flow</h3><p>No ads, plus priority support and community support.</p></div>
+                </div>
+                <div class="comparison-wrap">
+                    <table>
+                        <caption>What changes when you upgrade?</caption>
+                        <thead><tr><th scope="col">Included</th><th scope="col">Free</th><th scope="col">Premium</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Access to all 3D models</th><td>Yes</td><td>Yes</td></tr>
+                            <tr><th scope="row">Community support</th><td>Yes</td><td>Yes</td></tr>
+                            <tr><th scope="row">Personal account &amp; personalisation</th><td>No</td><td>Yes</td></tr>
+                            <tr><th scope="row">All subjects</th><td>No</td><td>Yes</td></tr>
+                            <tr><th scope="row">Model downloads</th><td>No</td><td>Yes</td></tr>
+                            <tr><th scope="row">Ad-free learning</th><td>No</td><td>Yes</td></tr>
+                            <tr><th scope="row">Priority support</th><td>No</td><td>Yes</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <aside class="checkout-card" aria-labelledby="checkoutTitle">
+                <div class="sandbox-badge"><span aria-hidden="true">●</span> Test mode</div>
+                <h2 id="checkoutTitle">Your Premium plan</h2>
+                <div class="price"><strong id="planPrice">$2.99</strong><span>USD / month</span></div>
+                <p class="muted">The same Premium price as our homepage.</p>
+                <div class="order-summary"><span>One month of Premium</span><strong id="orderTotal">$2.99 USD</strong></div>
+                <p class="sandbox-note">Try a mock payment with Flutterwave. No real money moves and no subscription is activated. This test checkout does not renew automatically.</p>
+
+                <div id="paymentStatus" class="payment-status" role="status" aria-live="polite" hidden></div>
+                <button id="retryVerification" class="secondary-button" type="button" hidden>Retry verification</button>
+                <a id="accountNext" class="primary-button" href="signinup.html" hidden>Continue to account setup →</a>
+                <button id="newPayment" class="secondary-button" type="button" hidden>Start a new test payment</button>
+
+                <form id="paymentForm">
+                    <label for="customerName">Your name</label>
+                    <input id="customerName" name="name" autocomplete="name" placeholder="Your full name" maxlength="96" required>
+                    <label for="customerEmail">Email address</label>
+                    <input id="customerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+                    <p class="field-note">Use the email you want associated with your Soma account.</p>
+                    <button id="payButton" class="primary-button" type="submit" disabled>Pay $2.99 · Test payment →</button>
+                    <p class="secure-note">Payment details are entered securely on Flutterwave.</p>
+                </form>
+                <p class="signin-note">Already have an account? <a href="signinup.html?next=payment.html">Sign in</a></p>
+            </aside>
+        </div>
+        <footer>Keep exploring for free anytime. <a href="index.html#explore-subjects">Browse subjects →</a></footer>
+    </main>
+</body>
+</html>
