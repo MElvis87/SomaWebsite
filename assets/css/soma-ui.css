@@ -65,6 +65,32 @@ body.soma-payment[data-theme="dark"] :is(.back-link, .payment-nav a, .signin-not
   color: var(--soma-readable-primary);
 }
 body.soma-site { line-height: 1.7; }
+/* Keep the loader image and message on the same center axis on every page. */
+body.soma-site #loading-screen .loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: Inter, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+body.soma-site #loading-screen .loading-gif {
+  display: block;
+  flex-shrink: 0;
+  margin: 0 auto 5px;
+}
+body.soma-site #loading-screen .loading-text {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: .95rem !important;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: normal;
+  color: #fff !important;
+}
 body.soma-site .container { max-width: 1180px !important; }
 body.soma-site :is(h1, h2, h3, h4, h5) { letter-spacing: -.02em !important; }
 body.soma-site :is(a, button, input, select, textarea):focus-visible {
