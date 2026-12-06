@@ -120,6 +120,8 @@ Subject pages use expandable accordion modules. Depending on the module, content
 - `3dbio.html`, `3dchem.html`, `3dcomp.html`, `3dculture.html`, `3dgeo.html`, `3dphysics.html` — subject pages and their accordion markup.
 - `signinup.html` — account forms and premium-access page.
 - `assets/css/soma-modern.css` and `assets/css/soma-saas.css` — shared modern styling, responsive layouts, and account/site presentation. Some pages also contain page-specific inline CSS.
+- `assets/css/soma-ui.css` — shared card, form, navigation and lesson styling using the established light/dark palette. All ten pages load it. `assets/css/soma-home.css` adds homepage-specific layouts, and `assets/css/soma-payment.css` owns the standalone checkout layout.
+- `assets/css/soma-navigation.css` and `assets/js/soma-navigation.js` — one shared responsive navbar implementation for the nine Bootstrap pages. Subject pages expose mobile search; homepage/account pages keep their existing controls. Run `npm run test:navigation` to check control movement, state preservation and keyboard dismissal.
 - `assets/images/` — logo, subject illustrations, favicon, and loading graphic.
 - `assets/ads/` — image and video ad assets.
 - `assets/3dmodels/Heart.glb` — a local 3D model asset.

@@ -1,14 +1,9 @@
 /* Homepage only. Payment-page spacing and surfaces, using Soma's existing palette. */
 body.soma-home {
-  --home-shadow: 0 18px 48px rgba(15, 23, 42, .07);
-  --home-shadow-hover: 0 22px 48px rgba(15, 23, 42, .11);
-  --home-gradient: linear-gradient(135deg, #f3ead7 0%, #cddfee 56%, #a9dfcf 100%);
+  --home-shadow: var(--soma-ui-shadow);
+  --home-shadow-hover: var(--soma-ui-shadow-hover);
+  --home-gradient: var(--soma-ui-gradient);
   line-height: 1.6;
-}
-body.soma-home[data-theme="dark"] {
-  --home-shadow: 0 18px 48px rgba(0, 0, 0, .2);
-  --home-shadow-hover: 0 22px 48px rgba(0, 0, 0, .3);
-  --home-gradient: linear-gradient(135deg, #0f172a 0%, #17313b 56%, #0f766e 100%);
 }
 
 /* A shared content edge and predictable spacing between sections. */
@@ -230,74 +225,6 @@ body.soma-home[data-theme="dark"] .benefits-section > .container > .home-eyebrow
   color: #edf5f6;
 }
 
-/* Pricing mirrors the checkout card, with aligned totals and bottom actions. */
-body.soma-home .pricing-section {
-  background: transparent;
-  border-radius: 0;
-}
-body.soma-home .pricing-section > .row {
-  --bs-gutter-x: 26px;
-  --bs-gutter-y: 26px;
-  margin-top: 0;
-}
-body.soma-home .pricing-section > .row > [class*="col-"] {
-  flex: 0 0 50%;
-  max-width: 50%;
-  margin-bottom: 0 !important;
-}
-body.soma-home .pricing-card {
-  display: flex;
-  flex-direction: column;
-}
-body.soma-home .pricing-card.premium {
-  border: 2px solid var(--primary) !important;
-}
-body.soma-home .pricing-badge {
-  top: 24px;
-  right: 28px;
-  transform: none;
-  border-radius: 30px;
-  padding: 4px 10px;
-  font-size: .72rem;
-  letter-spacing: .02em;
-}
-body.soma-home .pricing-header {
-  padding: 64px 32px 24px;
-  text-align: left;
-  border-color: var(--soma-border);
-}
-body.soma-home .pricing-title {
-  font-size: 1.35rem;
-  letter-spacing: -.025em;
-}
-body.soma-home .pricing-price .amount {
-  font-size: 3.2rem;
-  letter-spacing: -.05em;
-}
-body.soma-home .pricing-description,
-body.soma-home .pricing-price .period {
-  font-size: .88rem;
-}
-body.soma-home .pricing-features {
-  flex: 1;
-  padding: 24px 32px;
-}
-body.soma-home .pricing-features li {
-  gap: 8px;
-  margin: 0;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--soma-border);
-  font-size: .88rem;
-}
-body.soma-home .pricing-features i {
-  margin-right: 0;
-}
-body.soma-home .pricing-features li:last-child {
-  border-bottom: 0;
-}
-body.soma-home .pricing-footer {
-  padding: 0 32px 32px;
-}
 body.soma-home .home-cta {
   max-width: 1180px;
   margin: 64px auto !important;
@@ -358,19 +285,6 @@ body.soma-home .footer {
   body.soma-home .benefit-card,
   body.soma-home .subject-content-new {
     padding: 22px !important;
-  }
-  body.soma-home .pricing-section > .row > [class*="col-"] {
-    flex-basis: 100%;
-    max-width: 100%;
-  }
-  body.soma-home .pricing-header {
-    padding: 60px 24px 20px;
-  }
-  body.soma-home .pricing-features {
-    padding: 20px 24px;
-  }
-  body.soma-home .pricing-footer {
-    padding: 0 24px 24px;
   }
   body.soma-home .home-cta {
     margin: 44px auto !important;

@@ -1,0 +1,329 @@
+/* Shared payment-page proportions. Existing page palettes remain authoritative. */
+:root {
+  --soma-ui-radius: 20px;
+  --soma-ui-control-radius: 9px;
+  --soma-ui-shadow: 0 18px 48px rgba(15, 23, 42, .07);
+  --soma-ui-shadow-hover: 0 22px 48px rgba(15, 23, 42, .11);
+  --soma-ui-gradient: linear-gradient(135deg, #f3ead7 0%, #cddfee 56%, #a9dfcf 100%);
+}
+body[data-theme="dark"] {
+  --soma-ui-shadow: 0 18px 48px rgba(0, 0, 0, .2);
+  --soma-ui-shadow-hover: 0 22px 48px rgba(0, 0, 0, .3);
+  --soma-ui-gradient: linear-gradient(135deg, #0f172a 0%, #17313b 56%, #0f766e 100%);
+}
+body.soma-site { line-height: 1.7; }
+body.soma-site .container { max-width: 1180px !important; }
+body.soma-site :is(h1, h2, h3, h4, h5) { letter-spacing: -.02em !important; }
+body.soma-site :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+body.soma-site :is(.btn, .form-control, .form-select) {
+  border-radius: var(--soma-ui-control-radius) !important;
+  font-size: .9rem;
+}
+body.soma-site .btn { min-height: 42px; font-weight: 600 !important; }
+body.soma-site .btn:hover { transform: none !important; }
+body.soma-site .form-control { padding: .75rem .85rem; }
+body.soma-site :is(.input-group-text, .input-group .password-toggle) {
+  background: var(--soma-panel-2);
+  color: var(--muted-text);
+  border-color: var(--soma-border);
+}
+body.soma-site .input-group { flex-wrap: nowrap; }
+body.soma-site .input-group > .form-control { min-width: 0; }
+body.soma-site .input-group > :not(:first-child) { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+body.soma-site .input-group > :not(:last-child) { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+
+/* Same quiet navbar surface on every Bootstrap page. */
+body.soma-site .navbar {
+  border: 1px solid var(--soma-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--soma-ui-shadow) !important;
+  padding: 12px 0 !important;
+}
+body.soma-site .navbar::before { display: none; }
+body.soma-site .navbar > .container { gap: 12px; padding-inline: 20px !important; }
+body.soma-site .navbar .nav-link {
+  font-size: .88rem;
+  font-weight: 600 !important;
+  padding: 8px 12px !important;
+  border-radius: 9px !important;
+}
+body.soma-site .navbar .dropdown-menu {
+  border-radius: 14px !important;
+  border-color: var(--soma-border) !important;
+  box-shadow: var(--soma-ui-shadow) !important;
+  padding: 7px !important;
+}
+body.soma-site .navbar .dropdown-item { font-size: .86rem; border-radius: 8px !important; }
+body.soma-site .navbar :is(.navbar-toggler, .notepad-btn, .nav-subjects-btn, .nav-search-btn) {
+  border: 1px solid var(--soma-border) !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+  min-width: 36px;
+  min-height: 36px;
+}
+body.soma-site .navbar .search-form { max-width: 230px !important; }
+body.soma-site .navbar .search-form .form-control { min-height: 40px; font-size: .84rem; }
+body.soma-site .navbar .theme-toggle input:checked + .slider::before { transform: translateX(22px) !important; }
+body.soma-site .navbar :is(.dropdown-item, .nav-link):focus-visible { outline-offset: -3px; }
+
+/* Subjects: preserve the existing hero artwork and colors. */
+body.soma-subject .hero-section {
+  border-radius: var(--soma-ui-radius) !important;
+  box-shadow: var(--soma-ui-shadow) !important;
+  padding: clamp(26px, 4vw, 48px) !important;
+  margin-bottom: 32px !important;
+  min-height: 320px;
+  animation: none !important;
+}
+body.soma-subject .hero-section h1 {
+  max-width: 23ch;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.12;
+  letter-spacing: -.04em !important;
+}
+body.soma-subject .hero-section .lead { max-width: 60ch; font-size: 1rem; line-height: 1.75; }
+body.soma-subject .hero-section .btn { padding: 12px 18px !important; }
+body.soma-subject .hero-section .fa-cube { font-size: clamp(4rem, 9vw, 7rem) !important; }
+body.soma-site .soma-page-eyebrow {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+body.soma-subject #learning-modules {
+  border: 1px solid var(--soma-border) !important;
+  border-radius: var(--soma-ui-radius) !important;
+  box-shadow: var(--soma-ui-shadow) !important;
+  animation: none !important;
+}
+body.soma-subject #learning-modules:hover { transform: none !important; }
+body.soma-subject #learning-modules > .card-header {
+  padding: 30px !important;
+  background: var(--soma-panel) !important;
+  border-bottom: 1px solid var(--soma-border) !important;
+}
+body.soma-subject #learning-modules > .card-header h2 { font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 700 !important; }
+body.soma-subject #learning-modules > .card-header p { max-width: 65ch; font-size: .9rem; }
+body.soma-subject #topicsAccordion { padding: 20px; }
+body.soma-subject #topicsAccordion > .accordion-item {
+  border: 1px solid var(--soma-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  margin-bottom: 14px;
+}
+body.soma-subject #topicsAccordion > .accordion-item:last-child { margin-bottom: 0; }
+body.soma-subject #topicsAccordion .accordion-item:hover { transform: none !important; box-shadow: none !important; }
+body.soma-subject #topicsAccordion .accordion-button {
+  font-size: .97rem;
+  font-weight: 600 !important;
+  padding: 18px 20px !important;
+  min-height: 62px;
+  line-height: 1.5;
+}
+body.soma-subject #topicsAccordion .subject-badge { font-size: .7rem !important; padding: 4px 9px !important; }
+body.soma-subject #topicsAccordion .accordion-body { --soma-panel-pad: 24px; font-size: .94rem; line-height: 1.8; }
+body.soma-subject #topicsAccordion .accordion-body :is(h3, h4, h5) { line-height: 1.4; margin-bottom: 14px; }
+body.soma-subject #topicsAccordion .accordion-body > p { max-width: 80ch; }
+body.soma-subject #topicsAccordion :is(.card, .soma-note-card, .soma-model-slot, .model-container, .soma-topic-expansion, .comparison-item, .process-step) {
+  border-color: var(--soma-border) !important;
+  box-shadow: none !important;
+}
+body.soma-subject #topicsAccordion :is(.soma-note-card, .soma-model-slot, .soma-topic-expansion, .model-container) { border-radius: 14px !important; }
+body.soma-subject #topicsAccordion :is(.card, .soma-note-card, .soma-model-slot, .model-container, .soma-topic-expansion, .comparison-item, .process-step):hover { transform: none !important; }
+body.soma-subject #topicsAccordion :is(.soma-note-card, .soma-model-slot)::before,
+body.soma-subject #learning-modules::before,
+body.soma-subject #topicsAccordion > .accordion-item::before { display: none; }
+body.soma-subject .search-navigation {
+  border: 1px solid var(--soma-border);
+  border-radius: 14px;
+  background: var(--soma-panel);
+  box-shadow: var(--soma-ui-shadow);
+  padding: 16px 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+body.soma-subject .search-nav-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Account forms and dialogs use the same panel and control proportions. */
+body.soma-auth .auth-section { padding: 20px 0 44px !important; }
+body.soma-auth .auth-section > .container > :is(.section-title, .soma-page-eyebrow, .soma-page-intro) {
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+body.soma-auth .auth-section .section-title {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+body.soma-auth .soma-page-eyebrow,
+body.soma-auth .soma-page-intro { color: var(--muted-text); }
+body.soma-auth .soma-page-intro { font-size: .94rem; margin-bottom: 28px; }
+body.soma-auth .auth-container {
+  padding: 32px !important;
+  border-radius: var(--soma-ui-radius) !important;
+  box-shadow: var(--soma-ui-shadow) !important;
+  border-color: var(--soma-border) !important;
+}
+body.soma-auth .auth-tabs { border-radius: 12px !important; padding: 5px; }
+body.soma-auth .auth-tab { border-radius: 8px !important; font-size: .9rem; font-weight: 600 !important; }
+body.soma-auth .auth-form { padding-top: 24px; }
+body.soma-auth .form-group { margin-bottom: 20px; }
+body.soma-auth .form-group > label { font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
+body.soma-auth .form-options { font-size: .83rem; gap: 12px; flex-wrap: wrap; }
+body.soma-auth .social-auth { gap: 10px; flex-wrap: wrap; }
+body.soma-auth .btn-social { border: 1px solid var(--soma-border); border-radius: 9px; }
+body.soma-site :is(.modal-popup, .soma-account-panel) { border-radius: var(--soma-ui-radius) !important; box-shadow: var(--soma-ui-shadow) !important; }
+body.soma-site .soma-account-header { padding: 24px; }
+body.soma-site .soma-account-title { font-weight: 700; }
+body.soma-site .soma-account-body { padding: 24px; gap: 20px; }
+body.soma-site .soma-account-input { border-radius: var(--soma-ui-control-radius); min-height: 46px; }
+body.soma-site .footer { padding: 44px 0 28px !important; font-size: .88rem; line-height: 1.8; }
+
+/* Pricing mirrors the checkout card, with aligned totals and bottom actions. */
+body.soma-site .pricing-section {
+  background: transparent;
+  border-radius: 0;
+}
+body.soma-site .pricing-section > .row {
+  --bs-gutter-x: 26px;
+  --bs-gutter-y: 26px;
+  margin-top: 0;
+}
+body.soma-site .pricing-section > .row > [class*="col-"] {
+  flex: 0 0 50%;
+  max-width: 50%;
+  margin-bottom: 0 !important;
+}
+body.soma-site .pricing-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--soma-border);
+  border-radius: var(--soma-ui-radius);
+  background: var(--soma-panel);
+  box-shadow: var(--soma-ui-shadow);
+  transform: none;
+}
+body.soma-site .pricing-card:hover {
+  transform: none;
+  box-shadow: var(--soma-ui-shadow-hover);
+}
+body.soma-site:not(.soma-home) .pricing-section {
+  width: calc(100% - 24px);
+  max-width: 1180px;
+  margin: 64px auto;
+  padding: 0;
+}
+body.soma-site:not(.soma-home) .pricing-section > .section-title {
+  text-align: left;
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  margin-bottom: 28px;
+}
+body.soma-site .pricing-card .btn {
+  border-radius: var(--soma-ui-control-radius) !important;
+  padding: 12px 18px !important;
+}
+body.soma-site .pricing-card.premium {
+  border: 2px solid var(--primary) !important;
+}
+body.soma-site .pricing-badge {
+  top: 24px;
+  right: 28px;
+  transform: none;
+  border-radius: 30px;
+  padding: 4px 10px;
+  font-size: .72rem;
+  letter-spacing: .02em;
+}
+body.soma-site .pricing-header {
+  padding: 64px 32px 24px;
+  text-align: left;
+  border-color: var(--soma-border);
+}
+body.soma-site .pricing-title {
+  font-size: 1.35rem;
+  letter-spacing: -.025em;
+}
+body.soma-site .pricing-price .amount {
+  font-size: 3.2rem;
+  letter-spacing: -.05em;
+}
+body.soma-site .pricing-description,
+body.soma-site .pricing-price .period {
+  font-size: .88rem;
+}
+body.soma-site .pricing-features {
+  flex: 1;
+  padding: 24px 32px;
+}
+body.soma-site .pricing-features li {
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--soma-border);
+  font-size: .88rem;
+}
+body.soma-site .pricing-features i {
+  margin-right: 0;
+}
+body.soma-site .pricing-features li:last-child {
+  border-bottom: 0;
+}
+body.soma-site .pricing-footer {
+  padding: 0 32px 32px;
+}
+
+@media (max-width: 991.98px) {
+  body.soma-site .navbar > .container { gap: 6px; padding-inline: 12px !important; }
+  body.soma-site .navbar .navbar-collapse { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--soma-border); }
+  body.soma-site .navbar > .container > .theme-toggle .switch { width: 40px !important; height: 22px !important; margin: 0 !important; }
+  body.soma-site .navbar .theme-toggle .slider::before { width: 16px !important; height: 16px !important; }
+  body.soma-site .navbar .theme-toggle input:checked + .slider::before { transform: translateX(18px) !important; }
+  body.soma-site .navbar > .container > #searchForm { max-width: none !important; }
+}
+@media (max-width: 767.98px) {
+  body.soma-site .pricing-section {
+    width: calc(100% - 24px);
+  }
+  body.soma-site .pricing-section {
+    margin-top: 44px !important;
+    margin-bottom: 44px !important;
+  }
+  body.soma-site .pricing-section > .row > [class*="col-"] {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  body.soma-site .pricing-header {
+    padding: 60px 24px 20px;
+  }
+  body.soma-site .pricing-features {
+    padding: 20px 24px;
+  }
+  body.soma-site .pricing-footer {
+    padding: 0 24px 24px;
+  }
+
+  body.soma-subject .hero-section { min-height: 0; }
+  body.soma-subject .hero-section .col-lg-4 { display: none; }
+  body.soma-subject #learning-modules > .card-header { padding: 22px !important; }
+  body.soma-subject #topicsAccordion { padding: 12px; }
+  body.soma-subject #topicsAccordion .accordion-button { padding: 14px !important; gap: 8px; font-size: .9rem; }
+  body.soma-subject #topicsAccordion .accordion-body { --soma-panel-pad: 18px; font-size: .9rem; }
+  body.soma-subject #topicsAccordion .accordion-button .subject-badge { margin-right: 0 !important; }
+  body.soma-auth .auth-container { padding: 22px !important; }
+  body.soma-site .soma-account-header,
+  body.soma-site .soma-account-body { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.soma-site *, body.soma-site *::before, body.soma-site *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

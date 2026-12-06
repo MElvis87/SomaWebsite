@@ -1418,6 +1418,8 @@
     </style>
     <link rel="stylesheet" href="assets/css/soma-modern.css">
     <link rel="stylesheet" href="assets/css/soma-saas.css">
+    <link rel="stylesheet" href="assets/css/soma-navigation.css">
+    <link rel="stylesheet" href="assets/css/soma-ui.css">
 <style>
 /* Learning blocks (Overview, Key Concepts, Quick Facts, Detailed Notes) */
 .learn-block{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -1454,7 +1456,7 @@
 [data-theme="dark"] .quiz>h5{color:#4de1ff}
 </style>
 </head>
-<body>
+<body class="soma-site soma-subject">
     <!-- Loading Screen -->
     <div id="loading-screen">
         <div class="loading-content">
@@ -1524,7 +1526,7 @@
                     <div class="theme-toggle">
                         <span class="theme-toggle-label"><i class="fas fa-sun"></i></span>
                         <label class="switch">
-                            <input type="checkbox" id="themeToggle">
+                            <input type="checkbox" id="themeToggle" aria-label="Use dark mode">
                             <span class="slider"></span>
                         </label>
                         <span class="theme-toggle-label"><i class="fas fa-moon"></i></span>
@@ -1560,6 +1562,7 @@
         <div class="hero-section">
             <div class="row align-items-center">
                 <div class="col-lg-8">
+                    <p class="soma-page-eyebrow">Your learning space</p>
                     <h1 class="display-4 fw-bold mb-3">Know your computers.</h1>
                     <p class="lead mb-4">From the first computer ever made to what you're using now, explore the digital world from the inside out.</p>
                     <a href="#learning-modules" class="btn btn-light btn-lg px-4 py-2 fw-bold">Start Learning Now</a>
@@ -2729,199 +2732,7 @@
   });
 })();
 </script>
-<!-- Mobile navbar: search icon + theme toggle in the header, centered hamburger menu -->
-<style>
-    @media (max-width: 991.98px) {
-        /* Header icons, next to the hamburger */
-        .navbar > .container > .nav-search-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 auto;
-            width: 34px;
-            height: 34px;
-            margin: 0 0.35rem 0 auto;
-            padding: 0;
-            border: 1px solid rgba(128, 128, 128, 0.4);
-            border-radius: 8px;
-            background: transparent;
-            color: inherit;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-        .navbar > .container > .nav-search-btn[aria-expanded="true"] {
-            background: var(--primary, #4361ee);
-            border-color: transparent;
-            color: #fff;
-        }
-        .navbar > .container > .theme-toggle {
-            display: flex !important;
-            flex: 0 0 auto !important;
-            width: auto !important;
-            margin: 0 0.3rem 0 0 !important;
-            padding: 0 !important;
-            border: 0 !important;
-            border-radius: 0 !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            gap: 0.1rem;
-            justify-content: center !important;
-        }
-        .navbar > .container > .theme-toggle .theme-toggle-label {
-            margin: 0 !important;
-            font-size: 0.7rem !important;
-        }
-        /* Compact header so logo, search, toggle and hamburger stay on one line */
-        .navbar > .container > .theme-toggle .switch { transform: scale(0.75); margin: 0 -6px; }
-        .navbar > .container > .navbar-brand { flex: 0 1 auto; min-width: 0; margin-right: 0.25rem; }
-        .navbar > .container > .navbar-brand img { height: 28px !important; width: auto; max-width: 100%; }
-        .navbar > .container > .navbar-toggler { flex: 0 0 auto; padding: 0.2rem 0.4rem; margin: 0; }
-        /* Subjects: book-icon dropdown in the header (the hamburger's Subjects item is hidden on mobile) */
-        .navbar-collapse .navbar-nav > .subjects-desktop-only { display: none !important; }
-        .navbar > .container > .nav-subjects-dd { flex: 0 0 auto; position: relative; margin: 0 0.35rem 0 auto; }
-        .navbar > .container > .nav-subjects-dd + .nav-search-btn { margin-left: 0; }
-        .navbar > .container > .nav-subjects-dd > .nav-subjects-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            padding: 0;
-            border: 1px solid rgba(128, 128, 128, 0.4);
-            border-radius: 8px;
-            background: transparent;
-            color: inherit;
-            font-size: 0.9rem;
-            cursor: pointer;
-        }
-        .navbar > .container > .nav-subjects-dd > .nav-subjects-btn[aria-expanded="true"] {
-            background: var(--primary, #4361ee);
-            border-color: transparent;
-            color: #fff;
-        }
-        .navbar > .container > .nav-subjects-dd > .dropdown-menu {
-            min-width: 13rem;
-            max-width: calc(100vw - 24px);
-            margin-top: 0.5rem;
-        }
-
-        /* Search bar: hidden until the magnifying glass is tapped, then a full-width row under the header */
-        .navbar > .container > #searchForm {
-            display: none !important;
-            flex: 0 0 100% !important;
-            width: 100% !important;
-            margin: 10px 0 0 !important;
-        }
-        .navbar > .container > #searchForm.search-open { display: flex !important; }
-        #searchForm .input-group { width: 100%; flex-wrap: nowrap; }
-
-        /* Centered hamburger menu content */
-        .navbar-collapse { text-align: center; }
-        .navbar-collapse .navbar-nav { align-items: center; width: 100%; }
-        .navbar-collapse .nav-item { width: 100%; text-align: center; }
-        .navbar-collapse .nav-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-        .navbar-collapse .navbar-nav .dropdown-menu {
-            position: static !important;
-            float: none;
-            width: max-content;
-            min-width: 12rem;
-            max-width: 100%;
-            margin: 0.25rem auto !important;
-            text-align: center;
-        }
-        .navbar-collapse .dropdown-item {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-        .navbar-collapse > .d-flex { justify-content: center; width: 100%; margin-top: 0.5rem; }
-        .navbar-collapse .profile-dropdown { margin: 0.5rem auto 0; }
-        .navbar-collapse .profile-dropdown .dropdown-menu {
-            left: 50% !important;
-            right: auto !important;
-            transform: translateX(-50%) !important;
-        }
-    }
-    @media (max-width: 399.98px) {
-        /* Narrow phones: slightly smaller buttons and logo so everything stays on one line */
-        .navbar > .container > .nav-subjects-dd > .nav-subjects-btn,
-        .navbar > .container > .nav-search-btn { width: 32px; height: 32px; }
-        .navbar > .container > .navbar-brand img { height: 26px !important; }
-    }
-    @media (max-width: 767.98px) {
-        /* Phones: hide the sun and moon icons to save room (tablets and larger keep them) */
-        .navbar > .container > .theme-toggle .theme-toggle-label { display: none !important; }
-        .navbar > .container > .theme-toggle .switch { transform: scale(0.85); margin: 0 -3px; }
-    }
-</style>
-<script>
-    /* Under 992px: show a magnifying-glass button and the theme toggle beside the hamburger.
-       The same elements are moved (not copied), so the search and theme scripts keep working.
-       On larger screens everything returns to its original place. */
-    (function () {
-        var nav = document.querySelector('.navbar');
-        if (!nav) return;
-        var container = nav.querySelector('.container');
-        var toggle = nav.querySelector('.theme-toggle');
-        var form = document.getElementById('searchForm');
-        var burger = nav.querySelector('.navbar-toggler');
-        if (!container || !toggle || !form || !burger) return;
-
-        function mark(el) { var m = document.createComment(''); el.parentNode.insertBefore(m, el); return m; }
-        var markToggle = mark(toggle), markForm = mark(form);
-
-        var subjLink = nav.querySelector('#navbarDropdown');
-        var subjItem = subjLink ? subjLink.closest('li') : null;
-        var subjMenu = subjItem ? subjItem.querySelector('.dropdown-menu') : null;
-        var dd = null;
-        if (subjItem && subjMenu) {
-            subjItem.classList.add('subjects-desktop-only');
-            dd = document.createElement('div');
-            dd.className = 'dropdown nav-subjects-dd';
-            dd.innerHTML = '<button type="button" class="nav-subjects-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Subjects"><i class="fas fa-book"></i></button>';
-            var menu = subjMenu.cloneNode(true);
-            menu.removeAttribute('aria-labelledby');
-            menu.classList.add('dropdown-menu-end');
-            dd.appendChild(menu);
-        }
-
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nav-search-btn';
-        btn.setAttribute('aria-label', 'Search');
-        btn.setAttribute('aria-expanded', 'false');
-        btn.innerHTML = '<i class="fas fa-search"></i>';
-        btn.addEventListener('click', function () {
-            var open = form.classList.toggle('search-open');
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (open) { var input = form.querySelector('input'); if (input) input.focus(); }
-        });
-
-        var mq = window.matchMedia('(max-width: 991.98px)');
-        function place() {
-            if (mq.matches) {
-                if (dd) container.insertBefore(dd, burger);
-                container.insertBefore(btn, burger);
-                container.insertBefore(toggle, burger);
-                container.insertBefore(form, burger.nextSibling);
-            } else {
-                form.classList.remove('search-open');
-                btn.setAttribute('aria-expanded', 'false');
-                if (btn.parentNode) btn.parentNode.removeChild(btn);
-                if (dd && dd.parentNode) dd.parentNode.removeChild(dd);
-                markToggle.parentNode.insertBefore(toggle, markToggle.nextSibling);
-                markForm.parentNode.insertBefore(form, markForm.nextSibling);
-            }
-        }
-        place();
-        if (mq.addEventListener) { mq.addEventListener('change', place); } else { mq.addListener(place); }
-    })();
-</script>
+<!-- Shared responsive navigation -->
+<script src="assets/js/soma-navigation.js" defer></script>
 </body>
 </html>

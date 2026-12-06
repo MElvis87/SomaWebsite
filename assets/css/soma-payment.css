@@ -8,7 +8,7 @@
   --blue: #1d4ed8;
   --soft: #eff6f8;
   --hero: linear-gradient(135deg, #f3ead7, #cddfee 56%, #a9dfcf);
-  --shadow: 0 18px 48px rgba(15, 23, 42, .07);
+  --shadow: var(--soma-ui-shadow);
 }
 body[data-theme="dark"] {
   color-scheme: dark;
@@ -20,7 +20,7 @@ body[data-theme="dark"] {
   --blue: #93c5fd;
   --soft: #1a2a35;
   --hero: linear-gradient(135deg, #0f172a, #17313b 56%, #0f766e);
-  --shadow: 0 18px 48px rgba(0, 0, 0, .2);
+  --shadow: var(--soma-ui-shadow);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
