@@ -1,3 +1,5 @@
+import { answerQuestion, assistantStatus, d1Quota } from "../../lib/soma-assistant.mjs";
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -246,6 +248,20 @@ export async function onRequest(context) {
 
     const user = await currentUser(request, env);
     if (!user) return json({ error: "Please sign in to continue." }, 401);
+
+    if (path === "assistant/status" && method === "GET") {
+      return json(assistantStatus(env), 200, { "cache-control": "no-store" });
+    }
+    if (path === "assistant/chat" && method === "POST") {
+      try {
+        const result = await answerQuestion(await body(request), env, {
+          userId: user.id, consumeQuota: id => d1Quota(env.DB, id)
+        });
+        return json(result, 200, { "cache-control": "no-store" });
+      } catch (error) {
+        return json({ error: error.status ? error.message : "Soma Guide is unavailable right now." }, error.status || 503, { "cache-control": "no-store" });
+      }
+    }
 
     if (path === "account/avatar" && method === "POST") {
   if (!env.AVATARS || !env.ASSET_BASE) {

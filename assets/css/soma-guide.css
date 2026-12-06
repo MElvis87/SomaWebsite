@@ -1,0 +1,76 @@
+.soma-guide {
+  --guide-panel: var(--soma-panel, #fff);
+  --guide-soft: var(--soma-panel-2, #f9fbfd);
+  --guide-ink: var(--text-color, #0f172a);
+  --guide-muted: var(--muted-text, #526178);
+  --guide-line: var(--soma-border, #dde5ec);
+  --guide-primary: var(--primary, #0a2463);
+  --guide-primary-ink: #fff;
+  position: fixed; right: 20px; bottom: 20px; z-index: 1060;
+  font-family: Inter, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.6;
+}
+body[data-theme="dark"] .soma-guide {
+  --guide-panel: var(--soma-panel, #121c27);
+  --guide-soft: var(--soma-panel-2, #1a2a35);
+  --guide-ink: var(--text-color, #f3f7fb);
+  --guide-muted: var(--muted-text, #b0bfce);
+  --guide-line: var(--soma-border, #2a3948);
+}
+.soma-guide *, .soma-guide *::before, .soma-guide *::after { box-sizing: border-box; }
+.soma-guide [hidden], .soma-guide[hidden] { display: none !important; }
+.soma-guide button, .soma-guide textarea { font: inherit; }
+.soma-guide button { cursor: pointer; }
+.soma-guide :is(button, a, textarea):focus-visible { outline: 3px solid var(--guide-primary); outline-offset: 3px; }
+.soma-guide-launcher {
+  display: grid; place-items: center; width: 54px; height: 54px; padding: 12px;
+  border: 1px solid var(--guide-line); border-radius: 17px;
+  background: var(--guide-primary); color: var(--guide-primary-ink);
+  box-shadow: var(--soma-ui-shadow, 0 12px 32px rgba(15,23,42,.18));
+}
+.soma-guide-launcher svg { width: 28px; height: 28px; }
+.soma-guide-panel {
+  position: absolute; right: 0; bottom: 68px;
+  width: min(410px, calc(100vw - 40px));
+  height: min(650px, calc(100vh - 112px)); height: min(650px, calc(100dvh - 112px));
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--guide-line); border-radius: 20px;
+  background: var(--guide-panel); color: var(--guide-ink);
+  box-shadow: 0 22px 65px rgba(15,23,42,.22);
+}
+.soma-guide-header { padding: 20px; display: flex; gap: 12px; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--guide-line); }
+.soma-guide-kicker { color: var(--guide-muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.soma-guide-header h2 { margin: 4px 0 0; font-size: 20px; letter-spacing: -.025em; color: var(--guide-ink); line-height: 1.3; }
+.soma-guide-mode { display: inline-block; padding: 3px 7px; border: 1px solid var(--guide-line); border-radius: 20px; color: var(--guide-muted); font-size: 10px; font-weight: 500; vertical-align: middle; letter-spacing: 0; }
+.soma-guide-header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.soma-guide-header-actions button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 1px solid var(--guide-line); border-radius: 9px; background: var(--guide-soft); color: var(--guide-ink); font-size: 21px; }
+.soma-guide-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 20px; }
+.soma-guide-welcome h3 { font-size: 23px; line-height: 1.25; letter-spacing: -.035em; margin: 8px 0 14px; color: var(--guide-ink); }
+.soma-guide-welcome p { margin: 0 0 22px; color: var(--guide-muted); font-size: 13px; }
+.soma-guide-prompt { display: block; width: 100%; margin-top: 9px; padding: 11px 13px; border: 1px solid var(--guide-line); border-radius: 11px; text-align: left; background: var(--guide-soft); color: var(--guide-ink); font-size: 12px; }
+.soma-guide-message { margin: 0 0 18px; padding: 13px 14px; border: 1px solid var(--guide-line); border-radius: 14px; background: var(--guide-soft); overflow-wrap: anywhere; }
+.soma-guide-message--user { margin-left: 30px; background: var(--guide-primary); color: var(--guide-primary-ink); border-color: transparent; }
+.soma-guide-speaker { display: block; font-size: 10px; font-weight: 700; opacity: .8; margin-bottom: 6px; }
+.soma-guide-message p { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.75; }
+.soma-guide-sources { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.soma-guide-sources a { padding: 5px 8px; border: 1px solid var(--guide-line); border-radius: 7px; background: var(--guide-panel); color: var(--guide-ink); font-size: 11px; text-decoration: none; }
+.soma-guide-sources a:hover { text-decoration: underline; }
+.soma-guide-notice { min-height: 18px; flex-shrink: 0; margin: 0; padding: 0 20px 7px; color: var(--guide-muted); font-size: 11px; }
+.soma-guide-error { flex-shrink: 0; margin: 0 20px 10px; padding: 10px; border: 1px solid var(--guide-line); border-radius: 9px; color: var(--guide-ink); font-size: 12px; }
+.soma-guide-form { margin: 0 16px; display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1px solid var(--guide-line); border-radius: 13px; background: var(--guide-soft); }
+.soma-guide-form:focus-within { outline: 2px solid var(--guide-primary); outline-offset: 1px; }
+.soma-guide-form textarea { display: block; width: 100%; min-width: 0; min-height: 52px; max-height: 112px; padding: 4px; border: 0; outline: none; background: transparent; color: var(--guide-ink); resize: vertical; font-size: 13px; }
+.soma-guide-form textarea:focus-visible { outline: none; }
+.soma-guide-form textarea::placeholder { color: var(--guide-muted); }
+.soma-guide-send { display: grid; place-items: center; flex: 0 0 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: var(--guide-primary); color: var(--guide-primary-ink); font-size: 23px !important; }
+.soma-guide-send:disabled { opacity: .5; cursor: wait; }
+.soma-guide-privacy { flex-shrink: 0; margin: 10px 20px 15px; font-size: 10px; line-height: 1.5; color: var(--guide-muted); }
+.soma-guide-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+html body.soma-guide-ready .scroll-to-top { right: 20px !important; bottom: 86px !important; }
+@media (max-width: 575.98px) {
+  .soma-guide { right: 14px; bottom: 14px; }
+  .soma-guide-launcher { width: 50px; height: 50px; border-radius: 16px; }
+  .soma-guide-panel { position: fixed; left: 10px; right: 10px; bottom: 76px; width: auto; height: min(650px, calc(100vh - 92px)); height: min(650px, calc(100dvh - 92px)); }
+  .soma-guide-header { padding: 16px; }
+  .soma-guide-form textarea { font-size: 16px; }
+  html body.soma-guide-ready .scroll-to-top { right: 14px !important; bottom: 76px !important; }
+}

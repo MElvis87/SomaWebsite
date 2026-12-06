@@ -1568,6 +1568,7 @@
     <link rel="stylesheet" href="assets/css/soma-saas.css">
     <link rel="stylesheet" href="assets/css/soma-navigation.css">
     <link rel="stylesheet" href="assets/css/soma-ui.css">
+    <link rel="stylesheet" href="assets/css/soma-guide.css">
 <style>
 /* Learning blocks (Overview, Key Concepts, Quick Facts, Detailed Notes) */
 .learn-block{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0;content-visibility:auto;contain-intrinsic-size:auto 520px}
@@ -2964,115 +2965,6 @@
 </script>
 <!-- Shared responsive navigation -->
 <script src="assets/js/soma-navigation.js" defer></script>
-<!-- RagmyAI chat assistant: signed-in users only (test on the Biology page) -->
-<style>
-    /* Floating buttons: chat sits bottom-right, scroll-to-top stacks above it. Both are the same size and shape.
-       (soma-modern.css forces the scroll button's size and position with !important, so these rules are more specific.) */
-    :root { --float-size: 56px; --float-edge: 20px; --float-gap: 12px; }
-    @media (max-width: 768px) { :root { --float-size: 50px; --float-edge: 14px; --float-gap: 10px; } }
-
-    /* Guests: no chat button at all */
-    body:not(.soma-authenticated) #chat-container { display: none !important; }
-
-    html body #chat-container { z-index: 1045 !important; right: var(--float-edge); bottom: var(--float-edge); }
-    html body #chat-container #chat-bubble {
-        width: var(--float-size) !important;
-        height: var(--float-size) !important;
-        border-radius: 50% !important;
-        background: var(--primary, #0a2463) !important;
-        box-shadow: 0 6px 20px rgba(10, 36, 99, 0.45);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    html body #chat-container #chat-bubble:hover { transform: translateY(-2px) scale(1.05); }
-    html body #chat-container #chat-bubble:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--primary, #0a2463); }
-
-    /* Scroll-to-top: same size and edge as the chat button; sits at the corner for guests, above the chat when signed in */
-    html body .scroll-to-top {
-        width: var(--float-size) !important;
-        height: var(--float-size) !important;
-        border-radius: 50% !important;
-        right: var(--float-edge) !important;
-        bottom: var(--float-edge) !important;
-    }
-    html body.soma-authenticated .scroll-to-top {
-        bottom: calc(var(--float-edge) + var(--float-size) + var(--float-gap)) !important;
-    }
-
-    /* Chat window */
-    html body #chat-container #chat-box {
-        bottom: calc(var(--float-size) + var(--float-gap));
-        width: min(380px, calc(100vw - 32px)) !important;
-        height: min(600px, calc(100vh - 112px)) !important;
-        overflow: hidden;
-        border-radius: 20px;
-        border: 1px solid rgba(67, 97, 238, 0.25);
-        box-shadow: 0 18px 50px rgba(10, 20, 50, 0.35);
-    }
-    @supports (height: 100dvh) {
-        html body #chat-container #chat-box { height: min(600px, calc(100dvh - 112px)) !important; }
-    }
-    [data-theme="dark"] #chat-container #chat-box { background: #0f172a; border-color: rgba(255, 255, 255, 0.14); }
-    [data-theme="dark"] #chat-container #chat-loading { background: #0f172a; }
-
-    @media (max-width: 768px) {
-        html body #chat-container #chat-box {
-            position: fixed !important;
-            left: 10px;
-            right: 10px;
-            bottom: calc(var(--float-edge) + var(--float-size) + var(--float-gap) + 6px);
-            width: auto !important;
-            height: min(75vh, 620px) !important;
-        }
-    }
-</style>
-<script>
-    /* Loads the RagmyAI widget only for signed-in visitors (guests never download it), keeps the chat inside the
-       site on phones instead of sending them to a separate page, closes it with Esc, and closes it on sign-out. */
-    (function () {
-        var PAGE_ID = '93d0663a-1112-4481-91bd-6e2199d70eb2';
-        var loaded = false;
-
-        function signedIn() { return document.body.classList.contains('soma-authenticated'); }
-        function box() { return document.getElementById('chat-box'); }
-        function isOpen() { var b = box(); return !!(b && b.classList.contains('open')); }
-        function closeChat() { if (isOpen() && typeof toggleChat === 'function') toggleChat(); }
-
-        function hooks() {
-            var bubble = document.getElementById('chat-bubble');
-            if (!bubble || typeof createChatIframe !== 'function' || typeof toggleChat !== 'function') return;
-            function openChat() { createChatIframe(); toggleChat(); }
-            window.handleChatClick = openChat;
-            bubble.onclick = openChat;
-
-            bubble.setAttribute('aria-expanded', 'false');
-            if (box() && window.MutationObserver) {
-                new MutationObserver(function () { bubble.setAttribute('aria-expanded', isOpen() ? 'true' : 'false'); })
-                    .observe(box(), { attributes: true, attributeFilter: ['class'] });
-            }
-            // On phones the widget ignores the chat's own close button, so handle it here.
-            window.addEventListener('message', function (event) {
-                if (event.origin !== 'https://chat.ragmyai.com' || !event.data || event.data.type !== 'handleChatClose') return;
-                if (typeof isMobile === 'function' && isMobile() && isOpen()) toggleChat();
-            });
-            document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeChat(); });
-        }
-
-        function load() {
-            if (loaded) return;
-            loaded = true;
-            var script = document.createElement('script');
-            script.setAttribute('data-page-id', PAGE_ID);
-            script.setAttribute('button-background-color', '#0a2463');
-            script.src = 'https://chat.ragmyai.com/chat-widget.min.js';
-            script.onload = hooks;
-            document.body.appendChild(script);
-        }
-
-        function sync() { if (signedIn()) { load(); } else { closeChat(); } }
-
-        new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-        sync();
-    })();
-</script>
+<script src="assets/js/soma-guide.js" defer></script>
 </body>
 </html>

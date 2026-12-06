@@ -16,3 +16,12 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_status ON users (status);
+
+-- Usage counters only. Chat questions and replies are not persisted.
+CREATE TABLE IF NOT EXISTS assistant_usage (
+  scope TEXT NOT NULL,
+  day TEXT NOT NULL,
+  requests INTEGER NOT NULL DEFAULT 0,
+  last_request_at INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (scope, day)
+);

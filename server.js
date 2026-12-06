@@ -168,6 +168,24 @@ app.use(corsForLocalDevelopment);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));
 
+let assistantQuota;
+app.use("/api/assistant", authOptional, authRequired, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const assistant = await import("./lib/soma-assistant.mjs");
+    if (req.method === "GET" && req.path === "/status") return res.json(assistant.assistantStatus(process.env));
+    if (req.method === "POST" && req.path === "/chat") {
+      assistantQuota ||= assistant.memoryQuota();
+      return res.json(await assistant.answerQuestion(req.body, process.env, {
+        userId: String(req.user._id), consumeQuota: assistantQuota
+      }));
+    }
+    return res.status(404).json({ error: "Guide route not found." });
+  } catch (error) {
+    return res.status(error.status || 503).json({ error: error.status ? error.message : "Soma Guide is unavailable right now." });
+  }
+});
+
 // The same sandbox payment implementation is used by Cloudflare Pages.
 app.use("/api/payments", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");

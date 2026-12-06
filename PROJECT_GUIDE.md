@@ -1,5 +1,50 @@
 # Soma 3D Education — Project and Chatbot Guide
 
+## Custom Soma Guide assistant
+
+**Soma Guide replaces Ragmy** on both Biology pages and is included across all ten pages. It is available only to signed-in users. The custom panel follows the site's light/dark appearance and the account's accent color, supports keyboard opening/closing, shows relevant lesson links, and clears its in-memory conversation on sign-out or New chat. It does not store chat transcripts in local storage or the database.
+
+The assistant has two explicit modes:
+
+- **AI:** Cloudflare Workers AI generates a short reply using relevant excerpts from Soma's public content. The fixed model is `@cf/google/gemma-4-26b-a4b-it`. A model cannot change user settings, access account/payment records or run tools.
+- **Quick guide:** If the AI binding is not configured, a matching site-guide excerpt and useful page links are returned without calling a model. This is not presented as an AI-generated reply. Unsupported questions get an honest navigation suggestion.
+
+### Enable hosted AI on Cloudflare Pages
+
+1. Push the changes and let Cloudflare Pages deploy. `wrangler.toml` declares the **Workers AI** binding named **`AI`** for the default and production environments.
+2. In **Cloudflare → Workers & Pages → your Pages project → Settings → Bindings**, confirm that a Workers AI binding named `AI` is present for Production. If it is missing, add **Workers AI**, use `AI` as its variable name and redeploy. Enable Workers AI/accept provider terms in your account if Cloudflare prompts you. No OpenAI key or browser API key is required.
+3. Keep the existing `DB` and `SESSION_SECRET` bindings: the guide uses the existing sign-in session. The D1 usage-counter table is created automatically on the first AI question; `schema.sql` also includes its definition for fresh databases.
+4. Sign in on Soma and open the bottom-right **Soma Guide** button. Its header should say **AI**. **Quick guide** means the deployed environment has no AI binding. Reload after changing bindings.
+5. To diagnose configuration while signed in, visit `/api/assistant/status`. Expected AI configuration is `"mode":"ai"`. A signed-out visitor receives HTTP 401. This endpoint never returns credentials.
+
+See Cloudflare's [Pages Workers AI binding instructions](https://developers.cloudflare.com/pages/functions/bindings/#workers-ai) and [model documentation](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/). No live AI request is needed during installation or the automated tests.
+
+### Free allocation and request limits
+
+Cloudflare currently includes **10,000 neurons per day** on Workers Free, shared across the account. Requests stop at the provider's free-plan limit; usage above the allocation requires a paid plan. Some other Cloudflare models require paid billing, so the integration deliberately uses one fixed, low-cost model. Check the [current pricing and free allocation](https://developers.cloudflare.com/workers-ai/platform/pricing/) before changing providers, plans or model IDs.
+
+Soma applies conservative additional limits: **10 AI questions per user per UTC day**, **50 site-wide per UTC day**, and **5 seconds between a user's questions**. Input is limited to 800 characters; only six recent messages, three short source excerpts and a maximum 500 generated tokens are allowed per request. Limits are reserved before inference, so failed AI requests may still count. Simultaneous rejected requests can also consume a counter slot; these are conservative caps, not guaranteed allowances. D1 conditional upserts enforce the hosted caps across concurrent isolates. Counters older than seven days are removed; no question/reply text is written to D1.
+
+These controls reduce consumption but do not guarantee that an account already on a paid plan cannot incur charges: other applications and account-wide usage also count. Keep the Cloudflare account on the free plan if a hard provider-enforced free limit is required, and monitor its Workers AI usage. Local or remote development inference also consumes the provider's allocation.
+
+### Local Express development
+
+Local sign-in still needs the existing MongoDB/JWT configuration. Quick guide works without AI credentials. For actual local AI replies, add `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_AI_API_TOKEN` with Workers AI permissions to the existing `.env`; `.env.assistant.example` contains placeholders. Restart `npm start`. Tokens stay on the server. The local server uses in-memory usage counters that reset on restart; hosted Pages uses persistent D1 counters.
+
+### Updating the knowledge and checking changes
+
+Run **`npm run build:assistant`** after editing lessons or public study-note data, and commit the generated `lib/soma-knowledge.mjs`. For automatic rebuilds on deployment, set the Cloudflare Pages build command to `npm run build:assistant`, with the existing root output directory. The builder reads only allowlisted public subject HTML and `assets/js/soma-topic-notes.js`, plus maintained navigation/account/payment FAQ entries. It does not read `.env`, database records, backend code or third-party embed content. Update the maintained FAQs in `scripts/build-assistant-knowledge.mjs` when site flows change.
+
+This is retrieval-grounded generation over site content, not training/fine-tuning a new model. It uses 102 indexed entries initially. Generated source links come from the index and are checked against allowlisted site pages in the client. Model output is rendered as plain text, never HTML. Source links can open the matching accordion topic.
+
+Run `npm run check` and `npm run test:assistant`. Tests use mocked AI replies; they cover sign-in protection, bounded prompts/history, source links, safe rendering, account accent colors, keyboard controls, sign-out, discarded late replies, errors and quota limits. They do not validate the live provider or account billing.
+
+### Privacy and limits of the assistant
+
+In AI mode, the user's question, up to six recent conversation messages, the current page name and relevant public site excerpts are sent to Cloudflare. The interface discloses this before a question is sent. Account IDs are used only for local/server quota counters; profiles, avatars, emails, passwords, payment records and server credentials are not automatically sent to the model. Users should not include sensitive information in messages. The service rejects recognizable secret-key patterns, but this is not a comprehensive personal-data filter.
+
+AI replies can still be wrong. The assistant cannot verify a live payment, certify an answer, contact support, change an account, or grant Premium. Relevant links are supplied separately from its reply. Questions without matching site evidence do not trigger AI inference.
+
 ## Flutterwave sandbox checkout
 
 The homepage Premium star, pricing button and lower Premium call to action link to `payment.html`. The page reflects the homepage's **$2.99 USD/month** plan and benefits. This integration uses **Flutterwave v3 hosted Checkout**. It accepts **test secret keys only** and makes a single mock payment for one month; it does not create a recurring subscription or change account access.
@@ -135,6 +180,7 @@ Subject pages use expandable accordion modules. Depending on the module, content
 - `assets/js/soma-auth-client.js` — connects the browser UI to account API routes, keeps the client session/settings state, and updates sign-in/profile controls.
 - `assets/js/soma-account-settings.js` — builds the account settings interface and applies display-name, theme-color, and avatar settings.
 - `assets/js/soma-ads.js` — controls the configured rotating image/video ad overlay. The script is included on the Biology page.
+- `assets/js/soma-guide.js` and `assets/css/soma-guide.css` — custom signed-in guide interface. `lib/soma-assistant.mjs` handles retrieval and AI calls; `lib/soma-knowledge.mjs` is the generated public-content index.
 
 ### Accounts, data, and deployment
 
@@ -164,7 +210,7 @@ The `.env` file is local configuration and must not be copied into chatbot train
 - Answer navigation questions from the page map above and point users to the matching HTML page.
 - Describe the site as an educational learning experience; do not promise certification, grading, live tutoring, collaborative tools, or complete coverage unless those features are independently verified.
 - Treat module titles as the confirmed scope. Do not invent lesson details or claim every module contains a 3D model.
-- The homepage advertises benefits and premium access, but this guide does not establish exact subscription prices, payment processing, or what premium access unlocks. Direct users to the live site for current account/premium details.
+- The homepage advertises Premium at $2.99 USD/month and the payment integration is currently a sandbox. Advertised benefits are not proof of working entitlement enforcement; never claim that a mock payment activates a paid subscription.
 - A `#` link is a placeholder or in-page anchor, not evidence of a separate working page. The homepage/footer contain several such links.
 - This guide describes the checked-in project structure. It cannot confirm that a production deployment, database, external embed, or account service is currently available.
 - Do not ingest `.env`, secrets, credentials, database records, or user profile data into a training corpus.

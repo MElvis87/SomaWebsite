@@ -3,8 +3,15 @@ name = "somawebsite"
 pages_build_output_dir = "."
 compatibility_date = "2026-10-12"
 
+# Soma Guide uses Cloudflare Workers AI. No browser API key is required.
+[ai]
+binding = "AI"
+
 [env.production.vars]
 ASSET_BASE = "https://images.somaorbit.com"
+
+[env.production.ai]
+binding = "AI"
 
 [[env.production.d1_databases]]
 database_id = "ba85a609-9f3b-4c5a-9250-2602e416decf"
