@@ -2,6 +2,7 @@
 // No environment files, account records, backend code or remote embeds are read.
 import { readFile, writeFile } from "node:fs/promises";
 import vm from "node:vm";
+import { lessons } from '../content/curriculum.mjs';
 
 const subjects = { "3dbio.html": "Biology", "3dchem.html": "Chemistry", "3dphysics.html": "Physics",
   "3dcomp.html": "Computer Studies", "3dculture.html": "Culture", "3dgeo.html": "Geography" };
@@ -44,6 +45,13 @@ for (const [page, subject] of Object.entries(subjects)) {
   }
 }
 
+const curriculumPages = {biology:'3dbio.html',chemistry:'3dchem.html',physics:'3dphysics.html',computing:'3dcomp.html',geography:'3dgeo.html',culture:'3dculture.html'};
+for (const lesson of lessons) {
+  const page = curriculumPages[lesson.subject];
+  chunks.push({title:subjects[page]+' — '+lesson.title,url:page+'#'+lesson.id,
+    text:(lesson.sections.map(([heading,body])=>heading+': '+body).join(' ')+' Apply: '+lesson.activity+
+      ' Future model suggestion (not an available model): '+lesson.model+'. Further reading: '+lesson.source[0]).slice(0,1600)});
+}
 const unique = [...new Map(chunks.map(chunk => [chunk.url + "|" + chunk.title, chunk])).values()];
 await writeFile("lib/soma-knowledge.mjs", "// Generated from public Soma content. Run npm run build:assistant after lesson changes.\nexport default " + JSON.stringify(unique, null, 2) + ";\n");
 console.log("Built " + unique.length + " public Soma guide entries.");

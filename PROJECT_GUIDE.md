@@ -1,5 +1,7 @@
 # Soma 3D Education — Project and Chatbot Guide
 
+For extended subject lessons, practice quizzes, future model assignments and custom-viewer thumbnails, see [CURRICULUM_GUIDE.md](CURRICULUM_GUIDE.md). Edit their source in `content/` and run `npm run build:curriculum` to update the pages and guide index together.
+
 ## Custom Soma Guide assistant
 
 **Soma Guide replaces Ragmy** on both Biology pages and is included across all ten pages. It is available only to signed-in users. The custom panel follows the site's light/dark appearance and the account's accent color, supports keyboard opening/closing, shows relevant lesson links, and clears its in-memory conversation on sign-out or New chat. It does not store chat transcripts in local storage or the database.

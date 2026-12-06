@@ -2138,7 +2138,312 @@
                 </div>
             </div>
         </div>
-    </div>
+    <!-- SOMA CURRICULUM START -->
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-binary-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-binary" aria-expanded="false" aria-controls="soma-binary">Binary, hexadecimal and digital representation</button></h2>
+  <div id="soma-binary" class="accordion-collapse collapse" aria-labelledby="soma-binary-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="Binary, hexadecimal and digital representation study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>Place value</h3><p>A bit has two possible values, commonly written 0 and 1. Binary positions represent powers of two. The binary number 101101 represents 32 + 8 + 4 + 1 = 45 in decimal. A byte commonly contains eight bits, giving 256 possible patterns.</p>
+<h3>Representation is agreed</h3><p>The same bit pattern can represent a number, part of a character, a color channel or a machine instruction depending on the encoding and context. Hexadecimal groups four bits per digit, so binary 1111 is hexadecimal F. Bits have no built-in meaning independent of a representation system.</p>
+<h3>Limits and precision</h3><p>An unsigned 8-bit integer ranges from 0 to 255. Signed representations reserve patterns for negative values. Finite binary floating-point cannot represent every decimal fraction exactly, which explains some surprising rounding results. Unicode code points identify characters, while UTF-8 specifies a byte encoding; a character does not always occupy one byte.</p>
+      <h3>Apply your understanding</h3><p>Convert 45 to binary and hexadecimal, then explain how the same byte could mean something else in an image file.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://csrc.nist.gov/glossary/term/bit" target="_blank" rel="noopener noreferrer">NIST: Bit</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">An eight-switch binary register and a byte-to-character encoding display</p>
+        <div class="model-container soma-future-model" data-model-key="soma-binary" data-model-title="Binary, hexadecimal and digital representation">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="Binary, hexadecimal and digital representation practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="1">
+    <legend>1. How many patterns can eight bits represent?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-binary-q0" value="0"><span>8</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-binary-q0" value="1"><span>256</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-binary-q0" value="2"><span>1280</span></label>
+    <p class="soma-quiz-feedback" hidden>There are 2^8 = 256 distinct patterns.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="2">
+    <legend>2. What is binary 1010 in decimal?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-binary-q1" value="0"><span>12</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-binary-q1" value="1"><span>1010</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-binary-q1" value="2"><span>10</span></label>
+    <p class="soma-quiz-feedback" hidden>8 + 2 = 10.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-cpu-memory-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-cpu-memory" aria-expanded="false" aria-controls="soma-cpu-memory">CPU, memory and the fetch–decode–execute cycle</button></h2>
+  <div id="soma-cpu-memory" class="accordion-collapse collapse" aria-labelledby="soma-cpu-memory-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="CPU, memory and the fetch–decode–execute cycle study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>Functional components</h3><p>A processor executes instructions using control logic, registers and arithmetic or logical operations. RAM holds working data and instructions; persistent storage retains information without continuous power. Cache is small, fast memory that reduces average access time when recently needed data is reused.</p>
+<h3>Following an instruction</h3><p>In a simplified cycle, an instruction address is used to fetch an instruction, the instruction is decoded, and the required operation is executed. Results may update registers or memory and the next instruction address changes. Modern processors overlap operations, so this teaching sequence is a model rather than a complete implementation.</p>
+<h3>Performance is multidimensional</h3><p>Clock frequency alone does not determine application speed. Work per cycle, core count, memory access, software and thermal limits also matter. More RAM can reduce storage paging when memory is insufficient, but does not automatically make every calculation faster. Distinguish capacity, latency and throughput.</p>
+      <h3>Apply your understanding</h3><p>Trace an instruction that adds two stored numbers. State where operands, temporary results and the saved file belong.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://edu.gcfglobal.org/en/computerbasics/inside-a-computer/1/" target="_blank" rel="noopener noreferrer">GCFGlobal: Inside a computer</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">An exploded computer with CPU, cache, RAM, storage and a moving instruction path</p>
+        <div class="model-container soma-future-model" data-model-key="soma-cpu-memory" data-model-title="CPU, memory and the fetch–decode–execute cycle">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="CPU, memory and the fetch–decode–execute cycle practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="0">
+    <legend>1. Which component usually loses its working contents when power is removed?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-cpu-memory-q0" value="0"><span>RAM</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cpu-memory-q0" value="1"><span>An offline flash drive</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cpu-memory-q0" value="2"><span>A printed page</span></label>
+    <p class="soma-quiz-feedback" hidden>Ordinary RAM is volatile working memory.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="0">
+    <legend>2. Which comparison is most reliable?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-cpu-memory-q1" value="0"><span>Performance depends on workload and several hardware factors</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cpu-memory-q1" value="1"><span>Storage capacity equals CPU speed</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cpu-memory-q1" value="2"><span>Higher clock always means faster software</span></label>
+    <p class="soma-quiz-feedback" hidden>Different workloads are limited by different parts of a system.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-logic-gates-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-logic-gates" aria-expanded="false" aria-controls="soma-logic-gates">Boolean logic, gates and simple circuits</button></h2>
+  <div id="soma-logic-gates" class="accordion-collapse collapse" aria-labelledby="soma-logic-gates-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="Boolean logic, gates and simple circuits study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>Truth values</h3><p>Boolean logic operates on true and false values. An AND output is true only when both inputs are true; OR is true when at least one input is true; NOT reverses the input. XOR is true when its two inputs differ. A truth table lists outputs for every input combination.</p>
+<h3>Combining gates</h3><p>Complex circuits can be built from simpler operations. A half-adder computes a sum bit with XOR and a carry bit with AND. With inputs 1 and 1, the sum bit is 0 and carry is 1, representing binary 10. Logic diagrams describe signal relationships rather than actual component sizes.</p>
+<h3>Applying conditions</h3><p>A login rule might require a valid credential AND an active account. Parentheses matter when combining conditions. Short-circuit evaluation in programming may avoid evaluating the second operand when the first already determines the result. A correct logic expression does not by itself guarantee a secure authentication system.</p>
+      <h3>Apply your understanding</h3><p>Build truth tables for A AND NOT B and A XOR B. Identify the input rows in which they differ.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Glossary/Boolean" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">Interactive AND, OR, NOT and XOR gates connected to a half-adder</p>
+        <div class="model-container soma-future-model" data-model-key="soma-logic-gates" data-model-title="Boolean logic, gates and simple circuits">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="Boolean logic, gates and simple circuits practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="2">
+    <legend>1. Which gate gives true when exactly one of two inputs is true?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-logic-gates-q0" value="0"><span>NOT</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-logic-gates-q0" value="1"><span>AND</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-logic-gates-q0" value="2"><span>XOR</span></label>
+    <p class="soma-quiz-feedback" hidden>XOR excludes the case where both inputs are true.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="2">
+    <legend>2. For a half-adder with inputs 1 and 1, sum and carry are…</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-logic-gates-q1" value="0"><span>1 and 0</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-logic-gates-q1" value="1"><span>1 and 1</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-logic-gates-q1" value="2"><span>0 and 1</span></label>
+    <p class="soma-quiz-feedback" hidden>Binary 1 + 1 = 10, so sum is 0 and carry is 1.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-algorithms-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-algorithms" aria-expanded="false" aria-controls="soma-algorithms">Algorithms, searching and complexity</button></h2>
+  <div id="soma-algorithms" class="accordion-collapse collapse" aria-labelledby="soma-algorithms-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="Algorithms, searching and complexity study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>A repeatable method</h3><p>An algorithm gives a finite, precise sequence of steps for a task. Inputs, outputs and assumptions should be stated. Trace tables record changes to variables so you can compare intended behavior with actual execution. Correctness includes edge cases such as empty input and repeated values.</p>
+<h3>Two searches</h3><p>Linear search checks items one by one and can work on unsorted data. Binary search repeatedly halves a sorted search interval. For a sorted list of 1024 items, about ten halving decisions narrow the interval to one candidate, although exact comparison counts depend on the implementation.</p>
+<h3>Measuring growth</h3><p>Big-O notation describes an upper bound on growth as input size increases, not an exact time in seconds. Linear search has O(n) worst-case comparisons and binary search O(log n), but sorting costs and data access matter. An algorithm that is asymptotically better may not be faster for every small input.</p>
+      <h3>Apply your understanding</h3><p>Trace binary search for an absent value. Explain how interval boundaries change and how the algorithm knows to stop.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://www.khanacademy.org/computing/computer-science/algorithms" target="_blank" rel="noopener noreferrer">Khan Academy: Algorithms</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">A searchable row of indexed values with branching binary-search intervals</p>
+        <div class="model-container soma-future-model" data-model-key="soma-algorithms" data-model-title="Algorithms, searching and complexity">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="Algorithms, searching and complexity practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="1">
+    <legend>1. What is a prerequisite for ordinary binary search?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-algorithms-q0" value="0"><span>A list with no repeated values</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-algorithms-q0" value="1"><span>Sorted input</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-algorithms-q0" value="2"><span>An internet connection</span></label>
+    <p class="soma-quiz-feedback" hidden>The ordering allows half the remaining interval to be excluded.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="1">
+    <legend>2. O(n) describes…</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-algorithms-q1" value="0"><span>Exactly n seconds</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-algorithms-q1" value="1"><span>Growth with input size</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-algorithms-q1" value="2"><span>The computer’s price</span></label>
+    <p class="soma-quiz-feedback" hidden>Complexity describes scaling under a stated cost model.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-networks-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-networks" aria-expanded="false" aria-controls="soma-networks">Networks, packets, DNS and HTTP</button></h2>
+  <div id="soma-networks" class="accordion-collapse collapse" aria-labelledby="soma-networks-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="Networks, packets, DNS and HTTP study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>Layers of communication</h3><p>Devices communicate using agreed protocols. IP addresses help identify network interfaces and route packets. DNS resolves names to records such as addresses; it is not a search engine. Local Wi-Fi, internet routing and a website’s application are different layers with different possible failures.</p>
+<h3>A request journey</h3><p>A browser resolves a hostname, establishes a connection and sends an HTTP request. A server returns a response with status, headers and a body. Data may be split across packets that traverse several routers. A successful connection does not prove that an application returned the intended content.</p>
+<h3>Reliability and privacy</h3><p>TCP provides an ordered, reliable byte stream; UDP provides datagrams without the same built-in delivery guarantees. HTTPS protects HTTP using TLS, helping authenticate the server and encrypt data in transit. Encryption does not guarantee that a website is honest or that information remains private after the server receives it.</p>
+      <h3>Apply your understanding</h3><p>Trace opening a lesson page. Identify what a DNS failure, a connection failure and an HTTP 404 each mean.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">A home network linked through routers to DNS and a web server</p>
+        <div class="model-container soma-future-model" data-model-key="soma-networks" data-model-title="Networks, packets, DNS and HTTP">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="Networks, packets, DNS and HTTP practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="1">
+    <legend>1. What does DNS commonly help a browser do?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-networks-q0" value="0"><span>Choose a password</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-networks-q0" value="1"><span>Resolve a hostname to address records</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-networks-q0" value="2"><span>Render 3D triangles</span></label>
+    <p class="soma-quiz-feedback" hidden>DNS connects human-readable names with network records.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="0">
+    <legend>2. HTTPS primarily protects…</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-networks-q1" value="0"><span>Data in transit between client and server</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-networks-q1" value="1"><span>Every file on every device forever</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-networks-q1" value="2"><span>Only the font</span></label>
+    <p class="soma-quiz-feedback" hidden>TLS secures the communication channel; endpoint behavior remains a separate issue.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-databases-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-databases" aria-expanded="false" aria-controls="soma-databases">Relational databases, keys and queries</button></h2>
+  <div id="soma-databases" class="accordion-collapse collapse" aria-labelledby="soma-databases-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="Relational databases, keys and queries study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>Structured relationships</h3><p>A relational database organizes data into tables of rows and columns. A primary key uniquely identifies a row; a foreign key links a row to a referenced key. A learner and a course can have a many-to-many relationship represented by an enrollment table.</p>
+<h3>Avoiding duplication</h3><p>Normalization reduces unnecessary repetition and the update anomalies it causes. Store a course title once rather than repeating it independently in every enrollment. A join combines related rows for a query; it need not permanently merge the stored tables.</p>
+<h3>Correctness and protection</h3><p>Constraints enforce rules such as uniqueness and required values. Transactions group operations that should succeed or fail together, for example moving an available seat into an enrollment. Parameterised queries keep data separate from query instructions and help prevent SQL injection. Access control remains necessary even when a query is parameterised.</p>
+      <h3>Apply your understanding</h3><p>Design three tables for learners joining several courses. Explain why storing a comma-separated course list in one learner field makes some queries harder.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Glossary/SQL" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">Learner, course and enrollment tables connected by primary and foreign keys</p>
+        <div class="model-container soma-future-model" data-model-key="soma-databases" data-model-title="Relational databases, keys and queries">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="Relational databases, keys and queries practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="0">
+    <legend>1. A foreign key mainly…</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-databases-q0" value="0"><span>Links related records</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-databases-q0" value="1"><span>Encrypts every row</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-databases-q0" value="2"><span>Displays a webpage</span></label>
+    <p class="soma-quiz-feedback" hidden>It represents and can enforce a relationship to a referenced key.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="2">
+    <legend>2. Why use a parameterised query?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-databases-q1" value="0"><span>To remove all authentication</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-databases-q1" value="1"><span>To guarantee every query is fast</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-databases-q1" value="2"><span>To separate input data from SQL instructions</span></label>
+    <p class="soma-quiz-feedback" hidden>Treating input as data helps prevent it from changing the query structure.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-cybersecurity-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-cybersecurity" aria-expanded="false" aria-controls="soma-cybersecurity">Cybersecurity, authentication and safe design</button></h2>
+  <div id="soma-cybersecurity" class="accordion-collapse collapse" aria-labelledby="soma-cybersecurity-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="Cybersecurity, authentication and safe design study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>Different security goals</h3><p>Confidentiality restricts disclosure, integrity protects against unauthorised changes, and availability keeps a service usable. A threat exploits a vulnerability to cause harm; a risk assessment considers likelihood and impact. Backups support recovery but do not prevent every attack.</p>
+<h3>Identity and permission</h3><p>Authentication checks who or what is making a request; authorisation determines what that identity may do. Multifactor authentication combines different factor types. Passwords should be stored using a suitable salted password-hashing algorithm, not plaintext or reversible encryption chosen for convenience.</p>
+<h3>Practical defenses</h3><p>Verify unexpected messages through a separate trusted route rather than following a supplied login link. Apply updates, limit permissions and test restoration from backups. A secret API key belongs on the server. Hiding a button in the browser does not enforce authorisation because requests can be made without that interface.</p>
+      <h3>Apply your understanding</h3><p>Draw a data-flow diagram for signing in. Mark where the password travels, where the server checks permissions and what should never be sent back to the browser.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Web/Security" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">A browser–server boundary showing public assets, private credentials and permission checks</p>
+        <div class="model-container soma-future-model" data-model-key="soma-cybersecurity" data-model-title="Cybersecurity, authentication and safe design">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="Cybersecurity, authentication and safe design practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="2">
+    <legend>1. Checking whether a signed-in user may delete a resource is…</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-cybersecurity-q0" value="0"><span>Image compression</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cybersecurity-q0" value="1"><span>Authentication</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cybersecurity-q0" value="2"><span>Authorisation</span></label>
+    <p class="soma-quiz-feedback" hidden>It is a permission decision about an already identified requester.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="2">
+    <legend>2. Where should a private payment API key be kept?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-cybersecurity-q1" value="0"><span>In public HTML</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cybersecurity-q1" value="1"><span>In a screenshot</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-cybersecurity-q1" value="2"><span>On the server in protected configuration</span></label>
+    <p class="soma-quiz-feedback" hidden>Client-delivered files cannot keep a secret from their recipients.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<div class="accordion-item soma-curriculum-item">
+  <h2 class="accordion-header" id="soma-graphics-ai-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#soma-graphics-ai" aria-expanded="false" aria-controls="soma-graphics-ai">3D graphics, data and responsible AI</button></h2>
+  <div id="soma-graphics-ai" class="accordion-collapse collapse" aria-labelledby="soma-graphics-ai-heading"><div class="accordion-body">
+    <section class="soma-topic-expansion soma-lesson" aria-label="3D graphics, data and responsible AI study notes">
+      <p class="soma-topic-kicker">Explore · understand · apply</p>
+      <div class="soma-topic-grid"><article class="soma-note-card">
+      <h3>From mesh to image</h3><p>A mesh describes geometry using vertices, edges and faces, often triangles. Materials and textures affect appearance; lighting and camera position affect the rendered view. A 3D model is not the object itself and may omit internal structure, use false colors or exaggerate scale for teaching.</p>
+<h3>Efficient interactive scenes</h3><p>Large textures and dense meshes can consume memory and GPU time. Compression, simpler geometry, lazy loading and preview images can reduce transfer and startup costs. Frame rate depends on device and scene complexity. A small file can still be expensive to render after decompression.</p>
+<h3>Learning from data</h3><p>A machine-learning model uses patterns learned from examples rather than acquiring guaranteed truth. Training data, evaluation data and real-world use can differ. Generative systems may produce plausible but incorrect output. Evaluate claims against sources, consider representation and bias, and avoid submitting private learning or account information without a clear purpose and permission.</p>
+      <h3>Apply your understanding</h3><p>Compare a teaching model with a photograph. List what the model makes easier to inspect and what its simplifications might conceal.</p>
+      <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial/Creating_3D_objects_using_WebGL" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
+      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+        <h3>3D exploration</h3><p class="soma-model-hint">A triangle mesh with wireframe, textured and simplified versions of the same object</p>
+        <div class="model-container soma-future-model" data-model-key="soma-graphics-ai" data-model-title="3D graphics, data and responsible AI">
+          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        </div>
+        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+      </aside></div>
+      <form class="soma-lesson-quiz" aria-label="3D graphics, data and responsible AI practice quiz">
+        <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="0">
+    <legend>1. Which change commonly helps a page load before its 3D scene is needed?</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-graphics-ai-q0" value="0"><span>A thumbnail with click-to-load</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-graphics-ai-q0" value="1"><span>Adding larger textures to all scenes</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-graphics-ai-q0" value="2"><span>Loading every model immediately</span></label>
+    <p class="soma-quiz-feedback" hidden>A lightweight preview can defer the model and viewer cost.</p>
+  </fieldset>
+<fieldset class="soma-quiz-question" data-answer="2">
+    <legend>2. A fluent AI answer should be treated as…</legend>
+    <label class="soma-quiz-option"><input type="radio" name="soma-graphics-ai-q1" value="0"><span>Proof that no sources are needed</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-graphics-ai-q1" value="1"><span>Automatically verified</span></label>
+<label class="soma-quiz-option"><input type="radio" name="soma-graphics-ai-q1" value="2"><span>A claim to evaluate against evidence</span></label>
+    <p class="soma-quiz-feedback" hidden>Plausible wording is not a guarantee of factual accuracy.</p>
+  </fieldset>
+        <div class="soma-quiz-actions"><button type="submit" class="btn btn-primary">Check answers</button><button type="reset" class="btn btn-outline-secondary">Try again</button></div>
+        <p class="soma-quiz-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div></div></div>
+<!-- SOMA CURRICULUM END --></div>
 </div>
 </div>
 
@@ -2738,5 +3043,6 @@
 <!-- Shared responsive navigation -->
 <script src="assets/js/soma-navigation.js" defer></script>
 <script src="assets/js/soma-guide.js" defer></script>
+<script src="assets/js/soma-lesson-quiz.js" defer></script>
 </body>
 </html>

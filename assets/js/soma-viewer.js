@@ -96,6 +96,9 @@
     "soma-viewer model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:transparent;outline:none}",
     ".sv-start{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border:0;",
     "background:center/cover no-repeat;color:#fff;cursor:pointer;text-align:center;font:inherit}",
+    ".sv-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:0}",
+    ".sv-start:has(.sv-poster){background:linear-gradient(transparent,rgba(7,14,34,.3))}",
+    ".sv-start>span,.sv-start>strong,.sv-start>small{position:relative;z-index:1;text-shadow:0 2px 5px #070e22}",
     ".sv-start:focus-visible{outline:3px solid #1caad9;outline-offset:-6px}",
     ".sv-play{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);",
     "border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);transition:transform .2s ease,background .2s ease}",
@@ -204,8 +207,15 @@
       b.type = "button";
       b.className = "sv-start";
       var poster = this.getAttribute("poster");
-      if (poster) b.style.backgroundImage = "linear-gradient(rgba(7,14,34,.45),rgba(7,14,34,.65)),url('" + poster + "')";
-      b.innerHTML = '<span class="sv-play">' + icon("play") + '</span><strong>View in 3D</strong><small>' + this._name + " · interactive model</small>";
+      b.innerHTML = '<span class="sv-play">' + icon("play") + '</span><strong>View in 3D</strong><small></small>';
+      b.querySelector('small').textContent = this._name + ' · interactive model';
+      if (poster) {
+        var image = document.createElement('img');
+        image.className = 'sv-poster'; image.src = poster; image.alt = '';
+        image.loading = 'lazy'; image.decoding = 'async';
+        image.addEventListener('error', function () { image.remove(); }, { once: true });
+        b.prepend(image);
+      }
       var warm = function () { loadLib().catch(function () {}); };
       b.addEventListener("pointerenter", warm, { once: true });
       b.addEventListener("focus", warm, { once: true });
