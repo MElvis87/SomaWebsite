@@ -10,7 +10,30 @@ const text = value => value.replace(/<!--[\s\S]*?-->/g, " ")
   .replace(/<(script|style|iframe)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
   .replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&")
   .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&#(x[\da-f]+|\d+);/gi,(_,code)=>{const value=code[0].toLowerCase()==='x'?parseInt(code.slice(1),16):Number(code);return value>0&&value<=0x10ffff?String.fromCodePoint(value):'';})
   .replace(/\s+/g, " ").trim();
+
+// Read the complete collapse panel, including nested notes and model captions.
+// This stays within the allowlisted public HTML; footer and account UI are excluded.
+function panelContent(html,id) {
+  const marker=html.indexOf('id="'+id+'"');
+  if(marker<0) return '';
+  const begin=html.lastIndexOf('<div',marker);
+  const tags=/<\/?div\b[^>]*>/gi; tags.lastIndex=begin;
+  let depth=0, match;
+  while((match=tags.exec(html))) {
+    depth+=match[0].startsWith('</')?-1:1;
+    if(depth===0) return html.slice(begin,match.index);
+  }
+  throw new Error('Unclosed public lesson panel: '+id);
+}
+function addPassages(title,url,body) {
+  const clean=text(body);
+  // Overlap prevents concepts near a boundary disappearing from retrieval.
+  for(let offset=0, part=1; offset<clean.length; offset+=1000,part++) {
+    chunks.push({title:title+(part>1?' — continued '+part:''),url,text:clean.slice(offset,offset+1200)});
+  }
+}
 
 const chunks = [
   { title: "Getting started with Soma", url: "index.html#explore-subjects", text: "Soma is a 3D learning website. Start on the homepage and choose Biology, Chemistry, Physics, Geography, Culture or Computer Studies. On a subject page, choose Start Learning Now or scroll to Learning Modules, then expand a topic. Some lessons contain interactive models; placeholders are not working models." },
@@ -22,6 +45,8 @@ const chunks = [
   { title: "Get help and contact Soma", url: "index.html", text: "Use Contact Us or About Us in the site's navigation to open the corresponding panel. Many footer links are placeholders; do not assume separate support, tutorial, certification or collaboration services exist. This guide helps with navigation and published learning content. It does not browse the internet, operate your account, certify learning, process payments or provide live human tutoring." }
 ];
 
+chunks.push({title:'Theme, accent color and appearance preferences',url:'signinup.html',
+  text:'Use the sun/moon toggle in the navbar to switch light and dark mode. Signed-in users can open Account from the profile menu and change their preferred accent color, then save. This changes the account accent color separately from the light/dark choice. The guide can explain these controls but cannot change them for you.'});
 const notesSource = await readFile("assets/js/soma-topic-notes.js", "utf8");
 const start = notesSource.indexOf("var DATA =");
 const end = notesSource.indexOf("function ready(", start);
@@ -39,9 +64,18 @@ for (const [page, subject] of Object.entries(subjects)) {
     const id = header[1].match(/data-bs-target="#([\w-]+)"/)?.[1];
     if (!id || !html.includes('id="' + id + '"')) continue;
     const entry = notes[page]?.[id];
-    const body = text(html.slice(header.index + header[0].length, headers[index + 1]?.index || header.index + 2400)).slice(0, 900);
+    const panel = panelContent(html,id);
+    const body = text(panel).slice(0, 900);
     const details = entry ? entry.notes.join(" ") + " " + entry.why : body;
     chunks.push({ title: subject + " — " + (entry?.title || text(header[2])), url: page + "#" + id, text: details.slice(0, 1600) });
+    const title=subject+' — '+(entry?.title||text(header[2]));
+    const sections=[...panel.matchAll(/<h[3-6]\b[^>]*>([\s\S]*?)<\/h[3-6]>/gi)];
+    if(!sections.length) addPassages(title,page+'#'+id,panel);
+    else {
+      addPassages(title,page+'#'+id,panel.slice(0,sections[0].index));
+      sections.forEach((section,part)=>addPassages(title+' — '+text(section[1]),page+'#'+id,
+        panel.slice(section.index+section[0].length,sections[part+1]?.index||panel.length)));
+    }
   }
 }
 

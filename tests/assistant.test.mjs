@@ -35,6 +35,47 @@ test("the generated corpus has valid source anchors and no configuration or cred
   assert.doesNotMatch(JSON.stringify(knowledge), /FLWSECK_|MONGODB_URI|JWT_SECRET|SESSION_SECRET|CLOUDFLARE_AI_API_TOKEN|passwordHash/);
 });
 
+test('short topic requests search every subject and clarify a cross-subject match without using AI quota',async()=>{
+  const env={AI:{run(){assert.fail('Clarification must not require an AI call');}}};
+  for(const [message,subject,page] of [['Mountain','Geography','3dgeo.html'],['ionic bonds','Chemistry','3dchem.html'],['Māori','Culture','3dculture.html'],['neurones','Biology','3dbio.html']]) {
+    const result=await answerQuestion({message,page:'3dcomp.html'},env,{userId:'user',consumeQuota(){assert.fail('No quota for clarification');}});
+    assert.match(result.answer,/Are you referring/);assert.ok(result.answer.includes(subject),result.answer);
+    assert.ok(result.sources[0].url.startsWith(page));
+  }
+  assert.ok(knowledge.length>1000);
+});
+
+test('mountain matching is singular/plural independent, page independent and includes detailed page notes',()=>{
+  for(const page of ['3dcomp.html','3dbio.html','3dchem.html','3dculture.html','3dphysics.html','3dgeo.html']) {
+    for(const term of ['mountain','mountains']) {
+      const results=retrieve(term,page);
+      assert.equal(results[0].url,'3dgeo.html#collapseOne');
+      assert.match(results[0].text,/plates collide/);
+      assert.equal(new Set(results.map(result=>result.url)).size,results.length);
+    }
+  }
+  assert.equal(retrieve('Maori','3dcomp.html')[0].url,retrieve('Māori','3dcomp.html')[0].url);
+  assert.ok(retrieve('costume','3dculture.html').every(result=>result.url!=='payment.html'));
+});
+
+test('confirming a cross-subject suggestion explains that topic, including after an earlier yes',async()=>{
+  const history=[{role:'user',content:'Mountain'},{role:'assistant',content:'Are you referring to Mountain under Geography?'}];
+  const first=await answerQuestion({message:'yes',page:'3dcomp.html',history},{},{userId:'user'});
+  assert.match(first.answer,/plates collide/);assert.doesNotMatch(first.answer,/Are you referring/);
+  const second=await answerQuestion({message:'tell me more',page:'3dcomp.html',history:[...history,{role:'user',content:'yes'},{role:'assistant',content:'Mountains can form when plates collide.'}]},{},{userId:'user'});
+  assert.equal(second.sources[0].url,'3dgeo.html#collapseOne');
+});
+
+test('genuinely ambiguous topic labels offer subjects and unrelated questions do not inherit an old topic',async()=>{
+  const result=await answerQuestion({message:'energy',page:'3dcomp.html'},{},{userId:'user'});
+  assert.match(result.answer,/Do you mean/);assert.match(result.answer,/or/);
+  assert.deepEqual(retrieve('zzunfindabletopiczz','3dcomp.html',[{role:'user',content:'Mountain'}]),[]);
+  const decline=await answerQuestion({message:'no',history:[{role:'user',content:'Mountain'}]},{},{userId:'user'});
+  assert.match(decline.answer,/Which topic or meaning/);
+  const emptyConfirmation=await answerQuestion({message:'yes'},{},{userId:'user'});
+  assert.match(emptyConfirmation.answer,/Which topic or meaning/);
+});
+
 test("the local Quick guide works without pretending an AI service is connected", async () => {
   assert.equal(assistantStatus({}).mode, "guide");
   const result = await answerQuestion({ message: "How do I change my theme color?" }, {}, { userId: "user-1" });

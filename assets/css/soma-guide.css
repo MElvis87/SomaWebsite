@@ -57,9 +57,15 @@ body[data-theme="dark"] .soma-guide {
 .soma-guide-notice { min-height: 18px; flex-shrink: 0; margin: 0; padding: 0 20px 7px; color: var(--guide-muted); font-size: 11px; }
 .soma-guide-error { flex-shrink: 0; margin: 0 20px 10px; padding: 10px; border: 1px solid var(--guide-line); border-radius: 9px; color: var(--guide-ink); font-size: 12px; }
 .soma-guide-form { margin: 0 16px; display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1px solid var(--guide-line); border-radius: 13px; background: var(--guide-soft); }
-.soma-guide-form:focus-within { outline: 2px solid var(--guide-primary); outline-offset: 1px; }
+.soma-guide-form { transition: border-color .2s ease, box-shadow .2s ease; }
+.soma-guide-form:focus-within {
+  outline: none;
+  border-color: color-mix(in srgb, var(--guide-primary) 45%, var(--guide-line));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--guide-primary) 10%, transparent);
+}
 .soma-guide-form textarea { display: block; width: 100%; min-width: 0; min-height: 52px; max-height: 112px; padding: 4px; border: 0; outline: none; background: transparent; color: var(--guide-ink); resize: vertical; font-size: 13px; }
-.soma-guide-form textarea:focus-visible { outline: none; }
+.soma-guide .soma-guide-form textarea:focus,
+.soma-guide .soma-guide-form textarea:focus-visible { outline: none !important; box-shadow: none !important; background: transparent !important; }
 .soma-guide-form textarea::placeholder { color: var(--guide-muted); }
 .soma-guide-send { display: grid; place-items: center; flex: 0 0 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: var(--guide-primary); color: var(--guide-primary-ink); font-size: 23px !important; }
 .soma-guide-send:disabled { opacity: .5; cursor: wait; }

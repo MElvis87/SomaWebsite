@@ -15,6 +15,8 @@ npm run test:curriculum
 
 The build updates only the marked curriculum block within each subject accordion, adds the quiz script and existing model poster attributes, and refreshes the public Soma Guide knowledge index. Keep lesson IDs stable so links continue to work. Edit the source data, rather than hand-editing the generated blocks. Existing content outside the blocks remains in its subject HTML file.
 
+The guide index also includes detailed sections and model captions from every existing subject module, using overlapping passages so content is not lost at excerpt boundaries. Retrieval searches all subjects regardless of the current page, normalizes accents and common word variants, and offers a subject clarification for short cross-subject topic labels. For example, “Mountain” on Computer Studies points to Geography; “yes” confirms that topic. Clarifications use local retrieval and do not spend AI quota. Run `npm run build:assistant` after changes to other public lesson notes.
+
 ## Adding a model later
 
 Look up the lesson ID in `content/curriculum.mjs`, then add an entry in `content/model-assignments.mjs`:
