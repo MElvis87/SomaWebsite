@@ -80,12 +80,12 @@
   function setTheme(dark) {
     if (dark) document.body.setAttribute("data-theme", "dark");
     else document.body.removeAttribute("data-theme");
-    theme.textContent = dark ? "Light mode" : "Dark mode";
-    theme.setAttribute("aria-label", "Switch to " + (dark ? "light" : "dark") + " mode");
+    theme.checked = dark;
+    theme.setAttribute("aria-checked", String(dark));
   }
   try { setTheme(localStorage.getItem("theme") === "dark"); } catch (_) { setTheme(false); }
-  theme.addEventListener("click", function () {
-    var dark = document.body.getAttribute("data-theme") !== "dark";
+  theme.addEventListener("change", function () {
+    var dark = theme.checked;
     setTheme(dark);
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (_) { /* Theme still works without storage. */ }
   });

@@ -232,8 +232,21 @@ body.soma-site .pricing-card.premium {
   border: 2px solid var(--primary) !important;
 }
 body.soma-site .pricing-badge {
+  position: absolute;
   top: 24px;
   right: 28px;
+  bottom: auto;
+  left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.4;
+  z-index: 2;
+  pointer-events: none;
   transform: none;
   border-radius: 30px;
   padding: 4px 10px;

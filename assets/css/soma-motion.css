@@ -14,7 +14,10 @@ body [data-soma-hover-light]::before {
   transition: opacity .24s ease !important;
 }
 body [data-soma-hover-light].soma-glow-active::before { opacity: 1 !important; }
-body [data-soma-hover-light] > * { position: relative; z-index: 1; }
+body [data-soma-hover-light] > :not(.pricing-badge) { position: relative; z-index: 1; }
+body.soma-site .pricing-badge {
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
+}
 
 @keyframes soma-hero-enter {
   0% { opacity: 0; transform: translateY(26px) scale(.975); }
@@ -80,6 +83,10 @@ body.soma-home.content-loaded .hero-section-redesigned .cta-section {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  body.soma-site .pricing-card:hover .pricing-badge {
+    transform: translateY(-1px) scale(1.015);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--primary, #2563eb) 20%, transparent);
+  }
   body.soma-subject #topicsAccordion > .accordion-item {
     transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease !important;
   }
@@ -103,6 +110,8 @@ body.soma-home.content-loaded .hero-section-redesigned .cta-section {
   body.soma-home :is(.hero-actions, .subject-content-new, .pricing-footer, .home-cta) .btn:hover { transform: translateY(-2px) !important; }
 }
 @media (prefers-reduced-motion: reduce) {
+  body.soma-site .pricing-badge { transition: none !important; }
+  body.soma-site .pricing-card:hover .pricing-badge { transform: none; box-shadow: none; }
   body [data-soma-hover-light]::before { display: none !important; }
   body.soma-subject.content-loaded .hero-section,
   body.soma-subject #topicsAccordion .soma-expanding > .accordion-body,

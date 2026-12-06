@@ -79,8 +79,9 @@ test("gateway authentication and validation errors remain distinguishable withou
 
 // Exercise the actual browser script without making network requests or storing user data.
 async function paymentPage(query, api, quoteApi = async currency => ({ token: "ui-quote-token", amount: 2.99, currency: "USD",
-  displayAmount: 2.99, displayCurrency: currency, source: "base", rate: 1, expires: Date.now() + 900000 })) {
+  displayAmount: 2.99, displayCurrency: currency, source: "base", rate: 1, expires: Date.now() + 900000 }), savedTheme = "light") {
   const elements = new Map();
+  const storage = new Map([["theme", savedTheme]]);
   const element = id => {
     if (!elements.has(id)) elements.set(id, { hidden: ["paymentStatus", "retryVerification", "newPayment", "accountNext", "refreshQuote", "useUsd"].includes(id),
       disabled: id === "payButton", dataset: {}, events: {}, textContent: "", value: "",
@@ -95,7 +96,7 @@ async function paymentPage(query, api, quoteApi = async currency => ({ token: "u
   const context = {
     document: { body, getElementById: element, createElement() { return {}; } }, location,
     window: { location, history: { replaceState() {} } },
-    localStorage: { getItem(key) { return key === "theme" ? "light" : null; }, setItem() {} }, URL, URLSearchParams, AbortSignal,
+    localStorage: { getItem(key) { return storage.get(key) || null; }, setItem(key, value) { storage.set(key, value); } }, URL, URLSearchParams, AbortSignal,
     setTimeout(fn, ms) { const timer = setTimeout(fn, ms); timer.unref(); return timer; }, clearTimeout,
     fetch: async (url, options) => {
       const result = url.endsWith("/quote") ? await quoteApi(JSON.parse(options.body).currency) : await api(url, options);
@@ -104,8 +105,25 @@ async function paymentPage(query, api, quoteApi = async currency => ({ token: "u
   };
   vm.runInNewContext(await readFile(new URL("../assets/js/soma-payment.js", import.meta.url), "utf8"), context);
   await new Promise(resolve => setImmediate(resolve));
-  return { element, body, navigations };
+  return { element, body, navigations, storage };
 }
+
+test("the payment theme switch restores and persists the shared light/dark preference", async () => {
+  const page = await paymentPage("", async () => ({ ready: false, sandbox: true, plan: PREMIUM }), undefined, "dark");
+  const toggle = page.element("paymentThemeToggle");
+  assert.equal(page.body.getAttribute("data-theme"), "dark");
+  assert.equal(toggle.checked, true);
+  assert.equal(toggle["aria-checked"], "true");
+  toggle.checked = false;
+  toggle.events.change();
+  assert.equal(page.body.getAttribute("data-theme"), undefined);
+  assert.equal(page.storage.get("theme"), "light");
+  assert.equal(toggle["aria-checked"], "false");
+  toggle.checked = true;
+  toggle.events.change();
+  assert.equal(page.body.getAttribute("data-theme"), "dark");
+  assert.equal(page.storage.get("theme"), "dark");
+});
 
 test("payment form redirects to either official checkout host and blocks lookalikes", async () => {
   for (const host of ["checkout.flutterwave.com", "checkout-v2.dev-flutterwave.com", "checkout-v2.dev-flutterwave.com.attacker.example"]) {
