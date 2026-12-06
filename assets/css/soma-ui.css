@@ -45,6 +45,12 @@ body.soma-site[data-theme="dark"] :is(.subject-badge, .feature-icon, .feature-ic
 body.soma-site[data-theme="dark"] .btn-outline-primary:not(:hover):not(:active) {
   color: var(--soma-readable-primary) !important;
 }
+body.soma-site[data-theme="dark"] .navbar .soma-login-link {
+  color: var(--soma-readable-primary) !important;
+}
+body.soma-site[data-theme="dark"] .navbar .soma-login-link:is(:hover, :focus-visible) {
+  color: #fff !important;
+}
 body.soma-site[data-theme="dark"] :is(.soma-account-deactivate, .soma-account-delete, .text-danger) {
   color: #ffabb5 !important;
 }
