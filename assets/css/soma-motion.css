@@ -80,6 +80,13 @@ body.soma-home.content-loaded .hero-section-redesigned .cta-section {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  body.soma-subject #topicsAccordion > .accordion-item {
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease !important;
+  }
+  body.soma-subject #topicsAccordion > .accordion-item:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--primary, #2563eb) 12%, transparent) !important;
+  }
   body.soma-home :is(.feature-card-new, .subject-card-new, .benefit-card),
   body.soma-site .pricing-card {
     transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, border-color .3s ease !important;
@@ -105,6 +112,8 @@ body.soma-home.content-loaded .hero-section-redesigned .cta-section {
   body.soma-site .navbar .dropdown-menu.show,
   body.soma-home.content-loaded .hero-section-redesigned .cta-section { animation: none !important; }
   body.soma-home .soma-reveal-target { opacity: 1 !important; transform: none !important; transition: none !important; }
+  body.soma-subject #topicsAccordion > .accordion-item { transition: none !important; }
+  body.soma-subject #topicsAccordion > .accordion-item:hover { transform: none !important; box-shadow: none !important; }
   body.soma-home :is(.feature-card-new, .subject-card-new, .benefit-card):hover,
   body.soma-site .pricing-card:hover,
   body .soma-guide-launcher:hover,
