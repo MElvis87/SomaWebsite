@@ -10,6 +10,72 @@
   var params = new URLSearchParams(window.location.search);
   var callback = params.has("order") || params.has("transaction_id") || params.has("status");
   var ready = false;
+  var currencySelect = document.getElementById("paymentCurrency");
+  var quoteStatus = document.getElementById("quoteStatus");
+  var refreshQuote = document.getElementById("refreshQuote");
+  var useUsd = document.getElementById("useUsd");
+  var quote = null;
+  var quoteVersion = 0;
+  var quoteTimer;
+  var busy = false;
+
+  function money(amount, currency) {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: currency, currencyDisplay: "code" }).format(amount);
+  }
+  function updatePay() {
+    pay.disabled = !ready || busy || !quote || quote.expires <= Date.now();
+    refreshQuote.disabled = useUsd.disabled = busy;
+    if (!busy) pay.textContent = quote ? "Pay " + money(quote.amount, quote.currency) + " · Test payment →" : "Select a payment currency";
+  }
+  function showTotal(payment) {
+    document.getElementById("orderTotal").textContent = money(payment.amount, payment.currency);
+  }
+  async function loadQuote() {
+    if (busy) return;
+    var version = ++quoteVersion;
+    clearTimeout(quoteTimer);
+    quote = null;
+    updatePay();
+    document.getElementById("orderTotal").textContent = "Calculating…";
+    refreshQuote.hidden = true;
+    useUsd.hidden = true;
+    quoteStatus.textContent = "Getting your price…";
+    try {
+      var result = await request("quote", { currency: currencySelect.value });
+      if (version !== quoteVersion) return;
+      if (!result.token || !Number.isFinite(result.amount) || result.amount <= 0 || !Number.isFinite(result.expires) ||
+          result.expires <= Date.now() || result.displayCurrency !== currencySelect.value) throw new Error("Please refresh your price before paying.");
+      quote = result;
+      showTotal(quote);
+      var text = "You will pay " + money(quote.amount, quote.currency) + ". ";
+      if (quote.displayCurrency !== quote.currency) {
+        text += "About " + money(quote.displayAmount, quote.displayCurrency) + " in your currency. Checkout is in USD; your card issuer sets its own conversion rate and fees. ";
+      }
+      if (quote.source !== "base") {
+        text += "1 USD = " + new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(quote.rate) + " " + quote.displayCurrency + ". ";
+        text += quote.source === "manual" ? "Using the store's backup exchange rate. " : "Rate updated " + new Date(quote.updatedAt).toLocaleString() + ". ";
+      }
+      text += "Price reserved until " + new Date(quote.expires).toLocaleTimeString() + ".";
+      quoteStatus.textContent = text;
+      try { localStorage.setItem("somaPaymentCurrency", currencySelect.value); } catch (_) { /* Optional preference. */ }
+      quoteTimer = setTimeout(function () {
+        quote = null;
+        updatePay();
+        quoteStatus.textContent = "Your price quote has expired. Refresh it to confirm the latest amount.";
+        refreshQuote.hidden = false;
+      }, Math.max(0, quote.expires - Date.now()));
+    } catch (error) {
+      if (version !== quoteVersion) return;
+      quoteStatus.textContent = error.message;
+      document.getElementById("orderTotal").textContent = "Price unavailable";
+      refreshQuote.hidden = false;
+      useUsd.hidden = currencySelect.value === "USD";
+    }
+    updatePay();
+  }
+  currencySelect.addEventListener("change", loadQuote);
+  refreshQuote.addEventListener("click", loadQuote);
+  useUsd.addEventListener("click", function () { currencySelect.value = "USD"; loadQuote(); });
 
   function setTheme(dark) {
     if (dark) document.body.setAttribute("data-theme", "dark");
@@ -58,7 +124,9 @@
     try {
       var result = await request("verify", { order: params.get("order"), transactionId: params.get("transaction_id") });
       if (!result.verified || !result.sandbox) throw new Error("The test payment could not be confirmed.");
-      message("Test payment verified! Your $2.99 USD mock payment for one month of Premium was successful. No real money was charged and no subscription was activated. Reference: " + result.reference, "success");
+      var payment = result.payment || result.plan;
+      showTotal(payment);
+      message("Test payment verified! Your " + money(payment.amount, payment.currency) + " mock payment for one month of Premium was successful. No real money was charged and no subscription was activated. Reference: " + result.reference, "success");
       account.hidden = false;
     } catch (error) {
       message(error.message, "error");
@@ -72,20 +140,31 @@
     callback = false;
     account.hidden = retry.hidden = newPayment.hidden = status.hidden = true;
     form.hidden = false;
-    pay.disabled = !ready;
+    loadQuote();
     if (!ready) message("Test checkout needs to be configured on the server before you can pay.");
   });
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
-    if (!ready || pay.disabled) return;
+    updatePay();
+    if (pay.disabled) {
+      if (ready && (!quote || quote.expires <= Date.now())) {
+        quote = null;
+        quoteStatus.textContent = "Refresh your price before paying.";
+        refreshQuote.hidden = false;
+      }
+      return;
+    }
+    busy = true;
+    currencySelect.disabled = true;
     pay.disabled = true;
     pay.textContent = "Opening Flutterwave…";
     message("Preparing your secure test checkout…");
     try {
       var data = await request("checkout", {
         name: document.getElementById("customerName").value,
-        email: document.getElementById("customerEmail").value
+        email: document.getElementById("customerEmail").value,
+        quote: quote.token
       });
       var link = new URL(data.link);
       var checkoutHosts = ["checkout.flutterwave.com", "checkout-v2.dev-flutterwave.com"];
@@ -93,8 +172,15 @@
       window.location.assign(link.href);
     } catch (error) {
       message(error.message, "error");
-      pay.disabled = false;
-      pay.textContent = "Pay $2.99 · Test payment →";
+      busy = false;
+      currencySelect.disabled = false;
+      updatePay();
+      if (!quote || quote.expires <= Date.now()) {
+        quote = null;
+        updatePay();
+        refreshQuote.hidden = false;
+        quoteStatus.textContent = "Refresh your price before trying again.";
+      }
     }
   });
 
@@ -103,8 +189,21 @@
     try {
       var config = await request("config");
       ready = config.ready && config.sandbox && config.plan.amount === 2.99 && config.plan.currency === "USD";
-      pay.disabled = !ready;
+      var currencies = config.currencies || [{ code: "USD", chargeable: true }];
+      var names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(undefined, { type: "currency" }) : null;
+      currencySelect.textContent = "";
+      currencies.forEach(function (currency) {
+        var option = document.createElement("option");
+        option.value = currency.code;
+        option.textContent = currency.code + " — " + (names ? names.of(currency.code) : currency.code) + (currency.chargeable ? "" : " (USD checkout)");
+        currencySelect.appendChild(option);
+      });
+      var selected = config.suggestedCurrency || "USD";
+      try { selected = localStorage.getItem("somaPaymentCurrency") || selected; } catch (_) { /* Optional preference. */ }
+      currencySelect.value = currencies.some(function (item) { return item.code === selected; }) ? selected : "USD";
+      updatePay();
       if (!ready && !callback) message("Test checkout is being set up. Please try again once Flutterwave is connected.");
+      if (ready && !callback) await loadQuote();
     } catch (error) { if (!callback) message(error.message, "error"); }
     if (callback) {
       if (params.get("transaction_id") && params.get("order")) await verify();

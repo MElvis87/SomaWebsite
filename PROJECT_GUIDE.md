@@ -42,11 +42,38 @@ Enter your name and email on the payment page, then click **Pay $2.99 · Test pa
 
 Use only test card details. Check the official list if Flutterwave updates them. Try success, cancellation and failure; the official testing page also describes failure scenarios. Your test transactions appear in the Flutterwave test dashboard. USD card availability depends on your Flutterwave account configuration; if checkout rejects the currency, check your account's USD card collection settings. Do not silently change the checkout currency without updating the homepage price and server plan together.
 
+The checkout request does not set `payment_options`; Flutterwave selects from your dashboard-enabled methods that support the payment currency. Enable dashboard payment options in the **Test** environment. Enabling a method cannot override currency restrictions: Uganda mobile money requires **UGX**. Customers can now select UGX to convert the $2.99 base price before checkout. See [Flutterwave payment methods](https://developer.flutterwave.com/docs/collections-inflow/payment-methods).
+
+### International currencies and conversion
+
+The homepage's base price remains **$2.99 USD/month**. On `payment.html`, customers choose their currency and receive a signed **15-minute quote** before paying. The order total and Pay button show the actual charge currency and amount. Uganda mobile money is eligible only when charging UGX and enabled on the merchant's Flutterwave account.
+
+Conversion uses the free [ExchangeRate-API open-access USD feed](https://www.exchangerate-api.com/docs/free), without an API key. It updates daily and requires the attribution link included on the payment page. Only currency codes and individual price conversions are returned to the client, not the rate feed. Requests share an hourly memory cache and Cloudflare edge cache. During an outage, a cached rate no more than three days old can be used with its original update timestamp displayed. A failed refresh has a one-minute cooldown. Fallback behavior is:
+
+1. Use a valid automatic/cached rate.
+2. If none exists, use that currency's optional `FX_MANUAL_RATES` value and label it as a store backup rate.
+3. Otherwise block the converted checkout and offer an explicit switch to USD. USD needs no external rate service.
+
+Optional environment settings (local `.env` or Cloudflare Production variables/secrets) are:
+
+```dotenv
+# Only include directly charged currencies enabled for your merchant. USD stays available.
+FLW_CHECKOUT_CURRENCIES=USD,UGX,KES,EUR,GBP
+# EXAMPLES ONLY: set and maintain rates you approve, in currency units per 1 USD.
+FX_MANUAL_RATES={"UGX":3800,"EUR":0.92}
+```
+
+Do not add these optional values unless you need to limit merchant currencies or configure backup rates. Without a restriction, directly charged currencies are USD, UGX, KES, TZS, RWF, NGN, GHS, ZAR, ZMW, XAF, XOF, EGP, EUR, GBP, CAD and COP. These are candidate currencies from Flutterwave's [accepted card currencies](https://flutterwave.com/tz/support/general/what-are-the-currencies-accepted-on-flutterwave), not a guarantee of availability on every merchant or payment method. Ambiguous or legacy currency codes in that list are deliberately not enabled. Most other currencies can be selected for an estimate, but checkout is explicitly in USD; the customer's card issuer handles conversion at its own rate/fees and must support international payments. Countries, issuers, sanctions and merchant configuration can restrict acceptance; this integration cannot guarantee payment from every currency or country.
+
+Cloudflare can suggest a currency from its request country code, with USD as the default otherwise; the customer's saved selection takes priority. Currency amounts use standard minor-unit rounding (whole shillings for UGX, cents for USD/EUR). The quote locks the amount, currency and rate. The signed order preserves the charged amount/currency so verification never recalculates using a newer rate. Expired or tampered quotes cannot start checkout; a quote cannot be used as a paid-order token. Existing signed USD sandbox orders remain verifiable across deployment.
+
+If the hosted Flutterwave page itself displays `read ECONNRESET` after submitting a test card, a connection was reset during payment processing. This message alone does not identify the failed connection. Start a fresh checkout with an official success test card; if it persists, report the test transaction reference, time and screenshot to Flutterwave support. Do not share secret keys or real card details. The integration can create a hosted link successfully while the provider's subsequent card-processing step fails.
+
 On return, the server verifies the transaction's successful status, ID, signed order reference, amount, currency and customer email. A forged `status=successful` URL cannot confirm a payment. Orders expire after 24 hours; the hosted checkout session lasts 30 minutes. Verification can be retried safely. The page has no card fields and never receives card details. Test receipts follow Flutterwave's test-mode email delivery rules.
 
 ### Current scope and validation
 
-- API routes: `GET /api/payments/config`, `POST /api/payments/checkout`, `POST /api/payments/verify`.
+- API routes: `GET /api/payments/config`, `POST /api/payments/quote`, `POST /api/payments/checkout`, `POST /api/payments/verify`.
 - Shared server logic: `lib/flutterwave.mjs`. Frontend: `payment.html`, `assets/css/soma-payment.css`, `assets/js/soma-payment.js`.
 - Run `npm run check` and `npm run test:payments`. Automated tests use mocked gateway responses and never contact Flutterwave.
 - No payment ledger, webhook fulfilment, automatic renewal or paid entitlement enforcement is introduced. Account creation still follows the site's existing behavior, which currently creates Premium accounts without checking payment. Before accepting real payments, implement persisted orders tied to users, idempotent verified fulfilment/webhooks, subscription lifecycle and entitlement enforcement. This sandbox deliberately rejects live keys.

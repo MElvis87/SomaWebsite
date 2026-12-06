@@ -67,6 +67,15 @@
                 <button id="newPayment" class="secondary-button" type="button" hidden>Start a new test payment</button>
 
                 <form id="paymentForm">
+                    <label for="paymentCurrency">Your currency</label>
+                    <select id="paymentCurrency" name="currency" aria-describedby="currencyHelp quoteStatus">
+                        <option value="USD">USD — US Dollar</option>
+                    </select>
+                    <p id="currencyHelp" class="field-note">Choose a local currency for available payment methods. Currencies marked “USD checkout” show an estimate; the payment is charged in USD and your card issuer handles conversion. Availability depends on your country, card issuer and Flutterwave.</p>
+                    <p id="quoteStatus" class="quote-status" role="status" aria-live="polite">Loading your price…</p>
+                    <button id="refreshQuote" class="secondary-button" type="button" hidden>Refresh price</button>
+                    <button id="useUsd" class="secondary-button" type="button" hidden>Pay in USD instead</button>
+                    <p class="rate-attribution"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>. Rates update daily; your bank or payment provider may apply additional fees.</p>
                     <label for="customerName">Your name</label>
                     <input id="customerName" name="name" autocomplete="name" placeholder="Your full name" maxlength="96" required>
                     <label for="customerEmail">Email address</label>

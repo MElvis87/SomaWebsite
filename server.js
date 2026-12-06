@@ -175,6 +175,7 @@ app.use("/api/payments", async (req, res) => {
     const payments = await import("./lib/flutterwave.mjs");
     const env = { ...process.env, APP_BASE_URL: process.env.APP_BASE_URL || "http://localhost:" + PORT };
     if (req.method === "GET" && req.path === "/config") return res.json(payments.paymentConfig(env));
+    if (req.method === "POST" && req.path === "/quote") return res.json(await payments.createQuote(req.body, env));
     if (req.method === "POST" && req.path === "/checkout") return res.json(await payments.createCheckout(req.body, env));
     if (req.method === "POST" && req.path === "/verify") return res.json(await payments.verifyCheckout(req.body, env));
     return res.status(404).json({ error: "Payment route not found." });
