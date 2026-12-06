@@ -10,6 +10,53 @@ body[data-theme="dark"] {
   --soma-ui-shadow: 0 18px 48px rgba(0, 0, 0, .2);
   --soma-ui-shadow-hover: 0 22px 48px rgba(0, 0, 0, .3);
   --soma-ui-gradient: linear-gradient(135deg, #0f172a 0%, #17313b 56%, #0f766e 100%);
+  /* Separate text tints preserve the user's accent on filled controls. */
+  --soma-readable-primary: #b6d3ff;
+  --soma-readable-primary: color-mix(in srgb, var(--primary, #2563eb) 32%, white);
+  --soma-readable-secondary: #a7e8de;
+  --soma-readable-secondary: color-mix(in srgb, var(--secondary, #0f766e) 32%, white);
+}
+
+/* Dark surfaces need lighter ink, without changing light badges or model hotspots. */
+body.soma-site[data-theme="dark"] :is(.section-title, .pricing-title, .pricing-price .amount,
+  .feature-title, .subject-title, .benefit-content h4, .testimonial-author h5,
+  .form-label, .form-check-label, .contact-item, .soma-account-label) {
+  color: var(--text-color) !important;
+}
+body.soma-site[data-theme="dark"] :is(.text-muted, .text-body-secondary,
+  .card-header .text-muted, .sketchfab-embed-wrapper p, .sketchfab-embed-wrapper p[style]) {
+  color: var(--muted-text) !important;
+}
+body.soma-site[data-theme="dark"] :is(.text-primary, .loading-text, .modal-title,
+  .contact-item i, .auth-tab.active, .forgot-password, .accordion-button:not(.collapsed),
+  .nav-link:hover, .nav-link:focus, .nav-link.active, .dropdown-item:hover, .dropdown-item:focus,
+  .sketchfab-embed-wrapper a, .sketchfab-embed-wrapper a[style], .soma-account-toggle,
+  .soma-account-link, .feature-stat i, .subject-stats i, .benefit-icon, .soma-model-stage i) {
+  color: var(--soma-readable-primary) !important;
+}
+body.soma-site[data-theme="dark"] :is(.auth-form a, .soma-account-body a,
+  .footer a, .subtopic-panel a:not(.btn)) {
+  color: var(--soma-readable-primary) !important;
+}
+body.soma-site[data-theme="dark"] :is(.subject-badge, .feature-icon, .feature-icon-circle,
+  .model-placeholder i, .soma-topic-kicker) {
+  color: var(--soma-readable-secondary) !important;
+}
+body.soma-site[data-theme="dark"] .btn-outline-primary:not(:hover):not(:active) {
+  color: var(--soma-readable-primary) !important;
+}
+body.soma-site[data-theme="dark"] :is(.soma-account-deactivate, .soma-account-delete, .text-danger) {
+  color: #ffabb5 !important;
+}
+body.soma-site[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: var(--muted-text); opacity: 1;
+}
+body.soma-site[data-theme="dark"] :is(.text-dark, .text-black):not(.badge):not(.bg-light):not(.bg-warning):not(.bg-white) {
+  color: var(--text-color) !important;
+}
+body.soma-payment[data-theme="dark"] :is(.back-link, .payment-nav a, .signin-note a,
+  .rate-attribution a, h1 span, .benefit-icon) {
+  color: var(--soma-readable-primary);
 }
 body.soma-site { line-height: 1.7; }
 body.soma-site .container { max-width: 1180px !important; }
