@@ -86,6 +86,12 @@ body.soma-payment[data-theme="dark"] :is(.back-link, .payment-nav a, .signin-not
   color: var(--soma-readable-primary);
 }
 body.soma-site { line-height: 1.7; }
+body.soma-site .scroll-to-top {
+  background: var(--primary) !important;
+}
+body.soma-site .scroll-to-top:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--primary) 85%, black) !important;
+}
 /* Keep the loader image and message on the same center axis on every page. */
 body.soma-site #loading-screen .loading-content {
   display: flex;
