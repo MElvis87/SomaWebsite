@@ -84,12 +84,14 @@ function defaultSettings(displayName) {
   return {
     displayName: displayName || "Soma learner",
     themeColor: DEFAULT_THEME_COLOR,
-    avatar: ""
+    avatar: "",
+    miniGameEnabled: true
   };
 }
 
 function sanitizeSettings(settings = {}) {
   const safe = {};
+  if (typeof settings.miniGameEnabled === 'boolean') safe.miniGameEnabled = settings.miniGameEnabled;
   if (typeof settings.displayName === "string") {
     safe.displayName = cleanName(settings.displayName);
   }

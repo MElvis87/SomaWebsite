@@ -215,6 +215,12 @@
     colorField.appendChild(colors);
     body.appendChild(colorField);
 
+    var gameOption = document.createElement('label');
+    gameOption.className = 'soma-account-game-option';
+    gameOption.innerHTML = '<input id="somaAccountMiniGame" type="checkbox"><span><strong>Show mini game</strong><small>Keep Puzzle Pairs available for a short learning break.</small></span>';
+    gameOption.querySelector('input').checked = settings.miniGameEnabled !== false;
+    body.appendChild(gameOption);
+
     var security = document.createElement("section");
     security.className = "soma-account-security";
     var securityTitle = document.createElement("h4");
@@ -310,6 +316,8 @@
   function openModal(event) {
     if (event) event.preventDefault();
     var dialog = createModal();
+    var gameToggle = dialog.querySelector('#somaAccountMiniGame');
+    if (gameToggle) gameToggle.checked = activeSettings().miniGameEnabled !== false;
     lastFocus = document.activeElement;
     dialog.hidden = false;
     window.requestAnimationFrame(function () {
@@ -372,7 +380,8 @@
       var settings = {
         displayName:(document.getElementById("somaAccountName").value || "").trim(),
         themeColor:document.getElementById("somaAccountColor").value || DEFAULT_COLOR,
-        avatar:avatarData || loadSettings().avatar || DEFAULT_AVATAR
+        avatar:avatarData || loadSettings().avatar || DEFAULT_AVATAR,
+        miniGameEnabled:document.getElementById('somaAccountMiniGame').checked
       };
       var saved = saveSettings(settings);
       applySettings(settings);

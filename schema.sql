@@ -25,3 +25,7 @@ CREATE TABLE IF NOT EXISTS assistant_usage (
   last_request_at INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (scope, day)
 );
+CREATE TABLE IF NOT EXISTS account_preferences (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  mini_game_enabled INTEGER NOT NULL DEFAULT 1 CHECK (mini_game_enabled IN (0, 1))
+);

@@ -47,6 +47,8 @@ const chunks = [
 
 chunks.push({title:'Theme, accent color and appearance preferences',url:'signinup.html',
   text:'Use the sun/moon toggle in the navbar to switch light and dark mode. Signed-in users can open Account from the profile menu and change their preferred accent color, then save. This changes the account accent color separately from the light/dark choice. The guide can explain these controls but cannot change them for you.'});
+chunks.push({title:'Puzzle Pairs mini game and game visibility',url:'index.html',
+  text:'Puzzle Pairs is the controller button between back-to-top and Soma Guide when all three are available. It opens a 4 by 4 memory puzzle on every page. Turn over two tiles to match a concept and its meaning. Each correct pair shows a short educational fact. Choose Biology, Chemistry, Physics, Geography, Computer Studies, Culture or All subjects. New round shuffles a new board. Guests can play. Signed-in users can open Account settings, turn Show mini game on or off, and Save settings. This preference is saved to the account and follows sign-in; game rounds are not saved across page navigation. Arrow keys navigate tiles, Enter or Space turns a tile, and Escape closes the panel.'});
 const notesSource = await readFile("assets/js/soma-topic-notes.js", "utf8");
 const start = notesSource.indexOf("var DATA =");
 const end = notesSource.indexOf("function ready(", start);

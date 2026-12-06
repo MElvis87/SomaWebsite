@@ -62,7 +62,7 @@
     if (!root || !active) return;
     panel.hidden = !value;
     launcher.setAttribute("aria-expanded", String(value));
-    if (value) input.focus();
+    if (value) { window.dispatchEvent(new CustomEvent('soma:floating-open', { detail: { panel: 'guide' } })); input.focus(); }
     else if (restoreFocus !== false) launcher.focus();
   }
   function welcome() {
@@ -230,6 +230,9 @@
     if (signedIn) activate(); else deactivate();
   }
   if (location.protocol === "file:") return;
+  window.addEventListener('soma:floating-open', function (event) {
+    if (event.detail?.panel !== 'guide' && panel && !panel.hidden) open(false, false);
+  });
   if (window.MutationObserver) {
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     new MutationObserver(color).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });

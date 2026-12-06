@@ -1,5 +1,11 @@
 # Soma 3D Education — Project and Chatbot Guide
 
+## Puzzle Pairs mini game
+
+All ten pages load `assets/js/soma-mini-game.js` and `assets/css/soma-mini-game.css`. The controller launcher opens a 4 × 4 concept-matching game with six subject decks and a mixed deck (48 pairs in total). The board is created only when first opened. No game data is sent to a service, and no continuous animation or timer runs in the background. Rounds reset on page navigation. Arrow keys navigate tiles; Enter/Space flips a tile; Escape closes the panel. Opening the guide closes the game and vice versa.
+
+Signed-in users can change **Show mini game** in Account settings and save. `settings.miniGameEnabled` defaults to true, accepts only booleans, and is stored in MongoDB account settings or the D1 `account_preferences` table. Existing D1 deployments create the preferences table automatically on the first authenticated request; no manual migration is needed. D1 foreign keys remove preferences when the associated account is deleted. Visibility is restored on sign-in and on the standalone payment page. Guest visibility defaults to on. Run `npm run test:game` to verify the game, UI behavior and account persistence.
+
 For extended subject lessons, practice quizzes, future model assignments and custom-viewer thumbnails, see [CURRICULUM_GUIDE.md](CURRICULUM_GUIDE.md). Edit their source in `content/` and run `npm run build:curriculum` to update the pages and guide index together.
 
 ## Custom Soma Guide assistant

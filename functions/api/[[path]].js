@@ -1,4 +1,5 @@
 import { answerQuestion, assistantStatus, d1Quota } from "../../lib/soma-assistant.mjs";
+import { ensureAccountPreferences } from '../../lib/account-preferences.mjs';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -133,7 +134,8 @@ function publicUser(row) {
     settings: {
       displayName: row.display_name,
       themeColor: row.theme_color,
-      avatar: row.avatar_url
+      avatar: row.avatar_url,
+      miniGameEnabled: row.mini_game_enabled !== 0
     }
   };
 }
@@ -145,10 +147,13 @@ async function currentUser(request, env) {
 
   if (!payload) return null;
 
+  await ensureAccountPreferences(env.DB);
+
   const row = await env.DB.prepare(`
-    SELECT id, first_name, last_name, email, role, status,
-           display_name, theme_color, avatar_url
-    FROM users WHERE id = ? AND status = 'active'
+    SELECT users.id, first_name, last_name, email, role, status,
+           display_name, theme_color, avatar_url, account_preferences.mini_game_enabled
+    FROM users LEFT JOIN account_preferences ON account_preferences.user_id = users.id
+    WHERE users.id = ? AND status = 'active'
   `).bind(payload.sub).first();
 
   return publicUser(row);
@@ -213,7 +218,7 @@ export async function onRequest(context) {
         token,
         user: {
           id, firstName, lastName, email, role: "premium", status: "active",
-          settings: { displayName, themeColor: "#0a2463", avatar: "" }
+          settings: { displayName, themeColor: "#0a2463", avatar: "", miniGameEnabled: true }
         }
       }, 201, { "set-cookie": sessionCookie(token, true) });
     }
@@ -233,6 +238,9 @@ export async function onRequest(context) {
       }
 
       const token = await createToken(row.id, env.SESSION_SECRET, remember);
+      await ensureAccountPreferences(env.DB);
+      const preferences = await env.DB.prepare('SELECT mini_game_enabled FROM account_preferences WHERE user_id = ?').bind(row.id).first();
+      row.mini_game_enabled = preferences?.mini_game_enabled;
       return json({ token, user: publicUser(row) }, 200, {
         "set-cookie": sessionCookie(token, remember)
       });
@@ -332,12 +340,18 @@ export async function onRequest(context) {
       }
     }
 
-      if (!updates.length) return json({ error: "No valid settings were supplied." }, 400);
-
-      values.push(new Date().toISOString(), user.id);
-      await env.DB.prepare(`
-        UPDATE users SET ${updates.join(", ")}, updated_at = ? WHERE id = ?
-      `).bind(...values).run();
+      const hasGameSetting = typeof settings.miniGameEnabled === 'boolean';
+      if (!updates.length && !hasGameSetting) return json({ error: "No valid settings were supplied." }, 400);
+      const statements = [];
+      if (updates.length) {
+        values.push(new Date().toISOString(), user.id);
+        statements.push(env.DB.prepare(`UPDATE users SET ${updates.join(', ')}, updated_at = ? WHERE id = ?`).bind(...values));
+      }
+      if (hasGameSetting) statements.push(env.DB.prepare(`
+        INSERT INTO account_preferences (user_id, mini_game_enabled) VALUES (?, ?)
+        ON CONFLICT(user_id) DO UPDATE SET mini_game_enabled = excluded.mini_game_enabled
+      `).bind(user.id, settings.miniGameEnabled ? 1 : 0));
+      await env.DB.batch(statements);
 
       return json({ user: await currentUser(request, env) });
     }

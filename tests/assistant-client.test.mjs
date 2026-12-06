@@ -50,10 +50,10 @@ async function guidePage({ signedIn = true, response = { answer: "Open Biology."
   const body = new Element("body"), html = new Element("html");
   if (signedIn) body.classList.add("soma-authenticated");
   const document = { body, documentElement: html, createElement: tag => new Element(tag), getElementById: () => null };
-  const window = { SomaAuth: {}, MutationObserver: true, addEventListener(key, action) { windowEvents[key] = action; } };
+  const window = { SomaAuth: {}, MutationObserver: true, addEventListener(key, action) { windowEvents[key] = action; }, dispatchEvent(event) { windowEvents[event.type]?.(event); } };
   class Observer { constructor(action) { this.action = action; } observe(target) { observers.push({ target, action: this.action }); } }
   const context = {
-    window, document, MutationObserver: Observer, AbortController,
+    window, document, MutationObserver: Observer, AbortController, CustomEvent: class { constructor(type, options) { this.type=type; this.detail=options?.detail; } },
     location: { protocol: "https:", pathname: "/3dbio.html", hash: "" },
     localStorage: { getItem(key) { return key === "somaAuthToken" ? "test-session" : null; } },
     getComputedStyle: () => ({ getPropertyValue: () => accent }),

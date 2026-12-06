@@ -157,7 +157,8 @@ test("D1 quotas use conditional atomic upserts and reject exhausted counters", a
 test("Cloudflare assistant routes enforce the existing session before status or chat", async () => {
   // Load the unchanged Pages handler as ESM in Node, resolving its local import.
   const worker = (await readFile(new URL("../functions/api/[[path]].js", import.meta.url), "utf8"))
-    .replace('"../../lib/soma-assistant.mjs"', JSON.stringify(new URL("../lib/soma-assistant.mjs", import.meta.url).href));
+    .replace('"../../lib/soma-assistant.mjs"', JSON.stringify(new URL("../lib/soma-assistant.mjs", import.meta.url).href))
+    .replace("'../../lib/account-preferences.mjs'", JSON.stringify(new URL('../lib/account-preferences.mjs', import.meta.url).href));
   const { onRequest } = await import("data:text/javascript;base64," + Buffer.from(worker).toString("base64"));
   let modelCalls = 0;
   const env = {

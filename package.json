@@ -7,12 +7,13 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "check": "node --check server.js && node --check assets/js/soma-auth-client.js && node --check assets/js/soma-account-settings.js && node --check assets/js/soma-payment.js && node --check assets/js/soma-navigation.js && node --check assets/js/soma-guide.js && node --check assets/js/soma-motion.js && node --check assets/js/soma-viewer.js && node --check assets/js/soma-lesson-quiz.js && node --check lib/soma-assistant.mjs && node --check lib/flutterwave.mjs && node --check lib/exchange-rates.mjs",
+    "check": "node --check server.js && node --check assets/js/soma-auth-client.js && node --check assets/js/soma-account-settings.js && node --check assets/js/soma-payment.js && node --check assets/js/soma-navigation.js && node --check assets/js/soma-guide.js && node --check assets/js/soma-motion.js && node --check assets/js/soma-viewer.js && node --check assets/js/soma-lesson-quiz.js && node --check lib/soma-assistant.mjs && node --check lib/flutterwave.mjs && node --check lib/exchange-rates.mjs && node --check assets/js/soma-mini-game.js && node --check lib/account-preferences.mjs",
     "test:payments": "node --test tests/flutterwave.test.mjs",
     "test:navigation": "node --test tests/navigation.test.mjs",
     "build:assistant": "node scripts/build-assistant-knowledge.mjs",
     "build:curriculum": "node scripts/build-curriculum.mjs && npm run build:assistant",
     "test:curriculum": "node --test tests/curriculum.test.mjs",
+    "test:game": "node --test tests/mini-game*.test.mjs",
     "test:assistant": "node --test tests/assistant*.test.mjs",
     "test:motion": "node --test tests/motion.test.mjs"
   },

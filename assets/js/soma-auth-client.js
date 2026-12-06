@@ -87,6 +87,7 @@
     if (state.user) {
       storeSettings(safe);
     }
+    window.dispatchEvent(new CustomEvent('soma:settings-changed'));
   }
 
   function signInUrl() {
@@ -229,7 +230,8 @@
     return {
       displayName: (document.getElementById("somaAccountName").value || "").trim(),
       themeColor: document.getElementById("somaAccountColor").value || DEFAULT_THEME_COLOR,
-      avatar: preview ? preview.src : ""
+      avatar: preview ? preview.src : "",
+      miniGameEnabled: document.getElementById('somaAccountMiniGame') ? document.getElementById('somaAccountMiniGame').checked : state.user?.settings?.miniGameEnabled !== false
     };
   }
 
