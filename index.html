@@ -3191,6 +3191,8 @@ html, body {
         import { ModelViewerElement } from "./assets/js/model-viewer.min.js";
         ModelViewerElement.dracoDecoderLocation = "assets/js/draco/";
     </script>
+    <link rel="stylesheet" href="assets/css/soma-motion.css">
+    <script src="assets/js/soma-motion.js" defer></script>
 </head>
 <body class="soma-site soma-home">
     <!-- Loading Screen -->
@@ -4201,38 +4203,7 @@ html, body {
                 loadingScreen.style.display = 'none';
                 body.classList.add('content-loaded');
                 
-                // Add bouncy animations to main sections immediately
-                const heroSection = document.querySelector('.hero-section');
-                const featuresSection = document.querySelector('.features-section');
-                const subjectsSection = document.querySelector('.subjects-showcase');
-                const testimonialsSection = document.querySelector('.testimonials-section');
-                const ctaSection = document.querySelector('.cta-section');
-                
-                if (heroSection) {
-                    heroSection.classList.add('animate__animated', 'animate__fadeIn');
-                }
-                
-                if (featuresSection) {
-                    featuresSection.classList.add('animate__animated', 'animate__fadeInUp');
-                }
-                
-                if (subjectsSection) {
-                    subjectsSection.classList.add('animate__animated', 'animate__fadeInUp');
-                }
-                
-                if (testimonialsSection) {
-                    testimonialsSection.classList.add('animate__animated', 'animate__fadeIn');
-                }
-                
-                if (ctaSection) {
-                    ctaSection.classList.add('animate__animated', 'animate__bounceIn');
-                }
-                
-                // Add animation to footer
-                const footer = document.querySelector('.footer');
-                if (footer) {
-                    footer.classList.add('animate__animated', 'animate__fadeInUp');
-                }
+                // Shared motion handles hero and scroll entrances after content-loaded.
             }, 2000);
             
             // Theme Toggle Functionality

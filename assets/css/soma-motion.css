@@ -1,0 +1,121 @@
+/* Shared motion layer: keep layout, colors and account accent preferences intact. */
+body [data-soma-hover-light] { isolation: isolate; }
+body [data-soma-hover-light]:not(.navbar):not(.soma-guide-panel) { position: relative; }
+body [data-soma-hover-light]::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 240px at var(--soma-glow-x, 50%) var(--soma-glow-y, 50%), color-mix(in srgb, var(--primary, var(--blue, #2563eb)) 18%, transparent), transparent 70%);
+  opacity: 0 !important;
+  pointer-events: none;
+  transition: opacity .24s ease !important;
+}
+body [data-soma-hover-light].soma-glow-active::before { opacity: 1 !important; }
+body [data-soma-hover-light] > * { position: relative; z-index: 1; }
+
+@keyframes soma-hero-enter {
+  0% { opacity: 0; transform: translateY(26px) scale(.975); }
+  65% { opacity: 1; transform: translateY(-5px) scale(1.006); }
+  84% { transform: translateY(2px) scale(.999); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes soma-content-enter {
+  from { opacity: .25; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes soma-guide-enter {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes soma-fade-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+body.soma-subject.content-loaded .hero-section {
+  transform-origin: center;
+  animation: soma-hero-enter .9s cubic-bezier(.22, .7, .2, 1) both !important;
+}
+body.soma-subject #topicsAccordion .collapsing {
+  transition: height .4s cubic-bezier(.22, 1, .36, 1) !important;
+}
+body.soma-subject #topicsAccordion .soma-expanding > .accordion-body {
+  animation: soma-content-enter .34s ease-out both;
+}
+body.soma-subject #topicsAccordion .accordion-button {
+  transition: background-color .25s ease, color .25s ease, box-shadow .25s ease !important;
+}
+body.soma-subject #topicsAccordion .accordion-button::after {
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+}
+body .soma-guide-panel:not([hidden]) {
+  transform-origin: bottom right;
+  animation: soma-guide-enter .32s cubic-bezier(.22, 1, .36, 1) both;
+}
+body .soma-guide-message { animation: soma-content-enter .24s ease-out both; }
+body .soma-guide-launcher,
+body .soma-guide-header-actions button,
+body .soma-guide-prompt,
+body .soma-guide-sources a {
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
+}
+body .soma-guide-launcher:hover { transform: translateY(-2px); }
+body.soma-site .navbar .dropdown-menu.show { animation: soma-fade-enter .18s ease-out; }
+body.soma-auth .auth-form.active { animation: soma-content-enter .26s ease-out; }
+
+/* Reveal the grid columns, so entrance transforms never fight card hover motion. */
+body.soma-home .soma-reveal-target {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .65s cubic-bezier(.22, 1, .36, 1), transform .65s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--soma-reveal-delay, 0ms);
+}
+body.soma-home .soma-reveal-pending { opacity: 0; transform: translateY(20px); }
+body.soma-home .soma-reveal-target:focus-within { opacity: 1; transform: none; transition: none; }
+body.soma-home.content-loaded .hero-section-redesigned .cta-section {
+  animation: soma-hero-enter .85s cubic-bezier(.22, .7, .2, 1) both !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.soma-home :is(.feature-card-new, .subject-card-new, .benefit-card),
+  body.soma-site .pricing-card {
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, border-color .3s ease !important;
+  }
+  body.soma-home :is(.feature-card-new, .subject-card-new, .benefit-card):hover,
+  body.soma-site .pricing-card:hover { transform: translateY(-4px) !important; }
+  body.soma-home .subject-image { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+  body.soma-home .subject-card-new:hover .subject-image { transform: scale(1.035); }
+  body.soma-home .feature-icon-circle { transition: transform .3s ease, box-shadow .3s ease; }
+  body.soma-home .feature-card-new:hover .feature-icon-circle { transform: translateY(-2px) rotate(-3deg); }
+  body.soma-home :is(.hero-actions, .subject-content-new, .pricing-footer, .home-cta) .btn {
+    transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease !important;
+  }
+  body.soma-home :is(.hero-actions, .subject-content-new, .pricing-footer, .home-cta) .btn:hover { transform: translateY(-2px) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-soma-hover-light]::before { display: none !important; }
+  body.soma-subject.content-loaded .hero-section,
+  body.soma-subject #topicsAccordion .soma-expanding > .accordion-body,
+  body .soma-guide-panel:not([hidden]),
+  body .soma-guide-message,
+  body.soma-auth .auth-form.active,
+  body.soma-site .navbar .dropdown-menu.show,
+  body.soma-home.content-loaded .hero-section-redesigned .cta-section { animation: none !important; }
+  body.soma-home .soma-reveal-target { opacity: 1 !important; transform: none !important; transition: none !important; }
+  body.soma-home :is(.feature-card-new, .subject-card-new, .benefit-card):hover,
+  body.soma-site .pricing-card:hover,
+  body .soma-guide-launcher:hover,
+  body.soma-home .feature-card-new:hover .feature-icon-circle,
+  body.soma-home :is(.hero-actions, .subject-content-new, .pricing-footer, .home-cta) .btn:hover { transform: none !important; }
+  body.soma-home .subject-card-new:hover .subject-image { transform: none; }
+  body.soma-subject #topicsAccordion .collapsing,
+  body.soma-subject #topicsAccordion .accordion-button,
+  body.soma-subject #topicsAccordion .accordion-button::after,
+  body .soma-guide-launcher,
+  body .soma-guide-header-actions button,
+  body .soma-guide-prompt,
+  body .soma-guide-sources a { transition: none !important; }
+}
