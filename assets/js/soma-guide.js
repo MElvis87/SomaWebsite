@@ -204,6 +204,7 @@
     document.body.classList.remove("soma-guide-ready");
   }
   async function activate() {
+    if(window.SomaSiteSettings?.assistantEnabled===false){deactivate();return;}
     var version = ++epoch;
     try {
       var status = await api("status");
@@ -232,6 +233,10 @@
   if (location.protocol === "file:") return;
   window.addEventListener('soma:floating-open', function (event) {
     if (event.detail?.panel !== 'guide' && panel && !panel.hidden) open(false, false);
+  });
+  window.addEventListener('soma:site-settings',function(){
+    if(window.SomaSiteSettings?.assistantEnabled===false){deactivate();wasSignedIn=false;}
+    else if(window.SomaAuth)sync();else activate();
   });
   if (window.MutationObserver) {
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });

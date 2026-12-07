@@ -149,7 +149,7 @@ async function authOptional(req, res, next) {
   try {
     const payload = jwt.verify(token, JWT_SECRET);
     const users = await usersCollection();
-    const user = await users.findOne({ _id: new ObjectId(payload.sub), status: { $ne: "deactivated" } });
+    const user = await users.findOne({ _id: new ObjectId(payload.sub), status: "active" });
     req.user = user || null;
     next();
   } catch (error) {
@@ -168,18 +168,45 @@ function authRequired(req, res, next) {
 
 app.use(corsForLocalDevelopment);
 app.use(express.json({ limit: "2mb" }));
+app.use('/admin',(req,res,next)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");next();
+});
 app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));
 
-let assistantQuota;
+let assistantQuota,adminStorePromise;
+async function adminStore() {
+  requireConfig();
+  if(!adminStorePromise)adminStorePromise=(async()=>{const {mongoAdminStore}=await import('./lib/soma-admin-mongo.mjs');return mongoAdminStore(client().db(DB_NAME),ObjectId);})().catch(error=>{adminStorePromise=null;throw error;});
+  return adminStorePromise;
+}
+app.use('/api/admin',async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');
+  if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.get('host'))return res.status(403).json({error:'Use the administrator dashboard on this site.'});}catch{return res.status(403).json({error:'Invalid origin.'});}}
+  try{
+    const {adminRequest}=await import('./lib/soma-admin.mjs');
+    res.json(await adminRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,
+      authorization:req.headers.authorization||'',store:await adminStore(),secret:JWT_SECRET,
+      verifyPassword:(account,password)=>bcrypt.compare(password,account.passwordHash)}));
+  }catch(error){res.status(error.status||503).json({error:error.status?error.message:'The administrator service is unavailable.'});}
+});
+app.use('/api/site',async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');
+  try{const {publicSiteRequest}=await import('./lib/soma-admin.mjs');
+    res.json(await publicSiteRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,store:await adminStore(),clientKey:crypto.createHash('sha256').update(JWT_SECRET+'|usage|'+req.ip).digest('hex')}));
+  }catch(error){res.status(error.status||503).json({error:error.status?error.message:'Site controls are unavailable.'});}
+});
 app.use("/api/assistant", authOptional, authRequired, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
+    const siteStore=await adminStore();
+    if(!(await siteStore.settings()).assistantEnabled)return res.status(503).json({error:'Soma Guide is temporarily turned off by the site administrator.'});
     const assistant = await import("./lib/soma-assistant.mjs");
     if (req.method === "GET" && req.path === "/status") return res.json(assistant.assistantStatus(process.env));
     if (req.method === "POST" && req.path === "/chat") {
       assistantQuota ||= assistant.memoryQuota();
       return res.json(await assistant.answerQuestion(req.body, process.env, {
-        userId: String(req.user._id), consumeQuota: assistantQuota
+        userId: String(req.user._id), consumeQuota: assistantQuota, contentOverrides: await siteStore.content()
       }));
     }
     return res.status(404).json({ error: "Guide route not found." });
@@ -214,6 +241,8 @@ app.get("/api/health", async (req, res) => {
 });
 
 app.post("/api/auth/register", async (req, res) => {
+  try{if(!(await (await adminStore()).settings()).signupEnabled)return res.status(403).json({error:'New account registration is temporarily closed.'});}
+  catch{return res.status(503).json({error:'Account registration is temporarily unavailable.'});}
   const firstName = cleanName(req.body.firstName);
   const lastName = cleanName(req.body.lastName);
   const email = normalizeEmail(req.body.email);
@@ -259,7 +288,7 @@ app.post("/api/auth/login", async (req, res) => {
   const remember = Boolean(req.body.remember);
 
   const users = await usersCollection();
-  const user = await users.findOne({ email, status: { $ne: "deactivated" } });
+  const user = await users.findOne({ email, status: "active" });
   const passwordOk = user && await bcrypt.compare(password, user.passwordHash);
   if (!passwordOk) {
     res.status(401).json({ error: "Invalid email or password." });
@@ -297,6 +326,7 @@ app.patch("/api/account/settings", authOptional, authRequired, async (req, res) 
 });
 
 app.post("/api/account/deactivate", authOptional, authRequired, async (req, res) => {
+  if(req.user.role==='admin')return res.status(409).json({error:'Transfer administrator access before deactivating this account.'});
   const users = await usersCollection();
   await users.updateOne(
     { _id: req.user._id },
@@ -328,10 +358,12 @@ app.patch("/api/account/password", authOptional, authRequired, async (req, res) 
     { _id: req.user._id },
     { $set: { passwordHash: await bcrypt.hash(newPassword, 12), updatedAt: new Date() } }
   );
+  if(req.user.role==='admin'){const store=await adminStore();await store.revokeUserSessions(String(req.user._id));await store.audit(String(req.user._id),'admin_password_changed',String(req.user._id),{});}
   res.json({ ok: true });
 });
 
 app.delete("/api/account", authOptional, authRequired, async (req, res) => {
+  if(req.user.role==='admin')return res.status(409).json({error:'Transfer administrator access before deleting this account.'});
   const password = String(req.body.password || "");
   const confirmation = String(req.body.confirmation || "").trim().toUpperCase();
   if (confirmation !== "DELETE") {

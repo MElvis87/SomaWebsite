@@ -34,6 +34,7 @@ function page({enabled=true,signedIn=true}={}){
   const root=body.querySelector('.soma-game'),query=s=>root.querySelector(s);
   return {body,root,query,events,timers,focused:()=>focused,
     setUser(value){user=value;events['soma:settings-changed']();},
+    setSite(value){window.SomaSiteSettings={miniGameEnabled:value};events['soma:site-settings']();},
     clickTile(i){const tile=query('.soma-game-board').children[i];query('.soma-game-board').events.click({target:tile});}};
 }
 test('game is available to guests, builds its board only on open, and restores focus on Escape',()=>{
@@ -50,6 +51,9 @@ test('saved visibility closes and hides the game, then re-enabling or sign-out r
   p.setUser({settings:{miniGameEnabled:true}});assert.equal(p.root.hidden,false);p.query('.soma-game-launcher').events.click();
   p.setUser({settings:{miniGameEnabled:false}});assert.equal(p.root.hidden,true);assert.equal(p.query('.soma-game-panel').hidden,true);
   p.setUser(null);assert.equal(p.root.hidden,false);assert.equal(p.body.classList.contains('soma-game-ready'),true);
+});
+test('a global game switch overrides a signed-in learner preference',()=>{
+  const p=page();p.setSite(false);assert.equal(p.root.hidden,true);p.setUser({settings:{miniGameEnabled:true}});assert.equal(p.root.hidden,true);p.setSite(true);assert.equal(p.root.hidden,false);
 });
 test('opening the guide closes the game and keyboard arrows move across the four-column board',()=>{
   const p=page();p.query('.soma-game-launcher').events.click();

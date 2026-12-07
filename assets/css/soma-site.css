@@ -1,0 +1,10 @@
+body.soma-site .soma-site-overridden[hidden],body.soma-site .soma-managed-lesson[hidden]{display:none!important}
+body.soma-site .soma-managed-notes{margin:16px 0;padding:24px;line-height:1.8;color:var(--text-color);overflow-wrap:anywhere}
+body.soma-site .soma-managed-notes h3{font-size:1.2rem;color:var(--text-color);margin-bottom:18px}
+.soma-site-announcement{position:fixed;inset:0 0 auto;z-index:1045;padding:10px 20px;text-align:center;font-size:.85rem;line-height:1.5;background:#dce9ff;color:#10234c;border-bottom:1px solid #aec6ea;max-height:30vh;overflow:auto;overflow-wrap:anywhere}
+body[data-theme=dark] .soma-site-announcement{background:#152c49;color:#e0edff;border-color:#355579}
+body.soma-has-announcement{padding-top:calc(var(--soma-navbar-offset,112px) + var(--soma-site-banner-height,48px))!important}
+body.soma-has-announcement .navbar{top:calc(var(--soma-site-banner-height,48px) + 14px)!important}
+body.soma-payment.soma-has-announcement{padding-top:var(--soma-site-banner-height,48px)!important}
+body.soma-has-announcement .payment-nav{top:calc(var(--soma-site-banner-height,48px) + 12px)}
+.soma-registration-closed{padding:12px;border:1px solid var(--soma-border);border-radius:9px;color:var(--text-color);background:var(--soma-panel-2)}

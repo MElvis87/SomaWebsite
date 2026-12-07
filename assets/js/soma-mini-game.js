@@ -138,7 +138,7 @@
   }
   function sync(){
     var user=window.SomaAuth?window.SomaAuth.currentUser():remoteUser;
-    var visible=!user||!user.settings||user.settings.miniGameEnabled!==false;
+    var visible=window.SomaSiteSettings?.miniGameEnabled!==false&&(!user||!user.settings||user.settings.miniGameEnabled!==false);
     if(!visible&&!panel.hidden){open(false,false);launcher.blur();}
     root.hidden=!visible;
     if(document.body.classList.contains('soma-game-ready')!==visible)document.body.classList.toggle('soma-game-ready',visible);
@@ -177,6 +177,7 @@
     });
     window.addEventListener('soma:floating-open',function(event){if(event.detail?.panel!=='game'&&!panel.hidden)open(false,false);});
     window.addEventListener('soma:settings-changed',sync);
+    window.addEventListener('soma:site-settings',sync);
     window.addEventListener('storage',function(event){
       if(event.key!=='somaAccountSettings'&&event.key!=='somaAuthToken')return;
       if(window.SomaAuth)window.SomaAuth.sync();else refreshRemoteUser();

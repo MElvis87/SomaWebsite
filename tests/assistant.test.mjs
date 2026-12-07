@@ -158,7 +158,7 @@ test("Cloudflare assistant routes enforce the existing session before status or 
   // Load the unchanged Pages handler as ESM in Node, resolving its local import.
   const worker = (await readFile(new URL("../functions/api/[[path]].js", import.meta.url), "utf8"))
     .replace('"../../lib/soma-assistant.mjs"', JSON.stringify(new URL("../lib/soma-assistant.mjs", import.meta.url).href))
-    .replace("'../../lib/account-preferences.mjs'", JSON.stringify(new URL('../lib/account-preferences.mjs', import.meta.url).href));
+    .replace(/(['"])\.\.\/\.\.\/lib\/([^'"]+)\1/g,(_match,_quote,file)=>JSON.stringify(new URL('../lib/'+file,import.meta.url).href));
   const { onRequest } = await import("data:text/javascript;base64," + Buffer.from(worker).toString("base64"));
   let modelCalls = 0;
   const env = {
@@ -166,7 +166,7 @@ test("Cloudflare assistant routes enforce the existing session before status or 
     DB: {
       prepare() { return { bind() { return this; }, async first() { return {
         id: "user-fixture", email: "private@example.com", first_name: "Private", role: "premium", status: "active", display_name: "Private", theme_color: "#7c3aed"
-      }; }, async run() {} }; },
+      }; }, async run() {}, async all(){return {results:[]};} }; },
       async batch() { return [{ results: [{ requests: 1 }] }, { results: [{ requests: 1 }] }]; }
     },
     AI: { async run(_model, options) { modelCalls++; assert.doesNotMatch(JSON.stringify(options), /private@example.com|user-fixture/); return { response: "Open the Biology page, then expand Genetics." }; } }

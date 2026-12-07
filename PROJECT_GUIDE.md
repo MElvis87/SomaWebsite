@@ -1,5 +1,9 @@
 # Soma 3D Education — Project and Chatbot Guide
 
+## Administrator dashboard
+
+The separate `/admin/login.html` and `/admin/index.html` pages manage account access, aggregate usage reports, lesson/model overrides, site feature switches and audit history. See [ADMIN_SETUP.md](ADMIN_SETUP.md) for first-owner provisioning, changing the owner later, the MongoDB/Cloudflare deployment paths and feature boundaries. Admin privileges come from database roles, never a public sign-up field; the dashboard uses dedicated, revocable one-hour sessions. The public runtime `assets/js/soma-site.js` reads only public flags and published lesson overrides. Run `npm run test:admin` before deployment.
+
 ## Puzzle Pairs mini game
 
 All ten pages load `assets/js/soma-mini-game.js` and `assets/css/soma-mini-game.css`. The controller launcher opens a 4 × 4 concept-matching game with six subject decks and a mixed deck (48 pairs in total). The board is created only when first opened. No game data is sent to a service, and no continuous animation or timer runs in the background. Rounds reset on page navigation. Arrow keys navigate tiles; Enter/Space flips a tile; Escape closes the panel. Opening the guide closes the game and vice versa.

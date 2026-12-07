@@ -54,6 +54,7 @@ const start = notesSource.indexOf("var DATA =");
 const end = notesSource.indexOf("function ready(", start);
 if (start < 0 || end < 0) throw new Error("Study-note data could not be located");
 const notes = JSON.parse(vm.runInNewContext(notesSource.slice(start, end) + "; JSON.stringify(DATA)", {}, { timeout: 1000 }));
+const catalog = [];
 
 for (const [page, subject] of Object.entries(subjects)) {
   const html = await readFile(page, "utf8");
@@ -71,6 +72,10 @@ for (const [page, subject] of Object.entries(subjects)) {
     const details = entry ? entry.notes.join(" ") + " " + entry.why : body;
     chunks.push({ title: subject + " — " + (entry?.title || text(header[2])), url: page + "#" + id, text: details.slice(0, 1600) });
     const title=subject+' — '+(entry?.title||text(header[2]));
+    const lesson=lessons.find(item=>item.id===id);
+    catalog.push({key:page+'#'+id,page,id,subject,title:entry?.title||text(header[2]),
+      notes:lesson?lesson.sections.map(([heading,body])=>heading+': '+body):entry?entry.notes:[body],
+      modelSrc:'',poster:'',published:true});
     const sections=[...panel.matchAll(/<h[3-6]\b[^>]*>([\s\S]*?)<\/h[3-6]>/gi)];
     if(!sections.length) addPassages(title,page+'#'+id,panel);
     else {
@@ -91,3 +96,4 @@ for (const lesson of lessons) {
 const unique = [...new Map(chunks.map(chunk => [chunk.url + "|" + chunk.title, chunk])).values()];
 await writeFile("lib/soma-knowledge.mjs", "// Generated from public Soma content. Run npm run build:assistant after lesson changes.\nexport default " + JSON.stringify(unique, null, 2) + ";\n");
 console.log("Built " + unique.length + " public Soma guide entries.");
+await writeFile('lib/soma-admin-catalog.mjs','// Generated public lesson catalog. Run npm run build:assistant.\nexport default '+JSON.stringify([...new Map(catalog.map(item=>[item.key,item])).values()],null,2)+';\n');

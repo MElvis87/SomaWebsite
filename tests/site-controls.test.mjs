@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+import {makeDOM} from './helpers/dom.mjs';
+const code=await readFile('assets/js/soma-site.js','utf8');
+async function site(data){
+  const dom=makeDOM('<div id="topicsAccordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button">Original title</button></h2><div id="collapseCell" class="accordion-collapse"><div class="accordion-body"><div class="learn-block">Original notes</div><div class="model-container"></div></div></div></div></div><form id="signUpFormElement"><button type="submit"></button></form>');
+  const calls=[],events=[];const window={dispatchEvent(event){events.push(event);}};
+  vm.runInNewContext(code,{document:dom.document,window,Element:dom.Element,Array,location:{pathname:'/3dbio.html',protocol:'https:',hash:''},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},AbortSignal,
+    customElements:{get(){return false;}},fetch:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(url.startsWith('/api/site/config')?data:{ok:true}));}});
+  await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));return {...dom,calls,windowEvents:events,window};
+}
+test('published overrides use plain text, preserve quizzes, and replace models without executing HTML',async()=>{
+  const p=await site({settings:{analyticsEnabled:false},lessons:[{key:'3dbio.html#collapseCell',id:'collapseCell',page:'3dbio.html',title:'<script>not code</script>',notes:['<img src=x onerror=bad>'],published:true,modelSrc:'assets/3dmodels/Example.glb',poster:'assets/images/example.webp'}]});
+  const body=p.document.getElementById('collapseCell').querySelector('.accordion-body');
+  assert.equal(body.querySelector('.learn-block').hidden,true);assert.match(body.querySelector('.soma-managed-notes').textContent,/<img src=x onerror=bad>/);assert.equal(body.querySelector('.soma-managed-notes').querySelector('img'),null);
+  const viewer=body.querySelector('soma-viewer');assert.equal(viewer.getAttribute('src'),'assets/3dmodels/Example.glb');assert.equal(p.document.head.children.length,1);
+});
+test('hidden lessons and registration controls apply while new lessons join the existing accordion',async()=>{
+  const p=await site({settings:{signupEnabled:false,assistantEnabled:false,miniGameEnabled:false,analyticsEnabled:false},lessons:[{id:'collapseCell',title:'Hidden',notes:[],published:false},{id:'custom-added',key:'3dbio.html#custom-added',title:'New module',notes:['New notes'],published:true}]});
+  assert.equal(p.document.getElementById('collapseCell').closest('.accordion-item').hidden,true);
+  assert.ok(p.document.getElementById('custom-added'));assert.equal(p.document.getElementById('signUpFormElement').querySelector('button').disabled,true);
+  assert.equal(p.window.SomaSiteSettings.assistantEnabled,false);assert.equal(p.windowEvents[0].type,'soma:site-settings');
+});
+test('usage reports contain only allowlisted event names and page names, never questions',async()=>{
+  const p=await site({settings:{analyticsEnabled:true},lessons:[]});
+  const form=p.document.createElement('form');form.className='soma-guide-form';const textarea=p.document.createElement('textarea');textarea.value='A private question that must not be stored';form.appendChild(textarea);
+  p.events.submit({target:form});
+  // Document listeners are separate from dispatched window configuration events.
+  const reports=p.calls.filter(call=>call.url==='/api/site/events');assert.equal(reports.length,2);
+  assert.deepEqual(JSON.parse(reports[0].options.body),{page:'3dbio.html',event:'page_view'});
+  assert.deepEqual(JSON.parse(reports[1].options.body),{page:'3dbio.html',event:'guide_question'});
+  assert.ok(!JSON.stringify(reports).includes(textarea.value));
+});

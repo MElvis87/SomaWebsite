@@ -1,5 +1,7 @@
 import { answerQuestion, assistantStatus, d1Quota } from "../../lib/soma-assistant.mjs";
 import { ensureAccountPreferences } from '../../lib/account-preferences.mjs';
+import { adminRequest, publicSiteRequest, digest } from '../../lib/soma-admin.mjs';
+import { d1AdminStore } from '../../lib/soma-admin-d1.mjs';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -179,12 +181,28 @@ export async function onRequest(context) {
   if (method === "OPTIONS") return new Response(null, { status: 204 });
 
   try {
+    if(path.startsWith('admin/')){
+      const origin=request.headers.get('origin');
+      if(origin&&origin!==new URL(request.url).origin)return json({error:'Use the administrator dashboard on this site.'},403);
+      try{return json(await adminRequest({path:path.slice(6),method,
+        input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
+        authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,
+        verifyPassword:async(account,password)=>equalValues(await passwordHash(password,account.password_salt),account.password_hash)}),200,{'cache-control':'no-store'});}
+      catch(error){return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
+    }
+    if(path.startsWith('site/')){
+      try{return json(await publicSiteRequest({path:path.slice(5),method,
+        input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
+        store:await d1AdminStore(env.DB),clientKey:await digest(env.SESSION_SECRET+'|usage|'+(request.headers.get('cf-connecting-ip')||'local'))}),200,{'cache-control':'no-store'});}
+      catch(error){return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
+    }
     if (path === "health" && method === "GET") {
       await env.DB.prepare("SELECT 1").first();
       return json({ ok: true, database: "d1" });
     }
 
     if (path === "auth/register" && method === "POST") {
+      if(!(await (await d1AdminStore(env.DB)).settings()).signupEnabled)return json({error:'New account registration is temporarily closed.'},403);
       const input = await body(request);
       const firstName = cleanName(input.firstName);
       const lastName = cleanName(input.lastName);
@@ -258,12 +276,15 @@ export async function onRequest(context) {
     if (!user) return json({ error: "Please sign in to continue." }, 401);
 
     if (path === "assistant/status" && method === "GET") {
+      if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.'},503);
       return json(assistantStatus(env), 200, { "cache-control": "no-store" });
     }
     if (path === "assistant/chat" && method === "POST") {
       try {
+        if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.'},503);
         const result = await answerQuestion(await body(request), env, {
-          userId: user.id, consumeQuota: id => d1Quota(env.DB, id)
+          userId: user.id, consumeQuota: id => d1Quota(env.DB, id),
+          contentOverrides: await (await d1AdminStore(env.DB)).content()
         });
         return json(result, 200, { "cache-control": "no-store" });
       } catch (error) {
@@ -387,10 +408,13 @@ export async function onRequest(context) {
         user.id
       ).run();
 
+      if(user.role==='admin'){const store=await d1AdminStore(env.DB);await store.revokeUserSessions(user.id);await store.audit(user.id,'admin_password_changed',user.id,{});}
+
       return json({ ok: true });
     }
 
     if (path === "account/deactivate" && method === "POST") {
+      if(user.role==='admin')return json({error:'Transfer administrator access before deactivating this account.'},409);
       await env.DB.prepare(`
         UPDATE users SET status = 'inactive', updated_at = ? WHERE id = ?
       `).bind(new Date().toISOString(), user.id).run();
@@ -399,6 +423,7 @@ export async function onRequest(context) {
     }
 
     if (path === "account" && method === "DELETE") {
+      if(user.role==='admin')return json({error:'Transfer administrator access before deleting this account.'},409);
       const input = await body(request);
       const password = String(input.password || "");
       const confirmation = String(input.confirmation || "").trim().toUpperCase();
