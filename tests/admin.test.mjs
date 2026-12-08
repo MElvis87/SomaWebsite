@@ -199,6 +199,7 @@ test('new accounts and legacy placeholder photos use the profile icon while uplo
 test('retired Biology content and ad targeting cannot reappear in the dashboard',async()=>{
  const f=await fixture();try{
  f.promote();const token=(await f.login()).data.token;
+ await f.api('admin/content','GET',null,token);
  const oldPage='3dbio1.html',oldLesson={key:oldPage+'#custom-retired',page:oldPage,id:'custom-retired',title:'Retired',notes:['Old'],published:true};
  f.sqlite.prepare('INSERT INTO admin_content (key,value) VALUES (?,?)').run(oldLesson.key,JSON.stringify(oldLesson));
  assert.equal((await f.api('admin/content','GET',null,token)).data.lessons.some(lesson=>lesson.page===oldPage),false);
@@ -217,4 +218,19 @@ test('suspension notice requires correct credentials, creates no session, and di
  await f.api('admin/users','PATCH',{id:f.learner.user.id,status:'active'},admin);assert.equal((await login(f.password)).status,200);
  f.sqlite.prepare("UPDATE users SET status='inactive' WHERE id=?").run(f.learner.user.id);assert.equal((await login(f.password)).status,401);
  }finally{f.sqlite.close();}
+});
+
+test('an incompatible ad-reporting table cannot take down admin login, overview or Soma Guide',async()=>{
+ const f=await fixture();const originalLog=console.error,logs=[];try{
+ f.sqlite.exec('CREATE TABLE ad_receipts (receipt TEXT,event TEXT)');f.promote();
+ const login=await f.login();assert.equal(login.status,200);const token=login.data.token;
+ assert.equal((await f.api('admin/overview','GET',null,token)).status,200);
+ assert.equal((await f.api('assistant/status','GET',null,f.owner.token)).status,200);
+ assert.equal((await f.api('site/config?page=index.html')).status,200);
+ console.error=(...args)=>logs.push(args);
+ assert.equal((await f.api('admin/ads','GET',null,token)).status,503);
+ assert.ok(logs.some(args=>args[0]==='Soma administrator failure'&&args[2].code==='D1_SETUP_FAILED'));
+ assert.equal((await f.api('admin/me','GET',null,token)).status,200);
+ assert.equal((await f.api('assistant/status','GET',null,f.owner.token)).status,200);
+ }finally{console.error=originalLog;f.sqlite.close();}
 });

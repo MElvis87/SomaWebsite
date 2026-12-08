@@ -198,7 +198,7 @@ export async function onRequest(context) {
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,
         verifyPassword:async(account,password)=>equalValues(await passwordHash(password,account.password_salt),account.password_hash)}),200,{'cache-control':'no-store'});}
-      catch(error){return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
+      catch(error){if(!error.status)console.error('Soma administrator failure',path,error);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
     }
     if(path.startsWith('site/')){
       if(path.startsWith('site/ad-media/')&&['GET','HEAD'].includes(method))return mediaResponse(path.slice(14),request,r2AdStorage(env.AVATARS));
@@ -207,7 +207,7 @@ export async function onRequest(context) {
         userId:reader?.id||null,user:reader,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         store:await d1AdminStore(env.DB),clientKey:await digest(env.SESSION_SECRET+'|usage|'+(request.headers.get('cf-connecting-ip')||'local'))}),200,{'cache-control':'no-store'});}
-      catch(error){return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
+      catch(error){if(!error.status)console.error('Soma site controls failure',path,error);return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
     }
     if (path === "health" && method === "GET") {
       await env.DB.prepare("SELECT 1").first();

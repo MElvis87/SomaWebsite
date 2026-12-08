@@ -10,6 +10,7 @@ test('existing D1 accounts save game visibility, restore it on sign-in, and rema
   sqlite.exec((await readFile('schema.sql','utf8')).split('CREATE TABLE IF NOT EXISTS account_preferences')[0]);
   const db={prepare(sql){let args=[];return {bind(...values){args=values;return this;},
     async first(){return sqlite.prepare(sql).get(...args)||null;},
+    async all(){return {results:sqlite.prepare(sql).all(...args)};},
     async run(){return sqlite.prepare(sql).run(...args);}};},
     async batch(statements){sqlite.exec('BEGIN');try{const results=[];for(const statement of statements)results.push(await statement.run());sqlite.exec('COMMIT');return results;}catch(error){sqlite.exec('ROLLBACK');throw error;}}};
   const env={DB:db,SESSION_SECRET:'test-only-mini-game-session-secret-at-least-32-characters'};

@@ -82,3 +82,9 @@ Save buttons show **Saving…** while the request runs. A small dismissible conf
 Ad previews do not create performance events. Test actual public delivery in a signed-out/private window with the tab visible and the chatbot/game closed, after the configured interval. Dashboard videos pause when switching creatives or leaving Ads & performance.
 
 Suspended learners who submit the correct sign-in credentials see a fading “Account Suspended” notice with the administrator contact email. They receive no login token. Wrong credentials and inactive accounts keep the usual sign-in error; restoring access removes the suspension notice on the next sign-in.
+
+## Diagnosing backend availability
+
+The `/api/health` endpoint checks the D1 connection, not every optional dashboard feature. Feature tables initialize on first use; ad reporting/announcement setup does not run during administrator authentication or Soma Guide status checks. Existing tables/indexes are detected before issuing schema writes. Initialization failures identify the feature and table/index in Functions logs; credentials and raw exception details are not returned to the browser.
+
+For production failures, open the current production deployment in Cloudflare **Workers & Pages → somawebsite → View details → Functions** and click **Begin log stream**. Keep the stream open while reproducing the request in another tab. Expand the request to see its console errors. Administrator failures log `Soma administrator failure`; site configuration failures log `Soma site controls failure`; other API failures log `Soma API error`. Copy the exception message without passwords, tokens or secret keys. A successful health check alongside a failing configuration request indicates the need to inspect feature setup, schema compatibility or database limits rather than simply retrying the connection.
