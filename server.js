@@ -7,6 +7,8 @@ const { MongoClient, ObjectId, ServerApiVersion } = require("mongodb");
 require("dotenv").config();
 
 const app = express();
+// Express 4 does not forward rejected async handlers to error middleware.
+for(const method of ['get','post','put','patch','delete','use']){const register=app[method].bind(app);app[method]=(...args)=>register(...args.map(handler=>typeof handler==='function'&&handler.constructor.name==='AsyncFunction'?(req,res,next)=>Promise.resolve(handler(req,res,next)).catch(next):handler));}
 const PORT = Number(process.env.PORT || 3000);
 const MONGODB_URI = process.env.MONGODB_URI || "";
 const DB_NAME = process.env.MONGODB_DB || "soma_education";
@@ -50,21 +52,20 @@ async function usersCollection() {
   return users;
 }
 
-function corsForLocalDevelopment(req, res, next) {
-  const origin = req.headers.origin;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
-  }
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,DELETE,OPTIONS");
-  if (req.method === "OPTIONS") {
-    res.status(204).end();
-    return;
-  }
-  next();
+function corsForLocalDevelopment(req,res,next){
+  const origin=req.headers.origin;
+  const allowed=new Set((process.env.ALLOWED_ORIGINS||'').split(',').map(value=>value.trim()).filter(Boolean));
+  allowed.add(req.protocol+'://'+req.get('host'));if(process.env.PUBLIC_SITE_URL)allowed.add(new URL(process.env.PUBLIC_SITE_URL).origin);
+  if(origin&&!allowed.has(origin))return res.status(403).json({error:'This origin is not allowed.'});
+  if(origin){res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Vary','Origin');res.setHeader('Access-Control-Allow-Credentials','true');}
+  res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Methods','GET,POST,PATCH,DELETE,OPTIONS');
+  if(req.method==='OPTIONS')return res.status(204).end();next();
 }
 
+function passwordInput(password){return crypto.createHash('sha256').update('Soma password v1\0'+password).digest('base64');}
+function newPasswordHash(password){return bcrypt.hash(passwordInput(password),12);}
+function checkPassword(password,user){return bcrypt.compare(user.passwordScheme==='bcrypt-sha256-v1'?passwordInput(password):password,user.passwordHash);}
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
 }
@@ -133,21 +134,26 @@ function signToken(user, remember) {
     {
       sub: String(user._id),
       role: (user.role === "admin" ? "admin" : "premium"),
-      nonce: crypto.randomBytes(8).toString("hex")
+      nonce: crypto.randomBytes(8).toString("hex"),
+      version:user.sessionVersion||0
     },
     JWT_SECRET,
     { expiresIn: remember ? "30d" : "12h" }
   );
 }
 
+function learnerCookie(res,token,remember=false){res.cookie('SomaSession',token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',...(remember?{maxAge:30*86400000}:{})});}
+async function learnerLimit(action,email,ip){const {authLimit}=await import('./lib/soma-security.mjs'),{mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');await authLimit(mongoSecurityStore(client().db(DB_NAME)),JWT_SECRET,action,email,ip);}
 function bearerToken(req) {
   const header = req.headers.authorization || "";
   if (header.startsWith("Bearer ")) return header.slice(7);
   return "";
 }
 
+function learnerToken(req){try{return bearerToken(req)||decodeURIComponent(((req.headers.cookie||'').split(';').map(value=>value.trim()).find(value=>value.startsWith('SomaSession='))||'').slice('SomaSession='.length));}catch{return '';}}
+
 async function authOptional(req, res, next) {
-  const token = bearerToken(req);
+  const token=learnerToken(req);
   if (!token) {
     req.user = null;
     next();
@@ -155,10 +161,12 @@ async function authOptional(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, JWT_SECRET);
+    const payload = jwt.verify(token, JWT_SECRET,{algorithms:['HS256']});
+    const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');if(await mongoSecurityStore(client().db(DB_NAME),ObjectId).tokenRevoked(crypto.createHash('sha256').update(token).digest('hex'))){req.user=null;return next();}
     const users = await usersCollection();
     const user = await users.findOne({ _id: new ObjectId(payload.sub), status: "active" });
-    req.user = user || null;
+    req.user = user&&(payload.version||0)===(user.sessionVersion||0)?user:null;
+    if(req.user&&process.env.REQUIRE_VERIFIED_EMAIL==='true'&&user.role!=='admin'){const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');if(!await mongoSecurityStore(client().db(DB_NAME),ObjectId).get('verified:'+user._id))req.user=null;}
     next();
   } catch (error) {
     req.user = null;
@@ -174,6 +182,8 @@ function authRequired(req, res, next) {
   next();
 }
 
+app.disable('x-powered-by');
+app.use((req,res,next)=>{const id=crypto.randomUUID();req.requestId=id;res.setHeader('X-Request-ID',id);next();});
 app.use(corsForLocalDevelopment);
 app.use('/api/admin/ads/upload',express.raw({type:()=>true,limit:'10mb'}));
 app.use(express.json({ limit: "2mb" }));
@@ -182,7 +192,20 @@ app.use('/admin',(req,res,next)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");next();
 });
-app.use(express.static(PUBLIC_DIR, { extensions: ["html"] }));
+app.use((req,res,next)=>{
+  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
+  let pathname;try{pathname=decodeURIComponent(req.path);}catch{return res.sendStatus(400);}
+  if(pathname.includes('\\')||pathname.split('/').some(part=>part==='..'||part==='.'))return res.sendStatus(400);
+  const rootPages=new Set(['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture','security']);
+  const leaf=pathname.replace(/^\//,'').replace(/\.html$/,'');
+  const publicAsset=pathname.startsWith('/assets/')&&!pathname.split('/').some(part=>part.startsWith('.'));
+  const adminAsset=/^\/admin\/(?:index(?:\.html)?|login(?:\.html)?|admin\.(?:js|css))?$/.test(pathname);
+  if(pathname.startsWith('/api/')){req.isApiPath=true;return next();}
+  if(pathname!=='/'&&!rootPages.has(leaf)&&!publicAsset&&!adminAsset)return res.sendStatus(404);
+  next();
+});
+const servePublic=express.static(PUBLIC_DIR,{extensions:['html'],dotfiles:'deny'});
+app.use((req,res,next)=>req.isApiPath?next():servePublic(req,res,next));
 
 let assistantQuota,adminStorePromise;
 async function adminStore() {
@@ -203,9 +226,21 @@ app.use('/api/admin',async(req,res)=>{
     }
     res.json(await adminRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,
       authorization:req.headers.authorization||'',store:await adminStore(),secret:JWT_SECRET,
-      verifyPassword:(account,password)=>bcrypt.compare(password,account.passwordHash)}));
+      verifySecondFactor:async(id,code)=>{const {verifyAdminFactor}=await import('./lib/soma-mfa.mjs');const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');return verifyAdminFactor(mongoSecurityStore(client().db(DB_NAME),ObjectId),id,code,process.env.MFA_ENCRYPTION_KEY||JWT_SECRET);},
+      verifyPassword:(account,password)=>checkPassword(password,account)}));
   }catch(error){res.status(error.status||503).json({error:error.status?error.message:'The administrator service is unavailable.'});}
 });
+app.use('/api/security',authOptional,async(req,res)=>{
+ try{
+ const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs'),{identityRequest}=await import('./lib/soma-identity.mjs'),{mfaRequest}=await import('./lib/soma-mfa.mjs');
+ const store=mongoSecurityStore(client().db(DB_NAME),ObjectId),users=await usersCollection(),user=publicUser(req.user),route=req.path.slice(1),input=req.body||{};
+ if(req.method!==(['status','mfa/status'].includes(route)?'GET':'POST'))return res.status(405).json({error:'Method not allowed.'});
+ const revokeAdmin=async id=>(await adminStore()).revokeUserSessions(id);
+ if(route.startsWith('mfa/'))return res.json(await mfaRequest({path:route.slice(4),input,user,store,secret:process.env.MFA_ENCRYPTION_KEY||JWT_SECRET,revokeAdmin,checkPassword:async(id,password)=>{const row=await users.findOne({_id:new ObjectId(id),status:'active'});return !!row&&await checkPassword(password,row);}}));
+ res.json(await identityRequest({path:route,input,user,store,env:process.env,defer:task=>task.catch(()=>{}),ip:req.ip,findUser:async email=>{const row=await users.findOne({email});return row?{id:String(row._id),email:row.email,status:row.status}:null;},revokeAdmin,setPassword:async(id,password)=>users.updateOne({_id:new ObjectId(id)},{$set:{passwordHash:await newPasswordHash(password),passwordScheme:"bcrypt-sha256-v1",updatedAt:new Date()}})}));
+ }catch(error){if(!error.status)console.error('Soma account security failure',req.requestId,error);res.status(error.status||503).json({error:error.status?error.message:'Account security is temporarily unavailable.',requestId:req.requestId});}
+});
+
 app.use('/api/site',authOptional,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   try{const {publicSiteRequest}=await import('./lib/soma-admin.mjs');
@@ -261,27 +296,32 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+app.get('/api/health',async(req,res)=>{await client().db(DB_NAME).command({ping:1});res.json({ok:true,database:'mongodb'});});
+
 app.post("/api/auth/register", async (req, res) => {
   try{if(!(await (await adminStore()).settings()).signupEnabled)return res.status(403).json({error:'New account registration is temporarily closed.'});}
   catch{return res.status(503).json({error:'Account registration is temporarily unavailable.'});}
   const firstName = cleanName(req.body.firstName);
   const lastName = cleanName(req.body.lastName);
   const email = normalizeEmail(req.body.email);
+  if(process.env.REQUIRE_VERIFIED_EMAIL==='true'){const {mailReady}=await import('./lib/soma-identity.mjs');if(!mailReady(process.env))return res.status(503).json({error:'Email verification is not configured yet.'});}
+  try{await learnerLimit('register',email,req.ip);}catch(error){return res.status(error.status||503).json({error:error.status?error.message:'Registration is temporarily unavailable.'});}
   const password = String(req.body.password || "");
 
-  if (!firstName || !lastName || !isValidEmail(email) || password.length < 8) {
-    res.status(400).json({ error: "Enter your name, a valid email, and a password of at least 8 characters." });
+  if (!firstName || !lastName || !isValidEmail(email) || (password.length < 12 || password.length > 128)) {
+    res.status(400).json({ error: "Enter your name, a valid email, and a password between 12 and 128 characters." });
     return;
   }
 
   const displayName = cleanName(firstName + " " + lastName);
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await newPasswordHash(password);
   const now = new Date();
   const user = {
     firstName,
     lastName,
     email,
     passwordHash,
+    passwordScheme:"bcrypt-sha256-v1",
     role: "premium",
     status: "active",
     settings: defaultSettings(displayName),
@@ -293,6 +333,11 @@ app.post("/api/auth/register", async (req, res) => {
     const users = await usersCollection();
     const result = await users.insertOne(user);
     user._id = result.insertedId;
+    const {identityRequest,mailReady}=await import('./lib/soma-identity.mjs'),{mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');
+    if(mailReady(process.env))await identityRequest({path:'request-verification',input:{email},store:mongoSecurityStore(client().db(DB_NAME),ObjectId),env:process.env,ip:req.ip,findUser:async()=>({id:String(user._id),email,status:'active'}),defer:task=>task.catch(()=>{})});
+    if(process.env.REQUIRE_VERIFIED_EMAIL==='true')return res.status(201).json({verificationRequired:true,message:'Account created. Check your email before signing in.'});
+
+    learnerCookie(res,signToken(user,true),true);
     res.status(201).json({ token: signToken(user, true), user: publicUser(user) });
   } catch (error) {
     if (error && error.code === 11000) {
@@ -307,10 +352,11 @@ app.post("/api/auth/login", async (req, res) => {
   const email = normalizeEmail(req.body.email);
   const password = String(req.body.password || "");
   const remember = Boolean(req.body.remember);
+  try{await learnerLimit('login',email,req.ip);}catch(error){return res.status(error.status||503).json({error:error.status?error.message:'Sign-in is temporarily unavailable.'});}
 
   const users = await usersCollection();
   const user = await users.findOne({ email });
-  const passwordOk = user && await bcrypt.compare(password, user.passwordHash);
+  const passwordOk = user && await checkPassword(password,user);
   if (!passwordOk) {
     res.status(401).json({ error: "Invalid email or password." });
     return;
@@ -321,18 +367,25 @@ app.post("/api/auth/login", async (req, res) => {
     return res.status(403).json({error:SUSPENSION_MESSAGE,code:'ACCOUNT_SUSPENDED'});
   }
   if(user.status!=='active')return res.status(401).json({error:'Invalid email or password.'});
+  if(process.env.REQUIRE_VERIFIED_EMAIL==='true'&&user.role!=='admin'){const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');if(!await mongoSecurityStore(client().db(DB_NAME),ObjectId).get('verified:'+user._id))return res.status(403).json({error:'Verify your email using Account security before signing in.',code:'EMAIL_UNVERIFIED'});}
 
   await users.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+  learnerCookie(res,signToken(user,remember),remember);
   res.json({ token: signToken(user, remember), user: publicUser(user) });
 });
 
-app.post("/api/auth/logout", authOptional, (req, res) => {
+app.post("/api/auth/logout", authOptional, async (req, res) => {
+  res.clearCookie("SomaSession",{path:"/"});
+  if(req.user){const token=learnerToken(req),{mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');await mongoSecurityStore(client().db(DB_NAME),ObjectId).revokeToken(crypto.createHash('sha256').update(token).digest('hex'),jwt.decode(token).exp*1000);}
   res.json({ ok: true });
 });
 
 app.get("/api/auth/me", authOptional, (req, res) => {
+  if(req.user&&bearerToken(req))learnerCookie(res,bearerToken(req),true);
   res.json({ user: publicUser(req.user) });
 });
+
+app.post('/api/account/logout-all',authOptional,authRequired,async(req,res)=>{await (await usersCollection()).updateOne({_id:req.user._id},{$inc:{sessionVersion:1}});if(req.user.role==='admin')await (await adminStore()).revokeUserSessions(String(req.user._id));res.clearCookie('SomaSession',{path:'/'});res.json({ok:true});});
 
 app.patch("/api/account/settings", authOptional, authRequired, async (req, res) => {
   const settings = sanitizeSettings(req.body.settings || req.body || {});
@@ -365,17 +418,17 @@ app.post("/api/account/deactivate", authOptional, authRequired, async (req, res)
 app.patch("/api/account/password", authOptional, authRequired, async (req, res) => {
   const currentPassword = String(req.body.currentPassword || "");
   const newPassword = String(req.body.newPassword || "");
-  if (!currentPassword || newPassword.length < 8) {
-    res.status(400).json({ error: "Enter your current password and a new password of at least 8 characters." });
+  if (!currentPassword || (newPassword.length < 12 || newPassword.length > 128)) {
+    res.status(400).json({ error: "Enter your current password and a new password between 12 and 128 characters." });
     return;
   }
 
-  if (!await bcrypt.compare(currentPassword, req.user.passwordHash)) {
+  if (!await checkPassword(currentPassword,req.user)) {
     res.status(401).json({ error: "Your current password is incorrect." });
     return;
   }
 
-  if (await bcrypt.compare(newPassword, req.user.passwordHash)) {
+  if (await checkPassword(newPassword,req.user)) {
     res.status(400).json({ error: "Choose a new password that differs from your current password." });
     return;
   }
@@ -383,10 +436,10 @@ app.patch("/api/account/password", authOptional, authRequired, async (req, res) 
   const users = await usersCollection();
   await users.updateOne(
     { _id: req.user._id },
-    { $set: { passwordHash: await bcrypt.hash(newPassword, 12), updatedAt: new Date() } }
+    { $set: { passwordHash: await newPasswordHash(newPassword),passwordScheme:"bcrypt-sha256-v1", updatedAt: new Date() },$inc:{sessionVersion:1} }
   );
   if(req.user.role==='admin'){const store=await adminStore();await store.revokeUserSessions(String(req.user._id));await store.audit(String(req.user._id),'admin_password_changed',String(req.user._id),{});}
-  res.json({ ok: true });
+  res.clearCookie('SomaSession',{path:'/'});res.json({ ok: true });
 });
 
 app.delete("/api/account", authOptional, authRequired, async (req, res) => {
@@ -398,7 +451,7 @@ app.delete("/api/account", authOptional, authRequired, async (req, res) => {
     return;
   }
 
-  if (!await bcrypt.compare(password, req.user.passwordHash)) {
+  if (!await checkPassword(password,req.user)) {
     res.status(401).json({ error: "Your password is incorrect." });
     return;
   }
@@ -411,9 +464,11 @@ app.delete("/api/account", authOptional, authRequired, async (req, res) => {
 app.use((error, req, res, next) => {
   if(error.type==='entity.too.large')return res.status(413).json({error:'Upload exceeds the maximum file size.'});
   console.error(error);
-  res.status(500).json({ error: "Server error. Check the terminal for details." });
+  res.status(error.status||500).json({ error: error.status?error.message:"The service is temporarily unavailable.",requestId:req.requestId });
 });
 
-app.listen(PORT, () => {
+if(require.main===module)app.listen(PORT, () => {
   console.log("Soma education site running at http://localhost:" + PORT);
 });
+
+module.exports=app;

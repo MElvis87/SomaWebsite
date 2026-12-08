@@ -234,3 +234,33 @@ test('an incompatible ad-reporting table cannot take down admin login, overview 
  assert.equal((await f.api('assistant/status','GET',null,f.owner.token)).status,200);
  }finally{console.error=originalLog;f.sqlite.close();}
 });
+
+test('cookie authentication, logout-all and password changes invalidate old learner sessions',async()=>{
+ const f=await fixture();try{
+ // Registration JSON remains backward compatible with API clients.
+ const headers={Cookie:'SomaSession='+f.learner.token};assert.equal((await f.api('auth/me','GET',null,null,headers)).data.user.id,f.learner.user.id);
+ const out=await f.api('account/logout-all','POST',{},null,headers);assert.equal(out.status,200);assert.match(out.headers.get('set-cookie'),/Max-Age=0/);assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user,null);
+ const login=await f.api('auth/login','POST',{email:'learner@example.test',password:f.password});assert.equal(login.status,200);assert.match(login.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Lax/);
+ const password='A-new-password-after-revoke!';assert.equal((await f.api('account/password','PATCH',{currentPassword:f.password,newPassword:password},login.data.token)).status,200);assert.equal((await f.api('auth/me','GET',null,login.data.token)).data.user,null);assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password})).status,200);
+ for(const token of ['bad.signature','%%.%%','a.b.c'])assert.equal((await f.api('auth/me','GET',null,token)).data.user,null);
+ }finally{f.sqlite.close();}
+});
+test('admin MFA is enforced at login and enrolment revokes prior admin sessions',async()=>{
+ const {totp}=await import('../lib/soma-mfa.mjs');const f=await fixture();try{f.promote();const previous=(await f.login()).data.token;
+ const setup=await f.api('security/mfa/start','POST',{password:f.password},f.owner.token);assert.equal(setup.status,200);
+ const finish=await f.api('security/mfa/finish','POST',{password:f.password,code:await totp(setup.data.secret)},f.owner.token);assert.equal(finish.status,200);assert.equal(finish.data.recovery.length,8);
+ assert.equal((await f.api('admin/me','GET',null,previous)).status,401);assert.equal((await f.login()).status,401);
+ const sign=code=>f.api('admin/login','POST',{email:'owner@example.test',password:f.password,code});const login=await sign(finish.data.recovery[0]);assert.equal(login.status,200);assert.equal((await sign(finish.data.recovery[0])).status,401);
+ assert.equal((await f.api('account/logout-all','POST',{},f.owner.token)).status,200);assert.equal((await f.api('admin/me','GET',null,login.data.token)).status,401);
+ }finally{f.sqlite.close();}
+});
+test('verification enforcement is opt-in, prevents unverified API access and preserves administrator access',async()=>{
+ const {securityStore}=await import('../lib/soma-security.mjs');const f=await fixture();try{f.promote();f.env.REQUIRE_VERIFIED_EMAIL='true';assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user,null);assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password:f.password})).status,403);assert.equal((await f.api('auth/me','GET',null,f.owner.token)).data.user.id,f.owner.user.id);
+ await (await securityStore(f.env.DB)).set('verified:'+f.learner.user.id,{at:new Date().toISOString()});assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password:f.password})).status,200);
+ const rejected=await f.api('security/request-reset','POST',{email:'learner@example.test'},null,{Origin:'https://attacker.test'});assert.equal(rejected.status,403);assert.ok(rejected.headers.get('X-Request-ID'));assert.equal(rejected.headers.get('Cache-Control'),'no-store');
+ }finally{f.sqlite.close();}
+});
+
+test('logging out revokes that token without revoking another device and immediate login issues a fresh token',async()=>{
+ const f=await fixture();try{const other=await f.api('auth/login','POST',{email:'learner@example.test',password:f.password});assert.notEqual(other.data.token,f.learner.token);assert.equal((await f.api('auth/logout','POST',{},f.learner.token)).status,200);assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user,null);assert.equal((await f.api('auth/me','GET',null,other.data.token)).data.user.id,f.learner.user.id);const fresh=await f.api('auth/login','POST',{email:'learner@example.test',password:f.password});assert.equal((await f.api('auth/me','GET',null,fresh.data.token)).data.user.id,f.learner.user.id);}finally{f.sqlite.close();}
+});

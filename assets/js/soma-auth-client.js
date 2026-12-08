@@ -161,10 +161,10 @@
     var headers = Object.assign({ "Content-Type": "application/json" }, requestOptions.headers || {});
     if (state.token) headers.Authorization = "Bearer " + state.token;
 
-    var response = await fetch(API_BASE + path, Object.assign({}, requestOptions, { headers: headers }));
+    var response = await fetch(API_BASE + path, Object.assign({}, requestOptions, { headers: headers, credentials: "include", cache:"no-store" }));
     var data = await response.json().catch(function () { return {}; });
     if (!response.ok) {
-      var error=new Error(data.error || "Request failed.");error.code=data.code;error.status=response.status;throw error;
+      var error=new Error(data.error || "Request failed.");if(response.status>=500&&response.headers.get('X-Request-ID'))error.message+=' Reference: '+response.headers.get('X-Request-ID');error.code=data.code;error.status=response.status;throw error;
     }
     return data;
   }
@@ -184,7 +184,11 @@
   function redirectAfterAuth() {
     var params = new URLSearchParams(window.location.search);
     var next = params.get("next") || "index.html";
-    window.location.href = next;
+    var allowed = ['index.html','signinup.html','payment.html','3dbio.html','3dchem.html','3dphysics.html','3dgeo.html','3dcomp.html','3dculture.html'];
+    try { var target = new URL(next, window.location.href);
+      var page = target.pathname.split('/').pop() || 'index.html';
+      window.location.href = target.origin === window.location.origin && allowed.includes(page) && target.pathname === '/' + page ? target.pathname + target.search + target.hash : 'index.html';
+    } catch (error) { window.location.href = 'index.html'; }
   }
 
   function showSuspensionNotice(){
@@ -213,7 +217,7 @@
         remember: Boolean(document.getElementById("rememberMe") && document.getElementById("rememberMe").checked)
       })
     });
-    storeToken(data.token);
+    storeToken("");
     applyUserState(data.user);
     showAuthFeedback(form, "Signed in. Loading your settings...", "success");
     redirectAfterAuth();
@@ -237,7 +241,8 @@
         password: password
       })
     });
-    storeToken(data.token);
+    if(data.verificationRequired){showAuthFeedback(form,data.message,"info");window.location.href="security.html";return;}
+    storeToken("");
     applyUserState(data.user);
     showAuthFeedback(form, "Account created. Loading your settings...", "success");
     redirectAfterAuth();
@@ -332,7 +337,7 @@
     document.getElementById("somaAccountNewPassword").value = "";
     document.getElementById("somaAccountConfirmPassword").value = "";
     document.getElementById("somaAccountPasswordFields").hidden = true;
-    accountStatus("Password updated successfully.");
+    storeToken("");applyGuestState();window.location.href="signinup.html";
   }
 
   async function handleAccountDeletion() {
@@ -487,10 +492,8 @@ if (preview && data.user && data.user.settings && data.user.settings.avatar) {
   }
 
   async function syncAuthState() {
-    if (!state.token) {
-      applyGuestState();
-      return null;
-    }
+    document.documentElement.classList.add("soma-auth-pending");
+
 
     try {
       var data = await apiRequest("/api/auth/me");
@@ -499,7 +502,7 @@ if (preview && data.user && data.user.settings && data.user.settings.avatar) {
         applyGuestState();
         return null;
       }
-      applyUserState(data.user);
+      storeToken("");applyUserState(data.user);
       return data.user;
     } catch (error) {
       applyGuestState();
@@ -508,6 +511,7 @@ if (preview && data.user && data.user.settings && data.user.settings.avatar) {
   }
 
   window.SomaAuth = {
+    logoutAll: async function(){await apiRequest('/api/account/logout-all',{method:'POST'});storeToken('');applyGuestState();window.location.href='signinup.html';},
     sync: syncAuthState,
     logout: handleLogout,
     request: apiRequest,

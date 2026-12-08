@@ -249,13 +249,15 @@
     deleteAccount.appendChild(icon("fas fa-trash-alt"));
     deleteAccount.appendChild(document.createTextNode("Delete account"));
     securityActions.appendChild(changePassword);
+    var allDevices=document.createElement('button');allDevices.type='button';allDevices.className='soma-account-secondary';allDevices.textContent='Sign out all devices';allDevices.addEventListener('click',function(){if(window.SomaAuth&&confirm('Sign out on every device?'))window.SomaAuth.logoutAll().catch(function(){setStatus('Could not sign out all devices. Try again.');});});securityActions.appendChild(allDevices);
+    var securityLink=document.createElement('a');securityLink.href='security.html';securityLink.className='soma-account-secondary';securityLink.textContent='Email verification and account security';securityActions.appendChild(securityLink);
     securityActions.appendChild(deleteAccount);
 
     var passwordFields = document.createElement("div");
     passwordFields.className = "soma-account-confirmation";
     passwordFields.id = "somaAccountPasswordFields";
     passwordFields.hidden = true;
-    passwordFields.innerHTML = '<label class="soma-account-field"><span class="soma-account-label">Current password</span><input class="soma-account-input" id="somaAccountCurrentPassword" type="password" autocomplete="current-password"></label><label class="soma-account-field"><span class="soma-account-label">New password</span><input class="soma-account-input" id="somaAccountNewPassword" type="password" minlength="8" autocomplete="new-password"></label><label class="soma-account-field"><span class="soma-account-label">Confirm new password</span><input class="soma-account-input" id="somaAccountConfirmPassword" type="password" minlength="8" autocomplete="new-password"></label><button class="soma-account-save" id="somaAccountSavePassword" type="button">Save new password</button>';
+    passwordFields.innerHTML = '<label class="soma-account-field"><span class="soma-account-label">Current password</span><input class="soma-account-input" id="somaAccountCurrentPassword" type="password" autocomplete="current-password"></label><label class="soma-account-field"><span class="soma-account-label">New password</span><input class="soma-account-input" id="somaAccountNewPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label><label class="soma-account-field"><span class="soma-account-label">Confirm new password</span><input class="soma-account-input" id="somaAccountConfirmPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password"></label><button class="soma-account-save" id="somaAccountSavePassword" type="button">Save new password</button>';
 
     var deleteFields = document.createElement("div");
     deleteFields.className = "soma-account-confirmation soma-account-delete-confirmation";

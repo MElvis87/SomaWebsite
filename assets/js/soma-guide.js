@@ -25,6 +25,8 @@
       var data = await response.json().catch(function () { return {}; });
       if (!response.ok) {
         var error = new Error(data.error || "Soma Guide is unavailable right now. Please try again later.");
+        if(response.status>=500&&response.headers.get('X-Request-ID'))error.message+=' Reference: '+response.headers.get('X-Request-ID');
+        error.requestId=response.headers.get('X-Request-ID');
         error.status = response.status;
         error.code = data.code;
         throw error;
@@ -237,7 +239,7 @@
       if(window.SomaAuth&&!document.body.classList.contains('soma-authenticated')){deactivate();return;}
       if(!window.SomaAuth&&!document.body.classList.contains('soma-authenticated')){try{if(!localStorage.getItem('somaAuthToken')){deactivate();return;}}catch(_){deactivate();return;}}
       build();active=true;connected=false;root.hidden=false;modeLabel.textContent='Unavailable';input.disabled=true;sendButton.disabled=true;
-      errorBox.textContent='Soma Guide could not connect. Please retry in a moment.';errorBox.hidden=false;notice.textContent='';root.querySelector('.soma-guide-retry').hidden=false;
+      errorBox.textContent='Soma Guide could not connect. Please retry in a moment.'+(error.requestId?' Reference: '+error.requestId:'');errorBox.hidden=false;notice.textContent='';root.querySelector('.soma-guide-retry').hidden=false;
       document.body.classList.add('soma-guide-ready');color();
     } finally {activating=false;if(root)root.querySelector('.soma-guide-retry').disabled=false;var retry=activationQueued;activationQueued=false;if(retry&&!connected&&window.SomaSiteSettings?.assistantEnabled!==false&&(!window.SomaAuth||document.body.classList.contains('soma-authenticated')))activate();}
   }

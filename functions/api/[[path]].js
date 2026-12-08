@@ -1,3 +1,6 @@
+import {identityRequest,mailReady} from '../../lib/soma-identity.mjs';
+import {mfaRequest,verifyAdminFactor} from '../../lib/soma-mfa.mjs';
+import {securityStore,authLimit,hashKey} from '../../lib/soma-security.mjs';
 import { answerQuestion, assistantStatus, d1Quota } from "../../lib/soma-assistant.mjs";
 import { ensureAccountPreferences,profileAvatar,DEFAULT_PROFILE_ICON } from '../../lib/account-preferences.mjs';
 import { adminRequest, publicSiteRequest, digest } from '../../lib/soma-admin.mjs';
@@ -71,9 +74,11 @@ async function signingKey(secret) {
   );
 }
 
-async function createToken(userId, secret, remember) {
+async function createToken(userId, secret, remember, version=0) {
   const payload = {
     sub: userId,
+    version,
+    nonce:crypto.randomUUID(),
     exp: Math.floor(Date.now() / 1000) + (remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24)
   };
 
@@ -88,7 +93,8 @@ async function createToken(userId, secret, remember) {
 }
 
 async function readToken(token, secret) {
-  if (!token || !token.includes(".")) return null;
+  try {
+  if (!token || token.split(".").length!==2) return null;
   const [encodedPayload, encodedSignature] = token.split(".");
   const valid = await crypto.subtle.verify(
     "HMAC",
@@ -105,6 +111,7 @@ async function readToken(token, secret) {
   } catch {
     return null;
   }
+  } catch { return null; }
 }
 
 function cookieValue(request, name) {
@@ -113,7 +120,7 @@ function cookieValue(request, name) {
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${name}=`));
 
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : "";
+  try { return match ? decodeURIComponent(match.slice(name.length + 1)) : ""; } catch { return ""; }
 }
 
 function sessionCookie(token, remember) {
@@ -150,6 +157,7 @@ async function currentUser(request, env) {
   const payload = await readToken(token, env.SESSION_SECRET);
 
   if (!payload) return null;
+  const sessions=await securityStore(env.DB);if((payload.version||0)!==await sessions.version(payload.sub)||await sessions.tokenRevoked(await hashKey(token)))return null;
 
   await ensureAccountPreferences(env.DB);
   await ensurePremiumAccounts(env.DB);
@@ -161,18 +169,18 @@ async function currentUser(request, env) {
     WHERE users.id = ? AND status = 'active'
   `).bind(payload.sub).first();
 
+  if(row&&env.REQUIRE_VERIFIED_EMAIL==='true'&&row.role!=='admin'&&!await (await securityStore(env.DB)).get('verified:'+row.id))return null;
   return publicUser(row);
 }
 
 async function body(request) {
-  try {
-    return await request.json();
-  } catch {
-    return {};
-  }
+  const limit=2*1024*1024;if(Number(request.headers.get('content-length'))>limit)throw Object.assign(new Error('Request is too large.'),{status:413});
+  const reader=request.body?.getReader();if(!reader)return {};
+  const chunks=[];let size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();throw Object.assign(new Error('Request is too large.'),{status:413});}chunks.push(value);}
+  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}try{return JSON.parse(new TextDecoder().decode(bytes));}catch{return {};}
 }
 
-export async function onRequest(context) {
+async function handleRequest(context) {
   const { request, env } = context;
   const path = (context.params.path || []).join("/");
   const method = request.method.toUpperCase();
@@ -181,9 +189,18 @@ export async function onRequest(context) {
     return json({ error: "Server configuration is incomplete." }, 500);
   }
 
+  if(!['GET','HEAD','OPTIONS'].includes(method)){const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return json({error:'Use Soma on its own site.'},403);}
   if (method === "OPTIONS") return new Response(null, { status: 204 });
 
   try {
+    if(path.startsWith('security/')&&['GET','POST'].includes(method)){
+      const input=method==='POST'?await body(request):{},user=await currentUser(request,env),store=await securityStore(env.DB),route=path.slice(9);
+      if(method!==(['status','mfa/status'].includes(route)?'GET':'POST'))return json({error:'Method not allowed.'},405);
+      const findUser=async email=>{const row=await env.DB.prepare('SELECT id,email,status FROM users WHERE email=?').bind(email).first();return row;};
+      const revokeAdmin=async id=>(await d1AdminStore(env.DB)).revokeUserSessions(id);
+      if(route.startsWith('mfa/'))return json(await mfaRequest({path:route.slice(4),input,user,store,secret:env.MFA_ENCRYPTION_KEY||env.SESSION_SECRET,revokeAdmin,checkPassword:async(id,password)=>{const row=await env.DB.prepare("SELECT password_hash,password_salt FROM users WHERE id=? AND status='active'").bind(id).first();return !!row&&equalValues(await passwordHash(password,row.password_salt),row.password_hash);}}));
+      return json(await identityRequest({path:route,input,user,store,env,defer:context.waitUntil?task=>context.waitUntil(task):undefined,ip:request.headers.get('cf-connecting-ip')||'local',findUser,revokeAdmin,setPassword:async(id,password)=>{const salt=base64Url(crypto.getRandomValues(new Uint8Array(16)));await env.DB.prepare('UPDATE users SET password_hash=?,password_salt=?,updated_at=? WHERE id=?').bind(await passwordHash(password,salt),salt,new Date().toISOString(),id).run();}}));
+    }
     if(path.startsWith('admin/')){
       const origin=request.headers.get('origin');
       if(origin&&origin!==new URL(request.url).origin)return json({error:'Use the administrator dashboard on this site.'},403);
@@ -197,8 +214,9 @@ export async function onRequest(context) {
         return json(await adminRequest({path:path.slice(6),method,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,
+        verifySecondFactor:async(id,code)=>verifyAdminFactor(await securityStore(env.DB),id,code,env.MFA_ENCRYPTION_KEY||env.SESSION_SECRET),
         verifyPassword:async(account,password)=>equalValues(await passwordHash(password,account.password_salt),account.password_hash)}),200,{'cache-control':'no-store'});}
-      catch(error){if(!error.status)console.error('Soma administrator failure',path,error);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
+      catch(error){if(!error.status)console.error('Soma administrator failure',path,error,context.requestId);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
     }
     if(path.startsWith('site/')){
       if(path.startsWith('site/ad-media/')&&['GET','HEAD'].includes(method))return mediaResponse(path.slice(14),request,r2AdStorage(env.AVATARS));
@@ -207,7 +225,7 @@ export async function onRequest(context) {
         userId:reader?.id||null,user:reader,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         store:await d1AdminStore(env.DB),clientKey:await digest(env.SESSION_SECRET+'|usage|'+(request.headers.get('cf-connecting-ip')||'local'))}),200,{'cache-control':'no-store'});}
-      catch(error){if(!error.status)console.error('Soma site controls failure',path,error);return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
+      catch(error){if(!error.status)console.error('Soma site controls failure',path,error,context.requestId);return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
     }
     if (path === "health" && method === "GET") {
       await env.DB.prepare("SELECT 1").first();
@@ -222,13 +240,15 @@ export async function onRequest(context) {
       const email = String(input.email || "").trim().toLowerCase();
       const password = String(input.password || "");
 
-      if (!firstName || !lastName || !validEmail(email) || password.length < 8) {
-        return json({ error: "Enter your name, a valid email, and a password of at least 8 characters." }, 400);
+      if (!firstName || !lastName || !validEmail(email) || (password.length < 12 || password.length > 128)) {
+        return json({ error: "Enter your name, a valid email, and a password between 12 and 128 characters." }, 400);
       }
 
+      await authLimit(await securityStore(env.DB),env.SESSION_SECRET,'register',email,request.headers.get('cf-connecting-ip')||'local');
       const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
       if (exists) return json({ error: "An account with this email already exists." }, 409);
 
+      if(env.REQUIRE_VERIFIED_EMAIL==='true'&&!mailReady(env))return json({error:'Email verification is not configured yet.'},503);
       const salt = base64Url(crypto.getRandomValues(new Uint8Array(16)));
       const now = new Date().toISOString();
       const id = crypto.randomUUID();
@@ -244,6 +264,8 @@ export async function onRequest(context) {
         salt, displayName, now, now
       ).run();
 
+      if(mailReady(env))await identityRequest({path:'request-verification',input:{email},store:await securityStore(env.DB),env,ip:request.headers.get('cf-connecting-ip')||'local',findUser:async()=>({id,email,status:'active'}),defer:context.waitUntil?task=>context.waitUntil(task):undefined});
+      if(env.REQUIRE_VERIFIED_EMAIL==='true')return json({verificationRequired:true,message:'Account created. Check your email to verify your account before signing in.'},201);
       const token = await createToken(id, env.SESSION_SECRET, true);
       return json({
         token,
@@ -260,6 +282,7 @@ export async function onRequest(context) {
       const password = String(input.password || "");
       const remember = Boolean(input.remember);
 
+      await authLimit(await securityStore(env.DB),env.SESSION_SECRET,'login',email,request.headers.get('cf-connecting-ip')||'local');
       const row = await env.DB.prepare(`
         SELECT * FROM users WHERE email = ?
       `).bind(email).first();
@@ -269,8 +292,9 @@ export async function onRequest(context) {
       }
       if(row.status==='suspended')return json({error:SUSPENSION_MESSAGE,code:'ACCOUNT_SUSPENDED'},403,{'cache-control':'no-store','set-cookie':clearSessionCookie()});
       if(row.status!=='active')return json({error:'Incorrect email or password.'},401);
+      if(env.REQUIRE_VERIFIED_EMAIL==='true'&&row.role!=='admin'&&!await (await securityStore(env.DB)).get('verified:'+row.id))return json({error:'Verify your email using Account security before signing in.',code:'EMAIL_UNVERIFIED'},403);
 
-      const token = await createToken(row.id, env.SESSION_SECRET, remember);
+      const token = await createToken(row.id, env.SESSION_SECRET, remember,await (await securityStore(env.DB)).version(row.id));
       await ensureAccountPreferences(env.DB);
       const preferences = await env.DB.prepare('SELECT mini_game_enabled FROM account_preferences WHERE user_id = ?').bind(row.id).first();
       row.mini_game_enabled = preferences?.mini_game_enabled;
@@ -280,10 +304,11 @@ export async function onRequest(context) {
     }
 
     if (path === "auth/me" && method === "GET") {
-      return json({ user: await currentUser(request, env) });
+      const user=await currentUser(request,env);return json({user},200,user&&request.headers.get('authorization')?{'set-cookie':sessionCookie(request.headers.get('authorization').replace(/^Bearer\s+/i,''),true)}:{});
     }
 
     if (path === "auth/logout" && method === "POST") {
+      const token=(request.headers.get('authorization')||'').replace(/^Bearer\s+/i,'')||cookieValue(request,'SomaSession'),payload=await readToken(token,env.SESSION_SECRET);if(payload)await (await securityStore(env.DB)).revokeToken(await hashKey(token),payload.exp*1000);
       return json({ ok: true }, 200, { "set-cookie": clearSessionCookie() });
     }
 
@@ -306,6 +331,8 @@ export async function onRequest(context) {
         return json({ error: error.status ? error.message : "Soma Guide is unavailable right now." }, error.status || 503, { "cache-control": "no-store" });
       }
     }
+
+    if(path==='account/logout-all'&&method==='POST'){await (await securityStore(env.DB)).revoke(user.id);if(user.role==='admin')await (await d1AdminStore(env.DB)).revokeUserSessions(user.id);return json({ok:true},200,{'set-cookie':clearSessionCookie()});}
 
     if (path === "account/avatar" && method === "POST") {
   if (!env.AVATARS || !env.ASSET_BASE) {
@@ -397,8 +424,8 @@ export async function onRequest(context) {
       const currentPassword = String(input.currentPassword || "");
       const newPassword = String(input.newPassword || "");
 
-      if (!currentPassword || newPassword.length < 8) {
-        return json({ error: "Enter your current password and a new password of at least 8 characters." }, 400);
+      if (!currentPassword || (newPassword.length < 12 || newPassword.length > 128)) {
+        return json({ error: "Enter your current password and a new password between 12 and 128 characters." }, 400);
       }
 
       const row = await env.DB.prepare(`
@@ -423,9 +450,10 @@ export async function onRequest(context) {
         user.id
       ).run();
 
+      await (await securityStore(env.DB)).revoke(user.id);
       if(user.role==='admin'){const store=await d1AdminStore(env.DB);await store.revokeUserSessions(user.id);await store.audit(user.id,'admin_password_changed',user.id,{});}
 
-      return json({ ok: true });
+      return json({ ok: true },200,{'set-cookie':clearSessionCookie()});
     }
 
     if (path === "account/deactivate" && method === "POST") {
@@ -466,7 +494,13 @@ export async function onRequest(context) {
 
     return json({ error: "API route not found." }, 404);
   } catch (error) {
-    console.error("Soma API error", error);
-    return json({ error: "The account service is temporarily unavailable." }, 500);
+    if(!error.status)console.error("Soma API error",context.requestId,error);
+    return json({ error: error.status?error.message:"The account service is temporarily unavailable." }, error.status||500);
   }
+}
+
+export async function onRequest(context){
+ const requestId=crypto.randomUUID();
+ try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!new URL(context.request.url).pathname.startsWith('/api/site/ad-media/'))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}
+ catch(error){console.error('Soma unhandled request',requestId,error);return json({error:'The service is temporarily unavailable.',requestId},500,{'X-Request-ID':requestId,'Cache-Control':'no-store'});}
 }

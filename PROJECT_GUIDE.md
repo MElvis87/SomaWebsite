@@ -205,7 +205,7 @@ There are **two backend implementations** in this repository. They share some AP
 
 The account-related API paths include `/api/health`, `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/account/settings`, and `/api/account/deactivate`. The Cloudflare function also handles `/api/account/avatar`. The exact storage fields and session handling differ between the MongoDB and D1 implementations.
 
-`.github/workflows/static.yml` deploys the repository to **GitHub Pages** on pushes to `main`. Separately, `wrangler.toml` describes a **Cloudflare Pages** setup for the API and storage. Treat these as separate deployment configurations; the presence of both does not mean one workflow deploys both systems.
+`.github/workflows/static.yml` validates changes and builds a public-only artifact. Cloudflare Pages remains the deployment system: configure its build command as `npm run build` and output as `dist` before pushing. The full repository is no longer published to GitHub Pages. See [SECURITY_SETUP.md](SECURITY_SETUP.md) for activation, staging, backups and monitoring.
 
 The `.env` file is local configuration and must not be copied into chatbot training data or shared. Use environment-variable names in documentation, never secret values.
 
@@ -230,3 +230,5 @@ The `.env` file is local configuration and must not be copied into chatbot train
 - Do not ingest `.env`, secrets, credentials, database records, or user profile data into a training corpus.
 
 Admin ad controls and upload/storage setup are documented in [ADMIN_SETUP.md](ADMIN_SETUP.md#ad-management). The Ads & performance tab manages creative files, targeting, schedules and aggregate reports.
+
+Security and operational improvements 1–5: see [SECURITY_SETUP.md](SECURITY_SETUP.md). New passwords use 12–128 characters. The web client migrates legacy browser tokens to HttpOnly cookies; session revocation, recovery, optional admin MFA and email verification share server-side security stores. Gmail credentials and infrastructure activation are owner-controlled.
