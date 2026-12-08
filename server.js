@@ -114,7 +114,7 @@ function publicUser(user) {
     email: user.email,
     firstName: user.firstName || "",
     lastName: user.lastName || "",
-    role: user.role || "premium",
+    role: user.role || "free",
     status: user.status || "active",
     settings: Object.assign(defaultSettings(user.firstName), user.settings || {})
   };
@@ -124,7 +124,7 @@ function signToken(user, remember) {
   return jwt.sign(
     {
       sub: String(user._id),
-      role: user.role || "premium",
+      role: user.role || "free",
       nonce: crypto.randomBytes(8).toString("hex")
     },
     JWT_SECRET,
@@ -167,6 +167,7 @@ function authRequired(req, res, next) {
 }
 
 app.use(corsForLocalDevelopment);
+app.use('/api/admin/ads/upload',express.raw({type:()=>true,limit:'10mb'}));
 app.use(express.json({ limit: "2mb" }));
 app.use('/admin',(req,res,next)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');
@@ -185,15 +186,26 @@ app.use('/api/admin',async(req,res)=>{
   if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.get('host'))return res.status(403).json({error:'Use the administrator dashboard on this site.'});}catch{return res.status(403).json({error:'Invalid origin.'});}}
   try{
     const {adminRequest}=await import('./lib/soma-admin.mjs');
+    if(req.path==='/ads/upload'&&req.method==='POST'){
+      const store=await adminStore(),actor=await adminRequest({path:'me',method:'GET',authorization:req.headers.authorization||'',store});
+      if((await store.ads()).filter(ad=>!ad.archived).length>=200)return res.status(400).json({error:'Archive an ad before uploading more (200 active drafts maximum).'});
+      const {uploadAd}=await import('./lib/soma-ads.mjs'),{mongoAdStorage}=await import('./lib/soma-ads-mongo.mjs');
+      return res.json(await uploadAd({bytes:new Uint8Array(req.body),type:req.headers['content-type']||'',storage:mongoAdStorage(client().db(DB_NAME)),store,actor:actor.user.id}));
+    }
     res.json(await adminRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,
       authorization:req.headers.authorization||'',store:await adminStore(),secret:JWT_SECRET,
       verifyPassword:(account,password)=>bcrypt.compare(password,account.passwordHash)}));
   }catch(error){res.status(error.status||503).json({error:error.status?error.message:'The administrator service is unavailable.'});}
 });
-app.use('/api/site',async(req,res)=>{
+app.use('/api/site',authOptional,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   try{const {publicSiteRequest}=await import('./lib/soma-admin.mjs');
-    res.json(await publicSiteRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,store:await adminStore(),clientKey:crypto.createHash('sha256').update(JWT_SECRET+'|usage|'+req.ip).digest('hex')}));
+    if(req.path.startsWith('/ad-media/')&&['GET','HEAD'].includes(req.method)){
+      const {mediaResponse}=await import('./lib/soma-ads.mjs'),{mongoAdStorage}=await import('./lib/soma-ads-mongo.mjs');
+      const response=await mediaResponse(req.path.slice(10),new Request('https://soma.local',{method:req.method,headers:req.headers.range?{range:req.headers.range}:{}}),mongoAdStorage(client().db(DB_NAME)));
+      response.headers.forEach((value,key)=>res.setHeader(key,value));res.status(response.status);return res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
+    }
+    res.json(await publicSiteRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,userId:req.user?String(req.user._id):null,user:req.user,store:await adminStore(),clientKey:crypto.createHash('sha256').update(JWT_SECRET+'|usage|'+req.ip).digest('hex')}));
   }catch(error){res.status(error.status||503).json({error:error.status?error.message:'Site controls are unavailable.'});}
 });
 app.use("/api/assistant", authOptional, authRequired, async (req, res) => {
@@ -261,7 +273,7 @@ app.post("/api/auth/register", async (req, res) => {
     lastName,
     email,
     passwordHash,
-    role: "premium",
+    role: "free",
     status: "active",
     settings: defaultSettings(displayName),
     createdAt: now,
@@ -382,6 +394,7 @@ app.delete("/api/account", authOptional, authRequired, async (req, res) => {
 });
 
 app.use((error, req, res, next) => {
+  if(error.type==='entity.too.large')return res.status(413).json({error:'Upload exceeds the maximum file size.'});
   console.error(error);
   res.status(500).json({ error: "Server error. Check the terminal for details." });
 });

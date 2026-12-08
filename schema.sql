@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
   password_salt TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'premium',
+  role TEXT NOT NULL DEFAULT 'free',
   status TEXT NOT NULL DEFAULT 'active',
   display_name TEXT NOT NULL,
   theme_color TEXT NOT NULL DEFAULT '#0a2463',

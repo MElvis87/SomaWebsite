@@ -18,14 +18,14 @@ async function fixture(){
   const password='A-test-only-password-123!';
   const register=email=>api('auth/register','POST',{firstName:'Test',lastName:'Learner',email,password,role:'admin'});
   const owner=await register('owner@example.test'),learner=await register('learner@example.test');
-  return {sqlite,api,password,owner:owner.data,learner:learner.data,register,
+  return {sqlite,api,password,env,owner:owner.data,learner:learner.data,register,
     promote(){sqlite.prepare("UPDATE users SET role='admin' WHERE id=?").run(owner.data.user.id);},
     async login(){return api('admin/login','POST',{email:'owner@example.test',password});}};
 }
 
 test('administrator sessions are separate, role checked, hashed, revocable and protected from cross-origin use',async()=>{
   const f=await fixture();try{
-    assert.equal(f.owner.user.role,'premium');assert.equal((await f.login()).status,401);
+    assert.equal(f.owner.user.role,'free');assert.equal((await f.login()).status,401);
     assert.equal((await f.api('admin/overview','GET',null,f.owner.token)).status,401);
     f.promote();const login=await f.login();assert.equal(login.status,200);assert.match(login.data.token,/^[a-f0-9]{64}$/);
     assert.equal(login.headers.get('cache-control'),'no-store');assert.ok(login.data.expiresAt>Date.now());
@@ -106,4 +106,81 @@ test('changing the owner password revokes existing dashboard sessions',async()=>
     assert.equal((await f.api('admin/login','POST',{email:'owner@example.test',password:f.password})).status,401);
     assert.equal((await f.api('admin/login','POST',{email:'owner@example.test',password:'A-new-test-only-password-456!'})).status,200);
   }finally{f.sqlite.close();}
+});
+
+ test('announcements isolate recipients, persist reads, expire, archive and audit without leaking identities',async()=>{
+ const f=await fixture();try{
+ f.promote();const admin=(await f.login()).data.token;
+ const publish=input=>f.api('admin/announcements','POST',input,admin);
+ const targeted={title:'Private lesson update',body:'<script>plain text only</script>',audience:'selected',recipientIds:[f.learner.user.id]};
+ assert.equal((await f.api('admin/announcements','POST',targeted,f.learner.token)).status,401);
+ assert.equal((await publish({...targeted,recipientIds:[]})).status,400);
+ assert.equal((await publish({...targeted,recipientIds:['missing-user']})).status,400);
+ assert.equal((await publish({...targeted,expiresAt:'2000-01-01'})).status,400);
+ const privateMessage=await publish(targeted);assert.equal(privateMessage.status,200);const id=privateMessage.data.announcement.id;
+ assert.equal((await f.api('site/announcements')).data.announcements.length,0);
+ assert.equal((await f.api('site/announcements','GET',null,f.owner.token)).data.announcements.length,0);
+ const inbox=(await f.api('site/announcements','GET',null,f.learner.token));assert.equal(inbox.headers.get('cache-control'),'no-store');assert.equal(inbox.data.signedIn,true);assert.equal(inbox.data.announcements[0].read,false);assert.equal(inbox.data.announcements[0].recipientIds,undefined);
+ assert.equal((await f.api('site/announcements/read','POST',{id})).status,401);
+ assert.equal((await f.api('site/announcements/read','POST',{id},f.owner.token)).status,404);
+ assert.equal((await f.api('site/announcements/read','POST',{id},f.learner.token)).status,200);
+ assert.equal((await f.api('site/announcements','GET',null,f.learner.token)).data.announcements[0].read,true);
+ const broadcast=await publish({title:'Welcome',body:'All visitors welcome',audience:'all'});assert.equal(broadcast.status,200);
+ assert.equal((await f.api('site/announcements')).data.announcements.length,1);
+ assert.ok(!JSON.stringify((await f.api('site/config')).data).includes('Private lesson update'));
+ assert.equal((await f.api('admin/announcements','GET',null,admin)).data.announcements.length,2);
+ await f.api('admin/announcements','PATCH',{id},admin);assert.equal((await f.api('site/announcements','GET',null,f.learner.token)).data.announcements.length,1);
+ const expired={...broadcast.data.announcement,expiresAt:'2000-01-01T00:00:00.000Z'};f.sqlite.prepare('UPDATE site_announcements SET value=? WHERE id=?').run(JSON.stringify(expired),expired.id);
+ assert.equal((await f.api('site/announcements')).data.announcements.length,0);
+ const audit=(await f.api('admin/audit','GET',null,admin)).data.entries;assert.ok(audit.some(item=>item.action==='announcement_published'));assert.ok(audit.some(item=>item.action==='announcement_archived'));
+ }finally{f.sqlite.close();}
+ });
+
+test('managed ads enforce Free/Premium plans, targeting, schedules, deduplicated stats and admin access',async()=>{
+ const f=await fixture();try{
+ f.promote();const admin=(await f.login()).data.token;
+ const adminCall=(path,method,input)=>f.api('admin/'+path,method,input,admin);
+ assert.equal(f.learner.user.role,'free');
+ assert.equal((await f.api('site/ads?page=3dbio.html','GET',null,f.learner.token)).data.ads.length,3);
+ assert.equal((await f.api('site/ads?page=3dbio.html','GET',null,f.owner.token)).data.ads.length,0);
+ assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,0);
+ assert.equal((await f.api('admin/ads','GET',null,f.learner.token)).status,401);
+ assert.equal((await adminCall('users/plan','PATCH',{id:f.owner.user.id,role:'free'})).status,409);
+ assert.equal((await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'admin'})).status,400);
+ assert.equal((await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'premium'})).status,200);
+ let config=await f.api('site/ads?page=3dbio.html','GET',null,f.learner.token);assert.equal(config.data.eligible,false);assert.equal(config.data.adFree,true);assert.equal(config.data.ads.length,0);
+ await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'free'});
+ const first=(await adminCall('ads','GET')).data.ads[0];
+ const update={...first,title:'Science campaign',href:'https://example.test/learn',pages:['3dbio.html','3dchem.html']};
+ assert.equal((await adminCall('ads','PUT',{...update,href:'javascript:alert(1)'})).status,400);
+ assert.equal((await adminCall('ads','PUT',update)).status,200);
+ assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,1);
+ const impression=crypto.randomUUID(),send=event=>f.api('site/ads/events','POST',{id:first.id,page:'3dbio.html',event,impression},f.learner.token);
+ await send('click');await send('view');await send('view');await send('click');await send('click');await f.api('site/ads/events','POST',{id:first.id,page:'3dchem.html',event:'complete',impression},f.learner.token);await send('complete');await send('complete');
+ const stats=(await adminCall('ads','GET')).data.stats;assert.equal(stats.length,3);for(const row of stats){assert.equal(row.count,1);assert.equal(row.page,'3dbio.html');}
+ await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'premium'});await f.api('site/ads/events','POST',{id:first.id,page:'3dbio.html',event:'view',impression:crypto.randomUUID()},f.learner.token);assert.equal((await adminCall('ads','GET')).data.stats.find(row=>row.event==='view').count,1);
+ await adminCall('ads','PUT',{...update,startsAt:new Date(Date.now()+3600000).toISOString()});assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,0);
+ await adminCall('ads','PUT',{...update,endsAt:'2000-01-01T00:00:00Z'});assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,0);
+ await adminCall('ads','DELETE',{id:first.id});assert.equal((await f.api('site/ads?page=3dbio.html')).data.ads.length,2);assert.equal((await adminCall('ads','GET')).data.stats.length,3);
+ assert.equal((await adminCall('ads/settings','PATCH',{enabled:true,interval:1,duration:5})).status,400);
+ await adminCall('ads/settings','PATCH',{enabled:false,interval:60,duration:7});assert.equal((await f.api('site/ads?page=3dbio.html')).data.ads.length,0);
+ const audit=(await adminCall('audit','GET')).data.entries;for(const action of ['ad_saved','ad_archived','ad_settings','account_plan'])assert.ok(audit.some(row=>row.action===action));
+ }finally{f.sqlite.close();}
+});
+
+test('creative uploads require admin, validate real bytes and serve seekable media from R2',async()=>{
+ const f=await fixture();try{
+ f.promote();const admin=(await f.login()).data.token,files=new Map();
+ f.env.AVATARS={async put(key,bytes,options){files.set(key,{bytes:bytes.slice(),type:options.httpMetadata.contentType});},async delete(key){files.delete(key);},async head(key){const file=files.get(key);return file?{size:file.bytes.length,httpMetadata:{contentType:file.type}}:null;},async get(key,options){const file=files.get(key);return {body:file.bytes.slice(options.range.offset,options.range.offset+options.range.length)};}};
+ const bytes=new Uint8Array(await readFile('assets/ads/ad-1.jpg'));
+ const call=(path,method='GET',data,token,headers={})=>onRequest({env:f.env,params:{path:path.split('/')},request:new Request('https://soma.test/api/'+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...headers},...(data?{body:data}:{})})});
+ assert.equal((await call('admin/ads/upload','POST',bytes,f.learner.token,{'Content-Type':'image/jpeg'})).status,401);assert.equal(files.size,0);
+ assert.equal((await call('admin/ads/upload','POST',new Uint8Array([1,2,3]),admin,{'Content-Type':'image/jpeg'})).status,400);
+ assert.equal((await call('admin/ads/upload','POST',bytes,admin,{'Content-Type':'image/jpeg',Origin:'https://other.test'})).status,403);
+ const uploaded=await call('admin/ads/upload','POST',bytes,admin,{'Content-Type':'image/jpeg'});assert.equal(uploaded.status,200);const ad=(await uploaded.json()).ad;assert.equal(ad.active,false);assert.equal(files.size,1);
+ const path=ad.src.replace('/api/','');let media=await call(path);assert.equal(media.status,200);assert.equal(media.headers.get('Content-Type'),'image/jpeg');assert.equal(media.headers.get('X-Content-Type-Options'),'nosniff');assert.equal((await media.arrayBuffer()).byteLength,bytes.length);
+ media=await call(path,'GET',null,null,{Range:'bytes=2-9'});assert.equal(media.status,206);assert.equal((await media.arrayBuffer()).byteLength,8);assert.equal(media.headers.get('Content-Range'),'bytes 2-9/'+bytes.length);
+ assert.equal((await call(path,'HEAD')).headers.get('Content-Length'),String(bytes.length));assert.equal((await call(path,'GET',null,null,{Range:'bytes=999999999-'})).status,416);
+ assert.equal((await f.api('site/ads?page=3dbio.html')).data.ads.some(item=>item.id===ad.id),false);
+ }finally{f.sqlite.close();}
 });

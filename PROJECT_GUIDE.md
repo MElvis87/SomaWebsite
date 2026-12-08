@@ -133,7 +133,7 @@ On return, the server verifies the transaction's successful status, ID, signed o
 - API routes: `GET /api/payments/config`, `POST /api/payments/quote`, `POST /api/payments/checkout`, `POST /api/payments/verify`.
 - Shared server logic: `lib/flutterwave.mjs`. Frontend: `payment.html`, `assets/css/soma-payment.css`, `assets/js/soma-payment.js`.
 - Run `npm run check` and `npm run test:payments`. Automated tests use mocked gateway responses and never contact Flutterwave.
-- No payment ledger, webhook fulfilment, automatic renewal or paid entitlement enforcement is introduced. Account creation still follows the site's existing behavior, which currently creates Premium accounts without checking payment. Before accepting real payments, implement persisted orders tied to users, idempotent verified fulfilment/webhooks, subscription lifecycle and entitlement enforcement. This sandbox deliberately rejects live keys.
+- No payment ledger, webhook fulfilment, automatic renewal or paid entitlement enforcement is introduced. New account creation uses the Free plan. Administrators can assign Premium under Accounts; mock payments do not grant Premium. Before accepting real payments, implement persisted orders tied to users, idempotent verified fulfilment/webhooks, subscription lifecycle and entitlement enforcement. This sandbox deliberately rejects live keys.
 
 Official references: [Hosted Checkout](https://developer.flutterwave.com/docs/collections-inflow/flutterwave-standard), [API keys](https://developer.flutterwave.com/docs/authentication), [Transaction verification](https://developer.flutterwave.com/docs/transaction-verification), [Test cards](https://developer.flutterwave.com/docs/testing).
 
@@ -228,3 +228,5 @@ The `.env` file is local configuration and must not be copied into chatbot train
 - A `#` link is a placeholder or in-page anchor, not evidence of a separate working page. The homepage/footer contain several such links.
 - This guide describes the checked-in project structure. It cannot confirm that a production deployment, database, external embed, or account service is currently available.
 - Do not ingest `.env`, secrets, credentials, database records, or user profile data into a training corpus.
+
+Admin ad controls and upload/storage setup are documented in [ADMIN_SETUP.md](ADMIN_SETUP.md#ad-management). The Ads & performance tab manages creative files, targeting, schedules and aggregate reports.

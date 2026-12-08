@@ -204,7 +204,7 @@
       return;
     }
 
-    showAuthFeedback(form, "Creating your premium account...", "info");
+    showAuthFeedback(form, "Creating your account...", "info");
     var data = await apiRequest("/api/auth/register", {
       method: "POST",
       body: JSON.stringify({

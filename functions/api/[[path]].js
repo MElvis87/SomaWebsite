@@ -2,6 +2,7 @@ import { answerQuestion, assistantStatus, d1Quota } from "../../lib/soma-assista
 import { ensureAccountPreferences } from '../../lib/account-preferences.mjs';
 import { adminRequest, publicSiteRequest, digest } from '../../lib/soma-admin.mjs';
 import { d1AdminStore } from '../../lib/soma-admin-d1.mjs';
+import {boundedBytes,uploadAd,mediaResponse,r2AdStorage} from '../../lib/soma-ads.mjs';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -184,14 +185,24 @@ export async function onRequest(context) {
     if(path.startsWith('admin/')){
       const origin=request.headers.get('origin');
       if(origin&&origin!==new URL(request.url).origin)return json({error:'Use the administrator dashboard on this site.'},403);
-      try{return json(await adminRequest({path:path.slice(6),method,
+      try{
+        if(path==='admin/ads/upload'&&method==='POST'){
+          const store=await d1AdminStore(env.DB);
+          const actor=await adminRequest({path:'me',method:'GET',authorization:request.headers.get('authorization')||'',store});
+          if((await store.ads()).filter(ad=>!ad.archived).length>=200)return json({error:'Archive an ad before uploading more (200 active drafts maximum).'},400);
+          return json(await uploadAd({bytes:await boundedBytes(request),type:request.headers.get('content-type')||'',storage:r2AdStorage(env.AVATARS),store,actor:actor.user.id}),200,{'cache-control':'no-store'});
+        }
+        return json(await adminRequest({path:path.slice(6),method,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,
         verifyPassword:async(account,password)=>equalValues(await passwordHash(password,account.password_salt),account.password_hash)}),200,{'cache-control':'no-store'});}
       catch(error){return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
     }
     if(path.startsWith('site/')){
+      if(path.startsWith('site/ad-media/')&&['GET','HEAD'].includes(method))return mediaResponse(path.slice(14),request,r2AdStorage(env.AVATARS));
+      const reader=path.startsWith('site/announcements')||path.startsWith('site/ads')?await currentUser(request,env):null;
       try{return json(await publicSiteRequest({path:path.slice(5),method,
+        userId:reader?.id||null,user:reader,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         store:await d1AdminStore(env.DB),clientKey:await digest(env.SESSION_SECRET+'|usage|'+(request.headers.get('cf-connecting-ip')||'local'))}),200,{'cache-control':'no-store'});}
       catch(error){return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
@@ -225,7 +236,7 @@ export async function onRequest(context) {
         INSERT INTO users (
           id, first_name, last_name, email, password_hash, password_salt,
           role, status, display_name, theme_color, avatar_url, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, 'premium', 'active', ?, '#0a2463', '', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, 'free', 'active', ?, '#0a2463', '', ?, ?)
       `).bind(
         id, firstName, lastName, email, await passwordHash(password, salt),
         salt, displayName, now, now
@@ -235,7 +246,7 @@ export async function onRequest(context) {
       return json({
         token,
         user: {
-          id, firstName, lastName, email, role: "premium", status: "active",
+          id, firstName, lastName, email, role: "free", status: "active",
           settings: { displayName, themeColor: "#0a2463", avatar: "", miniGameEnabled: true }
         }
       }, 201, { "set-cookie": sessionCookie(token, true) });
