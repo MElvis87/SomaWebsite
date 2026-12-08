@@ -196,7 +196,7 @@ app.use((req,res,next)=>{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
   let pathname;try{pathname=decodeURIComponent(req.path);}catch{return res.sendStatus(400);}
   if(pathname.includes('\\')||pathname.split('/').some(part=>part==='..'||part==='.'))return res.sendStatus(400);
-  const rootPages=new Set(['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture','security']);
+  const rootPages=new Set(['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture','security','privacy','terms']);
   const leaf=pathname.replace(/^\//,'').replace(/\.html$/,'');
   const publicAsset=pathname.startsWith('/assets/')&&!pathname.split('/').some(part=>part.startsWith('.'));
   const adminAsset=/^\/admin\/(?:index(?:\.html)?|login(?:\.html)?|admin\.(?:js|css))?$/.test(pathname);
