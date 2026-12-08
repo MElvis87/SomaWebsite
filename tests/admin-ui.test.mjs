@@ -64,7 +64,7 @@ test('administrator login does not overwrite a learner session and stores only t
 
 test('ad dashboard edits targeting, previews media, reports CTR, uploads paused drafts and archives ads',async()=>{
  const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='ads'),'click');await page.settle();
- assert.match(page.$('adStatsRows').textContent,/20.00%/);assert.equal(page.$('adPreview').querySelector('img').src,'assets/ads/ad-1.jpg');
+ assert.match(page.$('adStatsRows').textContent,/20.00%/);assert.equal(page.$('adPreview').querySelector('img').src,'/assets/ads/ad-1.jpg');
  page.$('adTitle').value='Science update';page.$('adActive').checked=false;page.emit(page.$('adForm'),'submit');await page.settle();assert.equal(page.state.ads[0].title,'Science update');assert.equal(page.state.ads[0].active,false);
  page.$('adInterval').value='90';page.$('adDuration').value='6';page.emit(page.$('adSettingsForm'),'submit');await page.settle();assert.equal(page.state.adSettings.interval,90);
  page.$('adFile').files=[{name:'new.png',type:'image/png',size:123}];page.emit(page.$('adUploadForm'),'submit');await page.settle();const upload=page.calls.find(call=>call.path==='ads/upload');assert.equal(upload.options.headers['Content-Type'],'image/png');assert.equal(page.$('adChoice').value,'new-upload');assert.equal(page.$('adActive').checked,false);
@@ -77,4 +77,12 @@ test('account plan changes use the protected plan route',async()=>{
 test('login and dashboard share the payment theme and expose a working theme switch',async()=>{
  for(const login of [true,false]){const page=await dashboard({login});assert.equal(page.document.body.classList.contains('soma-admin'),true);assert.equal(page.$('themeToggle').getAttribute('aria-checked'),'true');page.emit(page.$('themeToggle'),'click');assert.equal(page.document.body.dataset.theme,'light');assert.equal(page.$('themeToggle').getAttribute('aria-checked'),'false');}
  for(const file of ['admin/login.html','admin/index.html','payment.html'])assert.match(await readFile(file,'utf8'),/assets\/css\/soma-theme\.css/);
+});
+
+test('ad previews resolve original image/video paths from the site root and retain uploaded API paths',async()=>{
+ const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='ads'),'click');await page.settle();
+ assert.equal(new URL(page.$('adPreview').querySelector('img').src,'https://soma.test/admin/index.html').pathname,'/assets/ads/ad-1.jpg');
+ page.state.ads.push({...page.state.ads[0],id:'video',src:'assets/ads/ad-3.mp4',type:'video/mp4'});page.emit(page.$('refresh'),'click');await page.settle();page.$('adChoice').value='video';page.emit(page.$('adChoice'),'change');
+ const video=page.$('adPreview').querySelector('video');assert.equal(video.src,'/assets/ads/ad-3.mp4');assert.equal(video.controls,true);assert.equal(video.playsInline,true);
+ page.state.ads.push({...page.state.ads[0],id:'uploaded',src:'/api/site/ad-media/test.jpg'});page.emit(page.$('refresh'),'click');await page.settle();page.$('adChoice').value='uploaded';page.emit(page.$('adChoice'),'change');const image=page.$('adPreview').querySelector('img');assert.equal(image.src,'/api/site/ad-media/test.jpg');page.emit(image,'error');assert.match(page.$('adPreview').textContent,/could not be loaded/);
 });
