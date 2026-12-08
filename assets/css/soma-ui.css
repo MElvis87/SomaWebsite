@@ -279,6 +279,7 @@ body.soma-auth .auth-container {
 body.soma-auth .auth-tabs { border-radius: 12px !important; padding: 5px; }
 body.soma-auth .auth-tab { border-radius: 8px !important; font-size: .9rem; font-weight: 600 !important; }
 body.soma-auth .auth-form { padding-top: 24px; }
+body.soma-auth .auth-form .soma-auth-feedback:first-child { margin: 0 0 24px; }
 body.soma-auth .form-group { margin-bottom: 20px; }
 body.soma-auth .form-group > label { font-size: .85rem; font-weight: 600; margin-bottom: 8px; }
 body.soma-auth .form-options { font-size: .83rem; gap: 12px; flex-wrap: wrap; }
