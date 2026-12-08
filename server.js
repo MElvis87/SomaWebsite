@@ -221,7 +221,7 @@ app.use("/api/assistant", authOptional, authRequired, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
     const siteStore=await adminStore();
-    if(!(await siteStore.settings()).assistantEnabled)return res.status(503).json({error:'Soma Guide is temporarily turned off by the site administrator.'});
+    if(!(await siteStore.settings()).assistantEnabled)return res.status(503).json({error:'Soma Guide is temporarily turned off by the site administrator.',code:'ASSISTANT_DISABLED'});
     const assistant = await import("./lib/soma-assistant.mjs");
     if (req.method === "GET" && req.path === "/status") return res.json(assistant.assistantStatus(process.env));
     if (req.method === "POST" && req.path === "/chat") {

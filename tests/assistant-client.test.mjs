@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const source = await readFile(new URL("../assets/js/soma-guide.js", import.meta.url), "utf8");
-async function guidePage({ signedIn = true, response = { answer: "Open Biology.", sources: [{ title: "Biology", url: "3dbio.html#learning-modules" }] }, reply, accent = "#7c3aed" } = {}) {
+async function guidePage({ signedIn = true, response = { answer: "Open Biology.", sources: [{ title: "Biology", url: "3dbio.html#learning-modules" }] }, reply, statusReply, accent = "#7c3aed" } = {}) {
   const observers = [], calls = [], windowEvents = {};
   let focused;
   class Element {
@@ -60,7 +60,7 @@ async function guidePage({ signedIn = true, response = { answer: "Open Biology."
     setTimeout(fn, ms) { const timer = setTimeout(fn, ms); timer.unref(); return timer; }, clearTimeout,
     fetch: async (url, options) => {
       calls.push({ url, options });
-      if (url.endsWith("status")) return new Response(JSON.stringify({ mode: "ai" }));
+      if (url.endsWith("status")){if(statusReply)return statusReply();return new Response(JSON.stringify({ mode: "ai" }));}
       const data = reply ? await reply() : response;
       return data instanceof Response ? data : new Response(JSON.stringify(data));
     }
@@ -151,4 +151,18 @@ test("a failed response restores the question for retry without showing fake AI 
   assert.equal(page.query("textarea").value, "Find Genetics");
   assert.equal(page.query(".soma-guide-send").disabled, false);
   assert.equal(page.query(".soma-guide-messages").children.length, 2);
+});
+
+test('a failed startup keeps the signed-in launcher visible and retry reconnects',async()=>{
+ let attempts=0;const page=await guidePage({statusReply:async()=>{if(!attempts++)throw Error('Temporary network failure');return new Response(JSON.stringify({mode:'ai'}));}});
+ assert.equal(page.root().hidden,false);assert.equal(page.query('textarea').disabled,true);assert.equal(page.query('.soma-guide-retry').hidden,false);assert.match(page.query('.soma-guide-error').textContent,/could not connect/);
+ page.query('.soma-guide-retry').events.click();await page.settle();assert.equal(page.query('textarea').disabled,false);assert.equal(page.query('.soma-guide-retry').hidden,true);assert.equal(page.query('.soma-guide-mode').textContent,'AI');
+});
+test('disabled or unauthorized assistant status still hides the launcher',async()=>{
+ for(const [status,code] of [[401,''],[503,'ASSISTANT_DISABLED']]){const page=await guidePage({statusReply:async()=>new Response(JSON.stringify({error:'Unavailable',code}),{status})});assert.ok(!page.root()||page.root().hidden);}
+});
+
+test('signing out and back in during startup cannot leave the launcher permanently hidden',async()=>{
+ let resolve,attempts=0;const page=await guidePage({statusReply:async()=>{if(!attempts++)return new Promise(done=>resolve=done);return new Response(JSON.stringify({mode:'ai'}));}});
+ page.body.classList.remove('soma-authenticated');await page.notifyAuth();page.body.classList.add('soma-authenticated');await page.notifyAuth();resolve(new Response(JSON.stringify({mode:'ai'})));await page.settle();await page.settle();assert.ok(page.root());assert.equal(page.root().hidden,false);assert.equal(page.query('textarea').disabled,false);
 });

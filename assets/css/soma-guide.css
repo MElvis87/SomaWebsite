@@ -57,6 +57,8 @@ body[data-theme="dark"] .soma-guide {
 .soma-guide-sources a:hover { text-decoration: underline; }
 .soma-guide-notice { min-height: 18px; flex-shrink: 0; margin: 0; padding: 0 20px 7px; color: var(--guide-muted); font-size: 11px; }
 .soma-guide-error { flex-shrink: 0; margin: 0 20px 10px; padding: 10px; border: 1px solid var(--guide-line); border-radius: 9px; color: var(--guide-ink); font-size: 12px; }
+.soma-guide-retry { flex-shrink: 0; margin: 0 20px 12px; padding: 9px 12px; border: 1px solid var(--guide-line); border-radius: 10px; background: var(--guide-soft); color: var(--guide-ink); }
+.soma-guide-retry:disabled { opacity: .6; cursor: wait; }
 .soma-guide-form { margin: 0 16px; display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1px solid var(--guide-line); border-radius: 13px; background: var(--guide-soft); }
 .soma-guide-form { transition: border-color .2s ease, box-shadow .2s ease; }
 .soma-guide-form:focus-within {

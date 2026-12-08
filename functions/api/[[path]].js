@@ -291,12 +291,12 @@ export async function onRequest(context) {
     if (!user) return json({ error: "Please sign in to continue." }, 401);
 
     if (path === "assistant/status" && method === "GET") {
-      if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.'},503);
+      if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.',code:'ASSISTANT_DISABLED'},503);
       return json(assistantStatus(env), 200, { "cache-control": "no-store" });
     }
     if (path === "assistant/chat" && method === "POST") {
       try {
-        if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.'},503);
+        if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.',code:'ASSISTANT_DISABLED'},503);
         const result = await answerQuestion(await body(request), env, {
           userId: user.id, consumeQuota: id => d1Quota(env.DB, id),
           contentOverrides: await (await d1AdminStore(env.DB)).content()

@@ -8,6 +8,7 @@
   var requestController;
   var wasSignedIn = false;
   var mode = "guide";
+  var connected = false, activating = false, activationQueued = false;
   var allowedPages = ["index.html", "3dbio.html", "3dchem.html", "3dphysics.html", "3dgeo.html", "3dcomp.html", "3dculture.html", "signinup.html", "payment.html"];
 
   async function api(path, payload) {
@@ -25,6 +26,7 @@
       if (!response.ok) {
         var error = new Error(data.error || "Soma Guide is unavailable right now. Please try again later.");
         error.status = response.status;
+        error.code = data.code;
         throw error;
       }
       return data;
@@ -62,7 +64,7 @@
     if (!root || !active) return;
     panel.hidden = !value;
     launcher.setAttribute("aria-expanded", String(value));
-    if (value) { window.dispatchEvent(new CustomEvent('soma:floating-open', { detail: { panel: 'guide' } })); input.focus(); }
+    if (value) { window.dispatchEvent(new CustomEvent('soma:floating-open', { detail: { panel: 'guide' } })); if(connected)input.focus();else{root.querySelector('.soma-guide-retry').focus();activate();} }
     else if (restoreFocus !== false) launcher.focus();
   }
   function welcome() {
@@ -132,7 +134,7 @@
   }
   async function ask(value) {
     var question = String(value || "").trim();
-    if (!active || busy || !question) return;
+    if (!active || !connected || busy || !question) return;
     if (question.length > 800) { errorBox.textContent = "Please keep your question under 800 characters."; errorBox.hidden = false; return; }
     busy = true;
     sendButton.disabled = true;
@@ -175,6 +177,7 @@
       '<header class="soma-guide-header"><div><span class="soma-guide-kicker">YOUR LEARNING COMPANION</span><h2 id="somaGuideTitle">Soma Guide <span class="soma-guide-mode"></span></h2></div><div class="soma-guide-header-actions"><button type="button" class="soma-guide-reset" aria-label="Start a new chat" title="New chat">↺</button><button type="button" class="soma-guide-close" aria-label="Close Soma Guide">×</button></div></header>' +
       '<div class="soma-guide-messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></div>' +
       '<p class="soma-guide-notice" role="status"></p><p class="soma-guide-error" role="alert" hidden></p>' +
+      '<button type="button" class="soma-guide-retry" hidden>Retry connection</button>' +
       '<form class="soma-guide-form"><label for="somaGuideQuestion" class="soma-guide-sr-only">Ask Soma Guide a question</label><textarea id="somaGuideQuestion" rows="2" maxlength="800" placeholder="What would you like to explore?" required></textarea><button type="submit" class="soma-guide-send" aria-label="Send question">↑</button></form>' +
       '<p class="soma-guide-privacy"></p></section>';
     document.body.appendChild(root);
@@ -188,7 +191,8 @@
     modeLabel = root.querySelector(".soma-guide-mode");
     launcher.addEventListener("click", function () { open(panel.hidden); });
     root.querySelector(".soma-guide-close").addEventListener("click", function () { open(false); });
-    root.querySelector(".soma-guide-reset").addEventListener("click", function () { reset(); input.focus(); });
+    root.querySelector(".soma-guide-reset").addEventListener("click", function () { if(!connected){activate();return;}reset(); input.focus(); });
+    root.querySelector('.soma-guide-retry').addEventListener('click',function(){activate();});
     root.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); ask(input.value); });
     input.addEventListener("keydown", function (event) {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(input.value); }
@@ -198,6 +202,7 @@
   }
   function deactivate() {
     active = false;
+    connected = false;
     epoch++;
     if (requestController) requestController.abort();
     if (root) { panel.hidden = true; root.hidden = true; history = []; list.replaceChildren(); }
@@ -205,6 +210,9 @@
   }
   async function activate() {
     if(window.SomaSiteSettings?.assistantEnabled===false){deactivate();return;}
+    if(activating){activationQueued=true;return;}
+    activating=true;
+    if(root)root.querySelector('.soma-guide-retry').disabled=true;
     var version = ++epoch;
     try {
       var status = await api("status");
@@ -213,15 +221,25 @@
       mode = status.mode === "ai" ? "ai" : "guide";
       build();
       active = true;
+      connected = true;
       root.hidden = false;
       if (!list.children.length) reset();
+      input.disabled=false;sendButton.disabled=busy;errorBox.hidden=true;root.querySelector('.soma-guide-retry').hidden=true;
       modeLabel.textContent = mode === "ai" ? "AI" : "Quick guide";
       root.querySelector(".soma-guide-privacy").textContent = mode === "ai"
         ? "AI can make mistakes. Questions and recent replies are sent to Cloudflare. Chats aren't saved by Soma. Don't share passwords or payment details."
         : "Answers from the Soma site guide. Chats aren't saved. Don't share passwords or payment details.";
       document.body.classList.add("soma-guide-ready");
       color();
-    } catch (_) { deactivate(); }
+    } catch (error) {
+      if(version!==epoch)return;
+      if(error.status===401||error.code==='ASSISTANT_DISABLED'||window.SomaSiteSettings?.assistantEnabled===false){deactivate();return;}
+      if(window.SomaAuth&&!document.body.classList.contains('soma-authenticated')){deactivate();return;}
+      if(!window.SomaAuth&&!document.body.classList.contains('soma-authenticated')){try{if(!localStorage.getItem('somaAuthToken')){deactivate();return;}}catch(_){deactivate();return;}}
+      build();active=true;connected=false;root.hidden=false;modeLabel.textContent='Unavailable';input.disabled=true;sendButton.disabled=true;
+      errorBox.textContent='Soma Guide could not connect. Please retry in a moment.';errorBox.hidden=false;notice.textContent='';root.querySelector('.soma-guide-retry').hidden=false;
+      document.body.classList.add('soma-guide-ready');color();
+    } finally {activating=false;if(root)root.querySelector('.soma-guide-retry').disabled=false;var retry=activationQueued;activationQueued=false;if(retry&&!connected&&window.SomaSiteSettings?.assistantEnabled!==false&&(!window.SomaAuth||document.body.classList.contains('soma-authenticated')))activate();}
   }
   function sync() {
     color();
@@ -236,8 +254,9 @@
   });
   window.addEventListener('soma:site-settings',function(){
     if(window.SomaSiteSettings?.assistantEnabled===false){deactivate();wasSignedIn=false;}
-    else if(window.SomaAuth)sync();else activate();
+    else if(window.SomaAuth){sync();if(wasSignedIn&&!connected)activate();}else activate();
   });
+  window.addEventListener('online',function(){if(!connected&&(!window.SomaAuth||document.body.classList.contains('soma-authenticated')))activate();});
   if (window.MutationObserver) {
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     new MutationObserver(color).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
