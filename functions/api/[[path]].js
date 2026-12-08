@@ -3,6 +3,7 @@ import { ensureAccountPreferences,profileAvatar,DEFAULT_PROFILE_ICON } from '../
 import { adminRequest, publicSiteRequest, digest } from '../../lib/soma-admin.mjs';
 import { d1AdminStore } from '../../lib/soma-admin-d1.mjs';
 import {boundedBytes,uploadAd,mediaResponse,r2AdStorage} from '../../lib/soma-ads.mjs';
+import {registeredRole,ensurePremiumAccounts} from '../../lib/soma-account-policy.mjs';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -132,7 +133,7 @@ function publicUser(row) {
     firstName: row.first_name,
     lastName: row.last_name,
     email: row.email,
-    role: row.role,
+    role: registeredRole(row.role),
     status: row.status,
     settings: {
       displayName: row.display_name,
@@ -151,6 +152,7 @@ async function currentUser(request, env) {
   if (!payload) return null;
 
   await ensureAccountPreferences(env.DB);
+  await ensurePremiumAccounts(env.DB);
 
   const row = await env.DB.prepare(`
     SELECT users.id, first_name, last_name, email, role, status,
@@ -236,7 +238,7 @@ export async function onRequest(context) {
         INSERT INTO users (
           id, first_name, last_name, email, password_hash, password_salt,
           role, status, display_name, theme_color, avatar_url, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, 'free', 'active', ?, '#0a2463', '', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, 'premium', 'active', ?, '#0a2463', '', ?, ?)
       `).bind(
         id, firstName, lastName, email, await passwordHash(password, salt),
         salt, displayName, now, now
@@ -246,7 +248,7 @@ export async function onRequest(context) {
       return json({
         token,
         user: {
-          id, firstName, lastName, email, role: "free", status: "active",
+          id, firstName, lastName, email, role: "premium", status: "active",
           settings: { displayName, themeColor: "#0a2463", avatar: DEFAULT_PROFILE_ICON, miniGameEnabled: true }
         }
       }, 201, { "set-cookie": sessionCookie(token, true) });

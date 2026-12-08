@@ -25,7 +25,7 @@ async function fixture(){
 
 test('administrator sessions are separate, role checked, hashed, revocable and protected from cross-origin use',async()=>{
   const f=await fixture();try{
-    assert.equal(f.owner.user.role,'free');assert.equal((await f.login()).status,401);
+    assert.equal(f.owner.user.role,'premium');assert.equal((await f.login()).status,401);
     assert.equal((await f.api('admin/overview','GET',null,f.owner.token)).status,401);
     f.promote();const login=await f.login();assert.equal(login.status,200);assert.match(login.data.token,/^[a-f0-9]{64}$/);
     assert.equal(login.headers.get('cache-control'),'no-store');assert.ok(login.data.expiresAt>Date.now());
@@ -136,12 +136,12 @@ test('changing the owner password revokes existing dashboard sessions',async()=>
  }finally{f.sqlite.close();}
  });
 
-test('managed ads enforce Free/Premium plans, targeting, schedules, deduplicated stats and admin access',async()=>{
+test('managed ads enforce visitor-only delivery, targeting, schedules, deduplicated stats and admin access',async()=>{
  const f=await fixture();try{
  f.promote();const admin=(await f.login()).data.token;
  const adminCall=(path,method,input)=>f.api('admin/'+path,method,input,admin);
- assert.equal(f.learner.user.role,'free');
- assert.equal((await f.api('site/ads?page=3dbio.html','GET',null,f.learner.token)).data.ads.length,3);
+ assert.equal(f.learner.user.role,'premium');
+ assert.equal((await f.api('site/ads?page=3dbio.html','GET',null,f.learner.token)).data.ads.length,0);
  assert.equal((await f.api('site/ads?page=3dbio.html','GET',null,f.owner.token)).data.ads.length,0);
  assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,0);
  assert.equal((await f.api('admin/ads','GET',null,f.learner.token)).status,401);
@@ -149,14 +149,14 @@ test('managed ads enforce Free/Premium plans, targeting, schedules, deduplicated
  assert.equal((await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'admin'})).status,400);
  assert.equal((await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'premium'})).status,200);
  let config=await f.api('site/ads?page=3dbio.html','GET',null,f.learner.token);assert.equal(config.data.eligible,false);assert.equal(config.data.adFree,true);assert.equal(config.data.ads.length,0);
- await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'free'});
+ assert.equal((await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'free'})).status,400);
  const first=(await adminCall('ads','GET')).data.ads[0];
  const update={...first,title:'Science campaign',href:'https://example.test/learn',pages:['3dbio.html','3dchem.html']};
  assert.equal((await adminCall('ads','PUT',{...update,href:'javascript:alert(1)'})).status,400);
  assert.equal((await adminCall('ads','PUT',update)).status,200);
  assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,1);
- const impression=crypto.randomUUID(),send=event=>f.api('site/ads/events','POST',{id:first.id,page:'3dbio.html',event,impression},f.learner.token);
- await send('click');await send('view');await send('view');await send('click');await send('click');await f.api('site/ads/events','POST',{id:first.id,page:'3dchem.html',event:'complete',impression},f.learner.token);await send('complete');await send('complete');
+ const impression=crypto.randomUUID(),send=event=>f.api('site/ads/events','POST',{id:first.id,page:'3dbio.html',event,impression});
+ await send('click');await send('view');await send('view');await send('click');await send('click');await f.api('site/ads/events','POST',{id:first.id,page:'3dchem.html',event:'complete',impression});await send('complete');await send('complete');
  const stats=(await adminCall('ads','GET')).data.stats;assert.equal(stats.length,3);for(const row of stats){assert.equal(row.count,1);assert.equal(row.page,'3dbio.html');}
  await adminCall('users/plan','PATCH',{id:f.learner.user.id,role:'premium'});await f.api('site/ads/events','POST',{id:first.id,page:'3dbio.html',event:'view',impression:crypto.randomUUID()},f.learner.token);assert.equal((await adminCall('ads','GET')).data.stats.find(row=>row.event==='view').count,1);
  await adminCall('ads','PUT',{...update,startsAt:new Date(Date.now()+3600000).toISOString()});assert.equal((await f.api('site/ads?page=3dchem.html')).data.ads.length,0);

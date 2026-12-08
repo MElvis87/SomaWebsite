@@ -71,8 +71,8 @@ test('ad dashboard edits targeting, previews media, reports CTR, uploads paused 
  page.$('adFile').files=[{name:'new.png',type:'image/png',size:123}];page.emit(page.$('adUploadForm'),'submit');await page.settle();const upload=page.calls.find(call=>call.path==='ads/upload');assert.equal(upload.options.headers['Content-Type'],'image/png');assert.equal(page.$('adChoice').value,'new-upload');assert.equal(page.$('adActive').checked,false);
  page.$('adChoice').value='legacy-1';page.emit(page.$('adChoice'),'change');page.emit(page.$('archiveAd'),'click');await page.settle();assert.equal(page.state.ads[0].archived,true);
 });
-test('account plan changes use the protected plan route',async()=>{
- const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='users'),'click');await page.settle();const plan=page.$('userRows').querySelector('select');plan.value='free';page.emit(plan,'change');await page.settle();assert.equal(page.state.users[0].role,'free');assert.ok(page.calls.some(call=>call.path==='users/plan'&&call.input.role==='free'));
+test('registered accounts display Premium without a Free plan selector',async()=>{
+ const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='users'),'click');await page.settle();assert.equal(page.$('userRows').querySelector('select'),null);assert.match(page.$('userRows').textContent,/Premium/);
 });
 
 test('login and dashboard share the payment theme and expose a working theme switch',async()=>{

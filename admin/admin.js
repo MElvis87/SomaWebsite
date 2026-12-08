@@ -94,7 +94,7 @@
     var data=await api('users?search='+encodeURIComponent($('searchUsers').value)+'&page='+userPage);$('userRows').replaceChildren();
     data.users.forEach(function(user){var identity=node('div',user.name);identity.appendChild(node('small',user.email));var access=node('span','Protected');
       if(user.role!=='admin'){access=node('button',user.status==='active'?'Suspend':'Restore');access.type='button';access.addEventListener('click',function(){if(!confirm((user.status==='active'?'Suspend access for ':'Restore access for ')+user.email+'?'))return;perform(async function(){await api('users','PATCH',{id:user.id,status:user.status==='active'?'suspended':'active'});await loadUsers();message('Account access updated.');},access);});}
-      var plan=node('span',user.role);if(user.role!=='admin'){plan=node('select');plan.setAttribute('aria-label','Plan for '+user.email);['free','premium'].forEach(function(role){var option=node('option',role==='free'?'Free':'Premium');option.value=role;plan.appendChild(option);});plan.value=user.role;plan.addEventListener('change',function(){var role=plan.value;if(!confirm('Change '+user.email+' to '+role+'?')){plan.value=user.role;return;}perform(async function(){await api('users/plan','PATCH',{id:user.id,role:role});await loadUsers();message('Account plan updated.');},plan);});}
+      var plan=node('span',user.role==='admin'?'Administrator':'Premium');
       $('userRows').appendChild(tableRow([identity,plan,user.status,utc(user.createdAt),access]));});
     if(!data.users.length)emptyRow($('userRows'),5,'No matching accounts.');
     $('userCount').textContent=data.total+' accounts · page '+data.page;$('previousUsers').disabled=data.page<=1;$('nextUsers').disabled=data.page*data.pageSize>=data.total;

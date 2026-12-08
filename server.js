@@ -44,6 +44,7 @@ async function usersCollection() {
   const users = client().db(DB_NAME).collection("users");
   if (!indexesReady) {
     await users.createIndex({ email: 1 }, { unique: true });
+    const {upgradeMongoAccounts}=await import('./lib/soma-account-policy.mjs');await upgradeMongoAccounts(client().db(DB_NAME));
     indexesReady = true;
   }
   return users;
@@ -114,7 +115,7 @@ function publicUser(user) {
     email: user.email,
     firstName: user.firstName || "",
     lastName: user.lastName || "",
-    role: user.role || "free",
+    role: (user.role === "admin" ? "admin" : "premium"),
     status: user.status || "active",
     settings: {...defaultSettings(user.firstName),...user.settings,avatar:profileAvatar(user.settings?.avatar)}
   };
@@ -131,7 +132,7 @@ function signToken(user, remember) {
   return jwt.sign(
     {
       sub: String(user._id),
-      role: user.role || "free",
+      role: (user.role === "admin" ? "admin" : "premium"),
       nonce: crypto.randomBytes(8).toString("hex")
     },
     JWT_SECRET,
@@ -281,7 +282,7 @@ app.post("/api/auth/register", async (req, res) => {
     lastName,
     email,
     passwordHash,
-    role: "free",
+    role: "premium",
     status: "active",
     settings: defaultSettings(displayName),
     createdAt: now,
