@@ -2,7 +2,10 @@
   "use strict";
 
   var STORAGE_KEY = "somaAccountSettings";
-  var DEFAULT_AVATAR = "https://i.pravatar.cc/150?img=12";
+  var DEFAULT_AVATAR = "assets/images/profile-icon.svg";
+  function avatarValue(value) {
+    return !value || value === "https://i.pravatar.cc/150?img=12" || /(?:^|\/)assets\/images\/profile-icon\.svg(?:[?#].*)?$/.test(value) ? "" : value;
+  }
   var DEFAULT_COLOR = "#2563eb";
   var SWATCHES = ["#2563eb", "#0f766e", "#7c3aed", "#e11d48", "#f59e0b", "#0891b2"];
   var modal;
@@ -62,13 +65,13 @@
     applyThemeColor(settings.themeColor || DEFAULT_COLOR);
 
     profileImages().forEach(function (image) {
-      image.src = settings.avatar || DEFAULT_AVATAR;
+      image.src = avatarValue(settings.avatar) || DEFAULT_AVATAR;
       image.alt = settings.displayName ? settings.displayName + " profile" : "Profile";
     });
 
     var preview = document.getElementById("somaAccountAvatarPreview");
     if (preview) {
-      preview.src = settings.avatar || DEFAULT_AVATAR;
+      preview.src = avatarValue(settings.avatar) || DEFAULT_AVATAR;
     }
 
     Array.prototype.slice.call(document.querySelectorAll("#profileDropdown")).forEach(function (trigger) {
@@ -98,7 +101,7 @@
 
     var settings = activeSettings();
     var selectedColor = settings.themeColor || DEFAULT_COLOR;
-    avatarData = settings.avatar || "";
+    avatarData = avatarValue(settings.avatar);
 
     modal = document.createElement("div");
     modal.className = "soma-account-modal";
@@ -152,7 +155,7 @@
     avatarPreview.className = "soma-account-avatar-preview";
     var avatarImage = document.createElement("img");
     avatarImage.id = "somaAccountAvatarPreview";
-    avatarImage.src = settings.avatar || DEFAULT_AVATAR;
+    avatarImage.src = avatarValue(settings.avatar) || DEFAULT_AVATAR;
     avatarImage.alt = "Profile preview";
     avatarPreview.appendChild(avatarImage);
 
@@ -380,7 +383,7 @@
       var settings = {
         displayName:(document.getElementById("somaAccountName").value || "").trim(),
         themeColor:document.getElementById("somaAccountColor").value || DEFAULT_COLOR,
-        avatar:avatarData || loadSettings().avatar || DEFAULT_AVATAR,
+        avatar:avatarValue(avatarData || loadSettings().avatar),
         miniGameEnabled:document.getElementById('somaAccountMiniGame').checked
       };
       var saved = saveSettings(settings);

@@ -4,7 +4,10 @@
   var TOKEN_KEY = "somaAuthToken";
   var SETTINGS_KEY = "somaAccountSettings";
   var DEFAULT_THEME_COLOR = "#0a2463";
-  var DEFAULT_AVATAR = "https://i.pravatar.cc/150?img=12";
+  var DEFAULT_AVATAR = "assets/images/profile-icon.svg";
+  function avatarValue(value) {
+    return !value || value === "https://i.pravatar.cc/150?img=12" || /(?:^|\/)assets\/images\/profile-icon\.svg(?:[?#].*)?$/.test(value) ? "" : value;
+  }
   var API_BASE = window.location.protocol === "file:" ? "http://localhost:3000" : "";
   var state = {
     user: null,
@@ -76,7 +79,7 @@
     setThemeColor(safe.themeColor || DEFAULT_THEME_COLOR);
 
     profileImages().forEach(function (image) {
-      image.src = safe.avatar || DEFAULT_AVATAR;
+      image.src = avatarValue(safe.avatar) || DEFAULT_AVATAR;
       image.alt = safe.displayName ? safe.displayName + " profile" : "Profile";
     });
 
@@ -230,7 +233,7 @@
     return {
       displayName: (document.getElementById("somaAccountName").value || "").trim(),
       themeColor: document.getElementById("somaAccountColor").value || DEFAULT_THEME_COLOR,
-      avatar: preview ? preview.src : "",
+      avatar: preview ? avatarValue(preview.src) : "",
       miniGameEnabled: document.getElementById('somaAccountMiniGame') ? document.getElementById('somaAccountMiniGame').checked : state.user?.settings?.miniGameEnabled !== false
     };
   }
