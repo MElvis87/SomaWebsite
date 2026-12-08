@@ -3,7 +3,7 @@ import { ensureAccountPreferences,profileAvatar,DEFAULT_PROFILE_ICON } from '../
 import { adminRequest, publicSiteRequest, digest } from '../../lib/soma-admin.mjs';
 import { d1AdminStore } from '../../lib/soma-admin-d1.mjs';
 import {boundedBytes,uploadAd,mediaResponse,r2AdStorage} from '../../lib/soma-ads.mjs';
-import {registeredRole,ensurePremiumAccounts} from '../../lib/soma-account-policy.mjs';
+import {registeredRole,ensurePremiumAccounts,SUSPENSION_MESSAGE} from '../../lib/soma-account-policy.mjs';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -261,12 +261,14 @@ export async function onRequest(context) {
       const remember = Boolean(input.remember);
 
       const row = await env.DB.prepare(`
-        SELECT * FROM users WHERE email = ? AND status = 'active'
+        SELECT * FROM users WHERE email = ?
       `).bind(email).first();
 
       if (!row || !equalValues(await passwordHash(password, row.password_salt), row.password_hash)) {
         return json({ error: "Incorrect email or password." }, 401);
       }
+      if(row.status==='suspended')return json({error:SUSPENSION_MESSAGE,code:'ACCOUNT_SUSPENDED'},403,{'cache-control':'no-store','set-cookie':clearSessionCookie()});
+      if(row.status!=='active')return json({error:'Incorrect email or password.'},401);
 
       const token = await createToken(row.id, env.SESSION_SECRET, remember);
       await ensureAccountPreferences(env.DB);

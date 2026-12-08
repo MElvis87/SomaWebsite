@@ -7,7 +7,7 @@
   function user(){return window.SomaAuth?.currentUser?.()||null;}
   function premium(){return accountAdFree===null?!!user():accountAdFree;}
   function authKey(){return token()+'|'+(user()?.id||'guest')+'|'+(user()?.role||'')+'|'+document.documentElement.classList.contains('soma-auth-pending');}
-  function blocked(){var target=document.activeElement;return document.hidden||premium()||document.documentElement.classList.contains('soma-auth-pending')||document.body.classList.contains('modal-open')||document.body.classList.contains('soma-account-open')||!!document.querySelector('.soma-guide-launcher[aria-expanded=true],.soma-game-launcher[aria-expanded=true],.soma-notice-bell[aria-expanded=true]')||!!(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable));}
+  function blocked(){var target=document.activeElement;return document.hidden||premium()||document.documentElement.classList.contains('soma-auth-pending')||document.body.classList.contains('modal-open')||document.body.classList.contains('soma-account-open')||document.body.classList.contains('soma-suspension-open')||!!document.querySelector('.soma-guide-launcher[aria-expanded=true],.soma-game-launcher[aria-expanded=true],.soma-notice-bell[aria-expanded=true]')||!!(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable));}
   function schedule(){if(timer)return;if(eligible&&settings.enabled&&ads.length)timer=setTimeout(function(){timer=0;attempt();},settings.interval*1000);}
   function close(complete){
     var item=active;if(!item)return;active=null;clearTimeout(item.viewTimer);clearTimeout(item.endTimer);clearTimeout(item.loadTimer);clearInterval(item.counter);

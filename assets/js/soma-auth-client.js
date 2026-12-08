@@ -164,7 +164,7 @@
     var response = await fetch(API_BASE + path, Object.assign({}, requestOptions, { headers: headers }));
     var data = await response.json().catch(function () { return {}; });
     if (!response.ok) {
-      throw new Error(data.error || "Request failed.");
+      var error=new Error(data.error || "Request failed.");error.code=data.code;error.status=response.status;throw error;
     }
     return data;
   }
@@ -185,6 +185,22 @@
     var params = new URLSearchParams(window.location.search);
     var next = params.get("next") || "index.html";
     window.location.href = next;
+  }
+
+  function showSuspensionNotice(){
+    var existing=document.getElementById('somaSuspensionNotice');if(existing){existing.querySelector('button').focus();return;}
+    var lastFocus=document.activeElement,previousOverflow=document.body.style.overflow;
+    var overlay=document.createElement('div');overlay.id='somaSuspensionNotice';overlay.className='soma-suspension-overlay';
+    var panel=document.createElement('section');panel.className='soma-suspension-panel';panel.setAttribute('role','alertdialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','somaSuspensionTitle');panel.setAttribute('aria-describedby','somaSuspensionDescription');
+    var title=document.createElement('h2');title.id='somaSuspensionTitle';title.textContent='Account Suspended.';
+    var description=document.createElement('p');description.id='somaSuspensionDescription';description.textContent='Reasons yet to be specified. For more information, kindly contact the admin at ';
+    var contact=document.createElement('a');contact.href='mailto:elvismukuru23@gmail.com';contact.textContent='elvismukuru23@gmail.com';description.appendChild(contact);description.appendChild(document.createTextNode('.'));
+    var close=document.createElement('button');close.type='button';close.textContent='OK';close.className='soma-suspension-close';
+    function dismiss(){overlay.remove();document.body.style.overflow=previousOverflow;document.body.classList.remove('soma-suspension-open');if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+    close.addEventListener('click',dismiss);overlay.addEventListener('click',function(event){if(event.target===overlay)dismiss();});
+    overlay.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();dismiss();}else if(event.key==='Tab'){if(event.shiftKey&&document.activeElement===contact){event.preventDefault();close.focus();}else if(!event.shiftKey&&document.activeElement===close){event.preventDefault();contact.focus();}}});
+    panel.append(title,description,close);overlay.appendChild(panel);document.body.appendChild(overlay);document.body.classList.add('soma-suspension-open');document.body.style.overflow='hidden';close.focus();
+    var password=document.getElementById('signInPassword');if(password)password.value='';
   }
 
   async function handleSignIn(form) {
@@ -409,7 +425,7 @@ if (preview && data.user && data.user.settings && data.user.settings.avatar) {
       }
 
       if (form.id === "signInFormElement") {
-        handleSignIn(form).catch(function (error) { showAuthFeedback(form, error.message, "error"); });
+        handleSignIn(form).catch(function (error) { if(error.code==='ACCOUNT_SUSPENDED'){storeToken('');applyGuestState();showSuspensionNotice();}showAuthFeedback(form, error.message, "error"); });
       }
       if (form.id === "signUpFormElement") {
         handleSignUp(form).catch(function (error) { showAuthFeedback(form, error.message, "error"); });

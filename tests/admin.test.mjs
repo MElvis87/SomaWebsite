@@ -46,7 +46,7 @@ test('account access controls revoke existing learner sessions and protect admin
     assert.equal((await f.api('admin/users','PATCH',{id:f.owner.user.id,status:'suspended'},token)).status,409);
     assert.equal((await f.api('admin/users','PATCH',{id:f.learner.user.id,status:'suspended'},token)).status,200);
     assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user,null);
-    assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password:f.password})).status,401);
+    assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password:f.password})).status,403);
     await f.api('admin/users','PATCH',{id:f.learner.user.id,status:'active'},token);
     assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user.id,f.learner.user.id);
     assert.equal((await f.api('admin/users','PATCH',{id:f.learner.user.id,status:'admin'},token)).status,400);
@@ -205,5 +205,16 @@ test('retired Biology content and ad targeting cannot reappear in the dashboard'
  assert.equal((await f.api('admin/content','PUT',oldLesson,token)).status,400);
  const ad=(await f.api('admin/ads','GET',null,token)).data.ads[0];f.sqlite.prepare('INSERT INTO managed_ads (id,value) VALUES (?,?)').run(ad.id,JSON.stringify({...ad,pages:['3dbio.html',oldPage]}));
  assert.deepEqual((await f.api('admin/ads','GET',null,token)).data.ads.find(item=>item.id===ad.id).pages,['3dbio.html']);
+ }finally{f.sqlite.close();}
+});
+
+test('suspension notice requires correct credentials, creates no session, and disappears after access is restored',async()=>{
+ const f=await fixture();try{
+ f.promote();const admin=(await f.login()).data.token;await f.api('admin/users','PATCH',{id:f.learner.user.id,status:'suspended'},admin);
+ const login=password=>f.api('auth/login','POST',{email:'learner@example.test',password});
+ const wrong=await login('incorrect-password');assert.equal(wrong.status,401);assert.equal(wrong.data.code,undefined);
+ const blocked=await login(f.password);assert.equal(blocked.status,403);assert.equal(blocked.data.code,'ACCOUNT_SUSPENDED');assert.equal(blocked.data.error,'Account Suspended. Reasons yet to be specified. For more information, kindly contact the admin at elvismukuru23@gmail.com.');assert.equal(blocked.data.token,undefined);assert.match(blocked.headers.get('set-cookie'),/Max-Age=0/i);
+ await f.api('admin/users','PATCH',{id:f.learner.user.id,status:'active'},admin);assert.equal((await login(f.password)).status,200);
+ f.sqlite.prepare("UPDATE users SET status='inactive' WHERE id=?").run(f.learner.user.id);assert.equal((await login(f.password)).status,401);
  }finally{f.sqlite.close();}
 });

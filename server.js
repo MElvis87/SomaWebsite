@@ -309,12 +309,18 @@ app.post("/api/auth/login", async (req, res) => {
   const remember = Boolean(req.body.remember);
 
   const users = await usersCollection();
-  const user = await users.findOne({ email, status: "active" });
+  const user = await users.findOne({ email });
   const passwordOk = user && await bcrypt.compare(password, user.passwordHash);
   if (!passwordOk) {
     res.status(401).json({ error: "Invalid email or password." });
     return;
   }
+
+  if(user.status==='suspended'){
+    const {SUSPENSION_MESSAGE}=await import('./lib/soma-account-policy.mjs');
+    return res.status(403).json({error:SUSPENSION_MESSAGE,code:'ACCOUNT_SUSPENDED'});
+  }
+  if(user.status!=='active')return res.status(401).json({error:'Invalid email or password.'});
 
   await users.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
   res.json({ token: signToken(user, remember), user: publicUser(user) });
