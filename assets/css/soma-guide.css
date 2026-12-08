@@ -48,6 +48,7 @@ body[data-theme="dark"] .soma-guide {
 .soma-guide-welcome p { margin: 0 0 22px; color: var(--guide-muted); font-size: 13px; }
 .soma-guide-prompt { display: block; width: 100%; margin-top: 9px; padding: 11px 13px; border: 1px solid var(--guide-line); border-radius: 11px; text-align: left; background: var(--guide-soft); color: var(--guide-ink); font-size: 12px; }
 .soma-guide-message { margin: 0 0 18px; padding: 13px 14px; border: 1px solid var(--guide-line); border-radius: 14px; background: var(--guide-soft); overflow-wrap: anywhere; }
+.soma-guide-welcome + .soma-guide-message { margin-top: 22px; }
 .soma-guide-message--user { margin-left: 30px; background: var(--guide-primary); color: var(--guide-primary-ink); border-color: transparent; }
 .soma-guide-speaker { display: block; font-size: 10px; font-weight: 700; opacity: .8; margin-bottom: 6px; }
 .soma-guide-message p { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.75; }
