@@ -1,42 +1,6 @@
-:root {
-  color-scheme: light;
-  --page: #f6f8fb;
-  --panel: #ffffff;
-  --ink: #0f172a;
-  --muted: #526178;
-  --line: #dde5ec;
-  --blue: #1d4ed8;
-  --soft: #eff6f8;
-  --hero: linear-gradient(135deg, #f3ead7, #cddfee 56%, #a9dfcf);
-  --shadow: var(--soma-ui-shadow);
-  --payment-page-gradient: linear-gradient(120deg, #dbe7ff, #c7f0e4, #fde7bd, #e3d4ff, #dbe7ff);
-}
-body[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #0d1217;
-  --panel: #121c27;
-  --ink: #f3f7fb;
-  --muted: #b0bfce;
-  --line: #2a3948;
-  --blue: #93c5fd;
-  --soft: #1a2a35;
-  --hero: linear-gradient(135deg, #0f172a, #17313b 56%, #0f766e);
-  --shadow: var(--soma-ui-shadow);
-  --payment-page-gradient: linear-gradient(120deg, #101a33, #0f3a35, #33260d, #2a1458, #101a33);
-}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, "Segoe UI", sans-serif; line-height: 1.6; }
-body.soma-payment { min-height: 100vh; isolation: isolate; }
-body.soma-payment::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: var(--payment-page-gradient); background-size: 400% 400%;
-  animation: payment-gradient-shift 14s ease infinite;
-}
-@keyframes payment-gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
+body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--soma-font-family); line-height: 1.6; }
 a { color: var(--blue); text-underline-offset: 3px; }
 button, input, select { font: inherit; }
 button, a, input { -webkit-tap-highlight-color: transparent; }

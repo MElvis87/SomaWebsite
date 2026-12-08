@@ -73,3 +73,8 @@ test('ad dashboard edits targeting, previews media, reports CTR, uploads paused 
 test('account plan changes use the protected plan route',async()=>{
  const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='users'),'click');await page.settle();const plan=page.$('userRows').querySelector('select');plan.value='free';page.emit(plan,'change');await page.settle();assert.equal(page.state.users[0].role,'free');assert.ok(page.calls.some(call=>call.path==='users/plan'&&call.input.role==='free'));
 });
+
+test('login and dashboard share the payment theme and expose a working theme switch',async()=>{
+ for(const login of [true,false]){const page=await dashboard({login});assert.equal(page.document.body.classList.contains('soma-admin'),true);assert.equal(page.$('themeToggle').getAttribute('aria-checked'),'true');page.emit(page.$('themeToggle'),'click');assert.equal(page.document.body.dataset.theme,'light');assert.equal(page.$('themeToggle').getAttribute('aria-checked'),'false');}
+ for(const file of ['admin/login.html','admin/index.html','payment.html'])assert.match(await readFile(file,'utf8'),/assets\/css\/soma-theme\.css/);
+});

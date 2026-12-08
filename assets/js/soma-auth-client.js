@@ -6,7 +6,11 @@
   var DEFAULT_THEME_COLOR = "#0a2463";
   var DEFAULT_AVATAR = "assets/images/profile-icon.svg";
   function avatarValue(value) {
-    return !value || value === "https://i.pravatar.cc/150?img=12" || /(?:^|\/)assets\/images\/profile-icon\.svg(?:[?#].*)?$/.test(value) ? "" : value;
+    if (!value || /(?:^|\/)assets\/images\/profile-icon\.svg(?:[?#].*)?$/.test(value)) return "";
+    try { var url = new URL(value, "https://soma.invalid");
+      if (url.hostname === "i.pravatar.cc" && url.pathname.replace(/\/$/, "") === "/150" && url.searchParams.get("img") === "12") return "";
+    } catch (error) {}
+    return value;
   }
   var API_BASE = window.location.protocol === "file:" ? "http://localhost:3000" : "";
   var state = {

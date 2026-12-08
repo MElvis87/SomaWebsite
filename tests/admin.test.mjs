@@ -184,3 +184,26 @@ test('creative uploads require admin, validate real bytes and serve seekable med
  assert.equal((await f.api('site/ads?page=3dbio.html')).data.ads.some(item=>item.id===ad.id),false);
  }finally{f.sqlite.close();}
 });
+
+test('new accounts and legacy placeholder photos use the profile icon while uploaded avatars remain intact',async()=>{
+ const f=await fixture();try{
+ const icon='/assets/images/profile-icon.svg';assert.equal(f.learner.user.settings.avatar,icon);
+ assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user.settings.avatar,icon);
+ f.sqlite.prepare('UPDATE users SET avatar_url=? WHERE id=?').run('http://i.pravatar.cc/150/?cached=1&img=12',f.learner.user.id);
+ assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user.settings.avatar,icon);
+ const photo='https://images.example.test/avatars/learner.webp';await f.api('account/settings','PATCH',{settings:{avatar:photo}},f.learner.token);
+ assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user.settings.avatar,photo);
+ await f.api('account/settings','PATCH',{settings:{avatar:''}},f.learner.token);assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user.settings.avatar,icon);
+ }finally{f.sqlite.close();}
+});
+test('retired Biology content and ad targeting cannot reappear in the dashboard',async()=>{
+ const f=await fixture();try{
+ f.promote();const token=(await f.login()).data.token;
+ const oldPage='3dbio1.html',oldLesson={key:oldPage+'#custom-retired',page:oldPage,id:'custom-retired',title:'Retired',notes:['Old'],published:true};
+ f.sqlite.prepare('INSERT INTO admin_content (key,value) VALUES (?,?)').run(oldLesson.key,JSON.stringify(oldLesson));
+ assert.equal((await f.api('admin/content','GET',null,token)).data.lessons.some(lesson=>lesson.page===oldPage),false);
+ assert.equal((await f.api('admin/content','PUT',oldLesson,token)).status,400);
+ const ad=(await f.api('admin/ads','GET',null,token)).data.ads[0];f.sqlite.prepare('INSERT INTO managed_ads (id,value) VALUES (?,?)').run(ad.id,JSON.stringify({...ad,pages:['3dbio.html',oldPage]}));
+ assert.deepEqual((await f.api('admin/ads','GET',null,token)).data.ads.find(item=>item.id===ad.id).pages,['3dbio.html']);
+ }finally{f.sqlite.close();}
+});

@@ -34,7 +34,7 @@ test('account changes clear private messages immediately and reads use the learn
 });
 test('hidden pages skip polling and all public pages include the inbox assets',async()=>{
   const page=await inbox(),before=page.calls.length;page.document.hidden=true;page.interval();await page.settle();assert.equal(page.calls.length,before);
-  for(const file of ['index','signinup','payment','3dbio','3dbio1','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){
+  for(const file of ['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){
     const html=await readFile(file+'.html','utf8');assert.equal(html.split('src="assets/js/soma-announcements.js"').length,2);assert.ok(html.includes('assets/css/soma-announcements.css'));
   }
 });

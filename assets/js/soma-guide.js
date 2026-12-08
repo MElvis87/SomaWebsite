@@ -8,7 +8,7 @@
   var requestController;
   var wasSignedIn = false;
   var mode = "guide";
-  var allowedPages = ["index.html", "3dbio.html", "3dbio1.html", "3dchem.html", "3dphysics.html", "3dgeo.html", "3dcomp.html", "3dculture.html", "signinup.html", "payment.html"];
+  var allowedPages = ["index.html", "3dbio.html", "3dchem.html", "3dphysics.html", "3dgeo.html", "3dcomp.html", "3dculture.html", "signinup.html", "payment.html"];
 
   async function api(path, payload) {
     var headers = { "Content-Type": "application/json", Accept: "application/json" };

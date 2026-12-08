@@ -1,5 +1,5 @@
 import { answerQuestion, assistantStatus, d1Quota } from "../../lib/soma-assistant.mjs";
-import { ensureAccountPreferences } from '../../lib/account-preferences.mjs';
+import { ensureAccountPreferences,profileAvatar,DEFAULT_PROFILE_ICON } from '../../lib/account-preferences.mjs';
 import { adminRequest, publicSiteRequest, digest } from '../../lib/soma-admin.mjs';
 import { d1AdminStore } from '../../lib/soma-admin-d1.mjs';
 import {boundedBytes,uploadAd,mediaResponse,r2AdStorage} from '../../lib/soma-ads.mjs';
@@ -137,7 +137,7 @@ function publicUser(row) {
     settings: {
       displayName: row.display_name,
       themeColor: row.theme_color,
-      avatar: row.avatar_url,
+      avatar: profileAvatar(row.avatar_url),
       miniGameEnabled: row.mini_game_enabled !== 0
     }
   };
@@ -247,7 +247,7 @@ export async function onRequest(context) {
         token,
         user: {
           id, firstName, lastName, email, role: "free", status: "active",
-          settings: { displayName, themeColor: "#0a2463", avatar: "", miniGameEnabled: true }
+          settings: { displayName, themeColor: "#0a2463", avatar: DEFAULT_PROFILE_ICON, miniGameEnabled: true }
         }
       }, 201, { "set-cookie": sessionCookie(token, true) });
     }

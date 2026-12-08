@@ -4,7 +4,11 @@
   var STORAGE_KEY = "somaAccountSettings";
   var DEFAULT_AVATAR = "assets/images/profile-icon.svg";
   function avatarValue(value) {
-    return !value || value === "https://i.pravatar.cc/150?img=12" || /(?:^|\/)assets\/images\/profile-icon\.svg(?:[?#].*)?$/.test(value) ? "" : value;
+    if (!value || /(?:^|\/)assets\/images\/profile-icon\.svg(?:[?#].*)?$/.test(value)) return "";
+    try { var url = new URL(value, "https://soma.invalid");
+      if (url.hostname === "i.pravatar.cc" && url.pathname.replace(/\/$/, "") === "/150" && url.searchParams.get("img") === "12") return "";
+    } catch (error) {}
+    return value;
   }
   var DEFAULT_COLOR = "#2563eb";
   var SWATCHES = ["#2563eb", "#0f766e", "#7c3aed", "#e11d48", "#f59e0b", "#0891b2"];

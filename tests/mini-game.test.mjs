@@ -52,8 +52,8 @@ test('D1 preferences are initialized once per binding and initialization failure
   await assert.rejects(ensureAccountPreferences(db));fail=false;
   await Promise.all([ensureAccountPreferences(db),ensureAccountPreferences(db)]);assert.equal(calls,2);
 });
-test('all ten pages load the small shared game assets once',async()=>{
-  for(const page of ['index.html','signinup.html','payment.html','3dbio.html','3dbio1.html','3dchem.html','3dphysics.html','3dgeo.html','3dcomp.html','3dculture.html']){
+test('all nine pages load the small shared game assets once',async()=>{
+  for(const page of ['index.html','signinup.html','payment.html','3dbio.html','3dchem.html','3dphysics.html','3dgeo.html','3dcomp.html','3dculture.html']){
     const html=await readFile(page,'utf8');
     assert.equal(html.split('assets/js/soma-mini-game.js').length-1,1,page);
     assert.equal(html.split('assets/css/soma-mini-game.css').length-1,1,page);

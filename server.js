@@ -116,8 +116,15 @@ function publicUser(user) {
     lastName: user.lastName || "",
     role: user.role || "free",
     status: user.status || "active",
-    settings: Object.assign(defaultSettings(user.firstName), user.settings || {})
+    settings: {...defaultSettings(user.firstName),...user.settings,avatar:profileAvatar(user.settings?.avatar)}
   };
+}
+
+function profileAvatar(value){
+  const avatar=typeof value==='string'?value.trim():'';
+  if(!avatar)return '/assets/images/profile-icon.svg';
+  try{const url=new URL(avatar,'https://soma.invalid');if(url.hostname==='i.pravatar.cc'&&url.pathname.replace(/\/$/,'')==='/150'&&url.searchParams.get('img')==='12')return '/assets/images/profile-icon.svg';}catch{}
+  return avatar;
 }
 
 function signToken(user, remember) {
@@ -169,6 +176,7 @@ function authRequired(req, res, next) {
 app.use(corsForLocalDevelopment);
 app.use('/api/admin/ads/upload',express.raw({type:()=>true,limit:'10mb'}));
 app.use(express.json({ limit: "2mb" }));
+app.get(['/3dbio1','/3dbio1.html'],(req,res)=>res.redirect(301,'/3dbio.html'+new URL(req.originalUrl,'https://soma.local').search));
 app.use('/admin',(req,res,next)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");next();

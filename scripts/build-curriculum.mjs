@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { lessons } from '../content/curriculum.mjs';
 import { modelAssignments } from '../content/model-assignments.mjs';
 
-export const pages = {'3dbio.html':'biology','3dbio1.html':'biology','3dchem.html':'chemistry',
+export const pages = {'3dbio.html':'biology','3dchem.html':'chemistry',
   '3dphysics.html':'physics','3dcomp.html':'computing','3dgeo.html':'geography','3dculture.html':'culture'};
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const start = '<!-- SOMA CURRICULUM START -->', end = '<!-- SOMA CURRICULUM END -->';

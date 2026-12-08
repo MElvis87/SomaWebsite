@@ -95,7 +95,7 @@
 
   var root,panel,launcher,board,status,score,select,state,timer,buttons=[],remoteUser=null,remoteEpoch=0;
   var subjects={biology:'Biology',chemistry:'Chemistry',physics:'Physics',geography:'Geography',computing:'Computer Studies',culture:'Culture',mixed:'All subjects'};
-  var pageSubject={'3dbio.html':'biology','3dbio1.html':'biology','3dchem.html':'chemistry','3dphysics.html':'physics','3dgeo.html':'geography','3dcomp.html':'computing','3dculture.html':'culture'};
+  var pageSubject={'3dbio.html':'biology','3dchem.html':'chemistry','3dphysics.html':'physics','3dgeo.html':'geography','3dcomp.html':'computing','3dculture.html':'culture'};
   function settle(){if(timer){clearTimeout(timer);timer=null;}if(state&&state.pending){resolve(state);paint();}}
   function open(value,restore){
     if(root.hidden) return;

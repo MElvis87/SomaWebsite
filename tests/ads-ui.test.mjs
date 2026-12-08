@@ -35,7 +35,7 @@ test('video impressions require playback progress and completion is recorded onl
   page.emit(video,'ended');await page.settle();assert.deepEqual(page.eventNames(),['view','complete']);assert.equal(page.document.querySelector('.soma-ad-overlay'),null);assert.equal(video.paused,true);
 });
 test('every public page loads managed ad assets once',async()=>{
-  for(const name of ['index','signinup','payment','3dbio','3dbio1','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){const html=await readFile(name+'.html','utf8');assert.equal(html.split('src="assets/js/soma-ads.js"').length,2);assert.ok(html.includes('assets/css/soma-ads.css'));}
+  for(const name of ['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){const html=await readFile(name+'.html','utf8');assert.equal(html.split('src="assets/js/soma-ads.js"').length,2);assert.ok(html.includes('assets/css/soma-ads.css'));}
 });
 
 test('a server-side Premium downgrade takes effect even while the browser has cached Premium user details',async()=>{

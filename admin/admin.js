@@ -19,6 +19,8 @@
   function utc(value){return value?new Date(value).toISOString().replace('T',' ').slice(0,16):'—';}
   function theme(){var value='light';try{value=localStorage.getItem('theme')||'light';}catch{}document.body.dataset.theme=value==='dark'?'dark':'light';}
   theme();
+  $('themeToggle').setAttribute('aria-checked',String(document.body.dataset.theme==='dark'));
+  $('themeToggle').addEventListener('click',function(){document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark';this.setAttribute('aria-checked',String(document.body.dataset.theme==='dark'));try{localStorage.setItem('theme',document.body.dataset.theme);}catch{}});
   if(isLogin){
     $('adminLogin').addEventListener('submit',function(event){event.preventDefault();var button=this.querySelector('button');perform(async function(){
       var result=await api('login','POST',{email:$('email').value,password:$('password').value});
@@ -74,7 +76,7 @@
     if(tab==='overview')renderOverview(await api('overview'));if(tab==='users')await loadUsers();if(tab==='content')await loadContent();if(tab==='settings')await loadSettings();if(tab==='audit')await loadAudit();if(tab==='announcements')await loadAnnouncements();if(tab==='ads')await loadAds();}
   document.querySelectorAll('[data-tab]').forEach(function(button){button.addEventListener('click',function(){perform(function(){return showTab(button.dataset.tab);});});});
   $('refresh').addEventListener('click',function(){perform(function(){return showTab(activeTab);},this);});
-  $('themeToggle').addEventListener('click',function(){document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('theme',document.body.dataset.theme);}catch{}});
+
   $('logout').addEventListener('click',function(){perform(async function(){try{await api('logout','POST',{});}finally{sessionStorage.removeItem('somaAdminSession');location.replace('login.html');}},this);});
   $('userSearch').addEventListener('submit',function(event){event.preventDefault();userPage=1;perform(loadUsers);});
   $('previousUsers').addEventListener('click',function(){userPage=Math.max(1,userPage-1);perform(loadUsers);});$('nextUsers').addEventListener('click',function(){userPage++;perform(loadUsers);});
