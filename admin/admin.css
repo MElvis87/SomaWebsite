@@ -13,3 +13,9 @@ button.admin-theme-toggle{display:inline-flex;align-items:center;justify-content
 .admin-theme-track::before{content:"";position:absolute;width:18px;height:18px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0f172a26;transition:transform .25s ease}
 .admin-theme-toggle[aria-checked=true] .admin-theme-track{background:var(--brand-primary)}.admin-theme-toggle[aria-checked=true] .admin-theme-track::before{transform:translateX(22px)}
 @media(prefers-reduced-motion:reduce){.admin-theme-track,.admin-theme-track::before{transition:none}}
+
+.admin-save-toast{position:fixed;right:22px;bottom:22px;z-index:1500;display:flex;align-items:center;gap:16px;max-width:min(420px,calc(100vw - 28px));padding:12px 14px 12px 18px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);font-size:.87rem;overflow-wrap:anywhere;animation:admin-toast-in .22s ease-out}
+.admin-save-toast button{flex-shrink:0;border:0;background:transparent;padding:2px 8px;font-size:22px;line-height:1}.admin-save-toast[data-state=error]{border-left-color:#b42318}body[data-theme=dark] .admin-save-toast[data-state=error]{border-left-color:#ffb1b1}
+.admin-form-state{margin:12px 0 0;font-size:.78rem;color:var(--muted)}form[data-save-state=unsaved] .admin-form-state{color:var(--accent)}button[aria-busy=true]{cursor:progress}
+.ad-preview{flex-direction:column;align-items:center}.ad-preview .fine{max-width:50ch;text-align:center}
+@keyframes admin-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:560px){.admin-save-toast{right:14px;bottom:14px}}@media(prefers-reduced-motion:reduce){.admin-save-toast{animation:none}}

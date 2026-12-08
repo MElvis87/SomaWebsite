@@ -5,14 +5,15 @@ import {readFile} from 'node:fs/promises';
 import {makeDOM} from './helpers/dom.mjs';
 const code=await readFile('admin/admin.js','utf8');
 const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));};
-async function dashboard({login=false,authenticated=true}={}){
+async function dashboard({login=false,authenticated=true,confirmAnswer=true}={}){
   const dom=makeDOM(await readFile('admin/'+(login?'login':'index')+'.html','utf8')),calls=[],storage=new Map();let redirected;
   if(!login)storage.set('somaAdminSession',JSON.stringify({token:'a'.repeat(64),expiresAt:Date.now()+60000}));
   const state={settings:{signupEnabled:true,assistantEnabled:true,miniGameEnabled:true,analyticsEnabled:true,announcement:''},lessons:[{key:'3dgeo.html#collapseOne',id:'collapseOne',page:'3dgeo.html',subject:'Geography',title:'Mountains',notes:['Original note'],published:true}],users:[{id:'learner',name:'<img onerror=bad>',email:'learner@example.test',role:'premium',status:'active',createdAt:'2026-01-01T00:00:00Z'}]};
   state.ads=[{id:'legacy-1',title:'Original ad',type:'image/jpeg',src:'assets/ads/ad-1.jpg',alt:'Advertisement',href:'',pages:['3dbio.html'],active:true,archived:false}];state.adSettings={enabled:true,interval:20,duration:5};
+  const timers=new Map(),windowEvents={};let timerId=0;
   const local={getItem:()=> 'dark',setItem(){}};
-  const context={document:dom.document,Node:dom.Element,localStorage:local,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{replace:url=>redirected=url},crypto,URL,Blob,setTimeout,confirm:()=>true,
-    fetch:async(url,options)=>{const path=new URL(url,'https://soma.test').pathname.replace('/api/admin/',''),input=typeof options.body==='string'?JSON.parse(options.body):null;calls.push({path,options,input});let response={};
+  const context={document:dom.document,Node:dom.Element,localStorage:local,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{replace:url=>redirected=url},crypto,URL,Blob,setTimeout:(fn,ms)=>{var id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),window:{addEventListener:(name,fn)=>windowEvents[name]=fn},confirm:()=>confirmAnswer,
+    fetch:async(url,options)=>{const path=new URL(url,'https://soma.test').pathname.replace('/api/admin/',''),input=typeof options.body==='string'?JSON.parse(options.body):null;calls.push({path,options,input});let response={};if(state.pending)await state.pending;if(state.failPath===path||(state.failReadPath===path&&options.method==='GET'))return new Response(JSON.stringify({error:'Save rejected. Please try again.'}),{status:503});
       if(!authenticated)return new Response(JSON.stringify({error:'Administrator access is required.'}),{status:401});
       if(path==='login')response={token:'b'.repeat(64),expiresAt:Date.now()+3600000};
       if(path==='me')response={user:{name:'Owner',email:'owner@example.test'}};
@@ -28,7 +29,7 @@ async function dashboard({login=false,authenticated=true}={}){
       if(path==='audit')response={entries:[]};
       return new Response(JSON.stringify(response));}};
   vm.runInNewContext(code,context);await settle();const $=id=>dom.document.getElementById(id);
-  return {...dom,$,calls,state,storage,redirected:()=>redirected,settle};
+  return {...dom,$,calls,state,storage,timers,windowEvents,redirected:()=>redirected,settle};
 }
 test('dashboard verifies its dedicated session, renders real empty-state counts, and redirects invalid sessions',async()=>{
   const page=await dashboard();assert.equal(page.$('dashboard').hidden,false);assert.equal(page.$('stats').children.length,4);assert.equal(page.$('chart').children.length,30);
@@ -85,4 +86,35 @@ test('ad previews resolve original image/video paths from the site root and reta
  page.state.ads.push({...page.state.ads[0],id:'video',src:'assets/ads/ad-3.mp4',type:'video/mp4'});page.emit(page.$('refresh'),'click');await page.settle();page.$('adChoice').value='video';page.emit(page.$('adChoice'),'change');
  const video=page.$('adPreview').querySelector('video');assert.equal(video.src,'/assets/ads/ad-3.mp4');assert.equal(video.controls,true);assert.equal(video.playsInline,true);
  page.state.ads.push({...page.state.ads[0],id:'uploaded',src:'/api/site/ad-media/test.jpg'});page.emit(page.$('refresh'),'click');await page.settle();page.$('adChoice').value='uploaded';page.emit(page.$('adChoice'),'change');const image=page.$('adPreview').querySelector('img');assert.equal(image.src,'/api/site/ad-media/test.jpg');page.emit(image,'error');assert.match(page.$('adPreview').textContent,/could not be loaded/);
+});
+
+test('save confirmation waits for server success, prevents duplicate submissions and restores controls',async()=>{
+ const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='ads'),'click');await page.settle();
+ let resolve;page.state.pending=new Promise(done=>resolve=done);const form=page.$('adForm'),button=form.querySelector('[type=submit]');button.textContent='Save ad';
+ page.emit(form,'submit');assert.equal(button.textContent,'Saving…');assert.equal(button.getAttribute('aria-busy'),'true');assert.equal(page.$('adTitle').disabled,true);assert.equal(page.$('adminSaveToast'),null);
+ page.emit(form,'submit');assert.equal(page.calls.filter(call=>call.path==='ads'&&call.options.method==='PUT').length,1);
+ resolve();await page.settle();assert.equal(page.$('adminSaveToast').hidden,false);assert.match(page.$('adminSaveToastText').textContent,/Ad saved/);assert.equal(button.textContent,'Save ad');assert.equal(button.disabled,false);assert.equal(page.$('adTitle').disabled,false);assert.equal(form.dataset.saveState,'saved');
+ for(const timer of page.timers.values())if(timer.ms===4500)timer.fn();assert.equal(page.$('adminSaveToast').hidden,true);
+ page.state.pending=null;page.emit(form,'submit');await page.settle();assert.equal(page.$('adminSaveToast').hidden,false);
+ page.state.failPath='ads';page.events.input({target:page.$('adTitle')});page.emit(form,'submit');await page.settle();assert.equal(page.$('adminSaveToast').dataset.state,'error');assert.match(page.$('adminSaveToastText').textContent,/Save rejected/);assert.equal(form.dataset.saveState,'unsaved');assert.equal(button.disabled,false);
+ page.emit(page.$('adminSaveToast').querySelector('button'),'click');assert.equal(page.$('adminSaveToast').hidden,true);
+});
+test('every Save form displays a confirmation and preserves unsaved edits when navigation is cancelled',async()=>{
+ const page=await dashboard();const tab=name=>page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab===name);
+ for(const [section,id,copy] of [['content','lessonForm','Lesson saved'],['settings','settingsForm','Site controls saved'],['ads','adSettingsForm','Ad delivery settings saved'],['ads','adForm','Ad saved']]){
+ page.emit(tab(section),'click');await page.settle();page.emit(page.$(id),'submit');await page.settle();assert.match(page.$('adminSaveToastText').textContent,new RegExp(copy));assert.equal(page.$('adminSaveToast').hidden,false);
+ }
+ const dirty=await dashboard({confirmAnswer:false}),section=name=>dirty.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab===name);dirty.emit(section('content'),'click');await dirty.settle();dirty.$('lessonTitle').value='Unsaved title';dirty.events.input({target:dirty.$('lessonTitle')});
+ assert.equal(dirty.$('lessonForm').dataset.saveState,'unsaved');dirty.emit(section('settings'),'click');await dirty.settle();assert.equal(dirty.$('content').hidden,false);assert.equal(dirty.$('lessonTitle').value,'Unsaved title');
+ let prevented=false;dirty.windowEvents.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,true);
+ dirty.emit(dirty.$('lessonForm'),'submit');await dirty.settle();prevented=false;dirty.windowEvents.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,false);assert.equal(dirty.$('lessonForm').dataset.saveState,'saved');
+});
+
+test('a saved change stays confirmed when the following dashboard refresh fails',async()=>{
+ const page=await dashboard();page.emit(page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab==='ads'),'click');await page.settle();page.state.failReadPath='ads';page.$('adTitle').value='Persisted campaign';page.events.input({target:page.$('adTitle')});page.emit(page.$('adForm'),'submit');await page.settle();
+ assert.equal(page.state.ads[0].title,'Persisted campaign');assert.match(page.$('adminSaveToastText').textContent,/Saved, but this section could not refresh/);assert.equal(page.$('adForm').dataset.saveState,'saved');
+});
+
+test('confirmed navigation discards announcement draft text and recipients',async()=>{
+ const page=await dashboard(),tab=name=>page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab===name);page.emit(tab('announcements'),'click');await page.settle();page.$('announcementTitle').value='Unpublished';page.$('announcementBody').value='A local draft';page.events.input({target:page.$('announcementTitle')});page.emit(tab('overview'),'click');await page.settle();assert.equal(page.$('announcementTitle').value,'');assert.equal(page.$('announcementBody').value,'');let prevented=false;page.windowEvents.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,false);
 });
