@@ -99,3 +99,10 @@ body[data-theme="dark"] .soma-beta-dialog .soma-beta-actions button:last-child,
 body[data-theme="dark"] .soma-beta-dialog form > button { color:#fff; }
 .soma-beta-actions > button { min-width:84px; overflow-wrap:anywhere; white-space:normal; }
 @media(max-width:360px) { .soma-beta-actions > button { flex:1 1 100%; } }
+
+/* Isolate tour navigation from legacy page-wide link colors. */
+body .soma-beta-dialog a { color:var(--beta-link) !important; text-decoration:underline; }
+body[data-theme="dark"] .soma-beta-dialog a,
+body[data-theme="dark"] .soma-beta-dialog a:visited { color:#93c5fd !important; }
+body[data-theme="dark"] .soma-beta-dialog a:hover,
+body[data-theme="dark"] .soma-beta-dialog a:focus-visible { color:#dbeafe !important; }
