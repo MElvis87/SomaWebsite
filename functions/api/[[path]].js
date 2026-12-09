@@ -1,3 +1,4 @@
+import {submitFeedback} from '../../lib/soma-feedback.mjs';
 import {identityRequest,mailReady} from '../../lib/soma-identity.mjs';
 import {mfaRequest,verifyAdminFactor} from '../../lib/soma-mfa.mjs';
 import {securityStore,authLimit,hashKey} from '../../lib/soma-security.mjs';
@@ -193,6 +194,7 @@ async function handleRequest(context) {
   if (method === "OPTIONS") return new Response(null, { status: 204 });
 
   try {
+    if(path==='site/feedback'&&method==='POST')return json(await submitFeedback({input:await body(request),store:await d1AdminStore(env.DB),limits:await securityStore(env.DB),ip:request.headers.get('cf-connecting-ip')||'local',secret:env.SESSION_SECRET}));
     if(path.startsWith('security/')&&['GET','POST'].includes(method)){
       const input=method==='POST'?await body(request):{},user=await currentUser(request,env),store=await securityStore(env.DB),route=path.slice(9);
       if(method!==(['status','mfa/status'].includes(route)?'GET':'POST'))return json({error:'Method not allowed.'},405);

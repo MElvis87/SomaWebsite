@@ -230,6 +230,7 @@ app.use('/api/admin',async(req,res)=>{
       verifyPassword:(account,password)=>checkPassword(password,account)}));
   }catch(error){res.status(error.status||503).json({error:error.status?error.message:'The administrator service is unavailable.'});}
 });
+app.post('/api/site/feedback',async(req,res)=>{try{requireConfig();const {submitFeedback}=await import('./lib/soma-feedback.mjs'),{mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');res.json(await submitFeedback({input:req.body,store:await adminStore(),limits:mongoSecurityStore(client().db(DB_NAME),ObjectId),ip:req.ip,secret:JWT_SECRET}));}catch(error){if(!error.status)console.error('Soma feedback failure',req.requestId,error);res.status(error.status||503).json({error:error.status?error.message:'Feedback could not be saved. Please try again.',requestId:req.requestId});}});
 app.use('/api/security',authOptional,async(req,res)=>{
  try{
  const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs'),{identityRequest}=await import('./lib/soma-identity.mjs'),{mfaRequest}=await import('./lib/soma-mfa.mjs');

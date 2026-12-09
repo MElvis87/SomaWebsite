@@ -264,3 +264,24 @@ test('verification enforcement is opt-in, prevents unverified API access and pre
 test('logging out revokes that token without revoking another device and immediate login issues a fresh token',async()=>{
  const f=await fixture();try{const other=await f.api('auth/login','POST',{email:'learner@example.test',password:f.password});assert.notEqual(other.data.token,f.learner.token);assert.equal((await f.api('auth/logout','POST',{},f.learner.token)).status,200);assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user,null);assert.equal((await f.api('auth/me','GET',null,other.data.token)).data.user.id,f.learner.user.id);const fresh=await f.api('auth/login','POST',{email:'learner@example.test',password:f.password});assert.equal((await f.api('auth/me','GET',null,fresh.data.token)).data.user.id,f.learner.user.id);}finally{f.sqlite.close();}
 });
+
+
+test('public feedback is validated, throttled and private to administrators with persistent review status',async()=>{
+ const f=await fixture();try{
+  const payload={category:'bug',message:'The model does not load on my phone.',page:'3dbio.html',email:'tester@example.test'};
+  assert.equal((await f.api('site/feedback','POST',{...payload,message:'short'})).status,400);
+  assert.equal((await f.api('site/feedback','POST',{...payload,page:'index?token=private'})).status,400);
+  assert.equal((await f.api('site/feedback','POST',payload,null,{Origin:'https://foreign.test'})).status,403);
+  assert.equal((await f.api('site/feedback','POST',payload)).status,200);
+  assert.equal((await f.api('admin/feedback')).status,401);
+  assert.equal((await f.api('admin/feedback','GET',null,f.learner.token)).status,401);
+  f.promote();const login=await f.login(),token=login.data.token;
+  const list=await f.api('admin/feedback','GET',null,token);assert.equal(list.status,200);assert.equal(list.data.feedback[0].message,payload.message);
+  const id=list.data.feedback[0].id;
+  assert.equal((await f.api('admin/feedback','PATCH',{id,status:'resolved'},token)).status,200);
+  assert.equal((await f.api('admin/feedback','GET',null,token)).data.feedback[0].status,'resolved');
+  assert.equal((await f.api('admin/feedback','PATCH',{id,status:'unexpected'},token)).status,400);
+  for(let i=0;i<4;i++)assert.equal((await f.api('site/feedback','POST',payload)).status,200);
+  assert.equal((await f.api('site/feedback','POST',payload)).status,429);
+ }finally{f.sqlite.close();}
+});
