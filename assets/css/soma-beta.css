@@ -106,3 +106,10 @@ body[data-theme="dark"] .soma-beta-dialog a,
 body[data-theme="dark"] .soma-beta-dialog a:visited { color:#93c5fd !important; }
 body[data-theme="dark"] .soma-beta-dialog a:hover,
 body[data-theme="dark"] .soma-beta-dialog a:focus-visible { color:#dbeafe !important; }
+
+/* Compact launchers with accessible names and browser tooltips. */
+.soma-beta-launcher,.soma-beta-tour {
+  display:grid; place-items:center; width:50px; height:50px; min-height:50px;
+  padding:0; border-radius:15px; flex-shrink:0;
+}
+.soma-beta-launcher svg,.soma-beta-tour svg { display:block; width:24px; height:24px; pointer-events:none; }
