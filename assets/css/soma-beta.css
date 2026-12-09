@@ -4,7 +4,8 @@
   --beta-line:#dde5ec; --beta-soft:#eff6f8; --beta-link:#1d4ed8;
   --beta-hero:linear-gradient(135deg,#f3ead7,#cddfee 56%,#a9dfcf);
   --beta-shadow:0 18px 48px rgba(15,23,42,.07);
-  --beta-action:color-mix(in srgb,var(--primary,var(--brand-primary,#1d4ed8)) 45%,#000);
+  --beta-accent:var(--soma-account-accent,var(--primary,var(--brand-primary,var(--beta-preference,#1d4ed8))));
+  --beta-action:color-mix(in srgb,var(--beta-accent) 45%,#000);
   box-sizing:border-box; font-family:var(--soma-font-family,Inter,"Segoe UI",sans-serif);
   color:var(--beta-ink); line-height:1.6; color-scheme:light;
 }
@@ -113,3 +114,19 @@ body[data-theme="dark"] .soma-beta-dialog a:focus-visible { color:#dbeafe !impor
   padding:0; border-radius:15px; flex-shrink:0;
 }
 .soma-beta-launcher svg,.soma-beta-tour svg { display:block; width:24px; height:24px; pointer-events:none; }
+
+/* Both icons follow the account accent; SVG strokes inherit readable colors. */
+.soma-beta-tour {
+  background:color-mix(in srgb,var(--beta-accent) 8%,var(--beta-panel));
+  border-color:color-mix(in srgb,var(--beta-accent) 35%,var(--beta-line));
+  color:color-mix(in srgb,var(--beta-accent) 45%,#000);
+}
+body[data-theme="dark"] .soma-beta-tour {
+  background:color-mix(in srgb,var(--beta-accent) 10%,var(--beta-panel));
+  color:color-mix(in srgb,var(--beta-accent) 30%,#fff);
+}
+.soma-beta-launcher { border-color:color-mix(in srgb,var(--beta-accent) 55%,var(--beta-line)); }
+.soma-beta-launcher:focus-visible,.soma-beta-tour:focus-visible {
+  outline-color:color-mix(in srgb,var(--beta-accent) 55%,var(--beta-ink));
+}
+.soma-beta-launcher svg,.soma-beta-tour svg { stroke:currentColor; stroke-width:1.8; }
