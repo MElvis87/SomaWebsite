@@ -4,7 +4,7 @@
   --beta-line:#dde5ec; --beta-soft:#eff6f8; --beta-link:#1d4ed8;
   --beta-hero:linear-gradient(135deg,#f3ead7,#cddfee 56%,#a9dfcf);
   --beta-shadow:0 18px 48px rgba(15,23,42,.07);
-  --beta-action:color-mix(in srgb,var(--primary,var(--brand-primary,#1d4ed8)) 65%,#000);
+  --beta-action:color-mix(in srgb,var(--primary,var(--brand-primary,#1d4ed8)) 45%,#000);
   box-sizing:border-box; font-family:var(--soma-font-family,Inter,"Segoe UI",sans-serif);
   color:var(--beta-ink); line-height:1.6; color-scheme:light;
 }
@@ -85,3 +85,17 @@ body[data-theme="dark"] :is(.soma-beta-notice,.soma-beta-launcher,.soma-beta-tou
   .soma-beta-dialog[open] { animation:none; }
   .soma-beta-launcher,.soma-beta-tour,.soma-beta-dialog button,.soma-beta-notice button { transition:none; transform:none; }
 }
+
+/* Keep page-level link/button rules from darkening tour text. */
+body[data-theme="dark"] .soma-beta-dialog :is(h2,h3,label) { color:#f3f7fb; }
+body[data-theme="dark"] .soma-beta-dialog p { color:#c5d2df; }
+body[data-theme="dark"] .soma-beta-dialog a,
+body[data-theme="dark"] .soma-beta-dialog a:visited { color:#93c5fd; }
+body[data-theme="dark"] .soma-beta-dialog a:hover,
+body[data-theme="dark"] .soma-beta-dialog a:focus-visible { color:#dbeafe; }
+body[data-theme="dark"] .soma-beta-dialog .soma-beta-actions button,
+body[data-theme="dark"] .soma-beta-dialog .soma-beta-close { color:#f3f7fb; }
+body[data-theme="dark"] .soma-beta-dialog .soma-beta-actions button:last-child,
+body[data-theme="dark"] .soma-beta-dialog form > button { color:#fff; }
+.soma-beta-actions > button { min-width:84px; overflow-wrap:anywhere; white-space:normal; }
+@media(max-width:360px) { .soma-beta-actions > button { flex:1 1 100%; } }
