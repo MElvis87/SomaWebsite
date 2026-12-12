@@ -26,7 +26,7 @@ function page({enabled=true,signedIn=true}={}){
     focus(){focused=this;}blur(){if(focused===this)focused=null;}
   }
   const body=new Element('body'),html=new Element('html');
-  const document={body,documentElement:html,readyState:'complete',createElement:t=>new Element(t),querySelector:s=>body.querySelector(s),addEventListener(k,fn){events['doc:'+k]=fn;}};
+  const document={getElementById:()=>null,body,documentElement:html,readyState:'complete',createElement:t=>new Element(t),querySelector:s=>body.querySelector(s),addEventListener(k,fn){events['doc:'+k]=fn;}};
   const window={SomaAuth:{currentUser(){return user;}},addEventListener(k,fn){events[k]=fn;},dispatchEvent(event){events[event.type]?.(event);}};
   vm.runInNewContext(source,{document,window,location:{pathname:'/3dcomp.html',protocol:'https:'},
     Math:Object.assign(Object.create(Math),{random:()=>.4}),CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},

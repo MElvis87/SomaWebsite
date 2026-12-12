@@ -101,7 +101,7 @@
     if(root.hidden) return;
     panel.hidden=!value;launcher.setAttribute('aria-expanded',String(value));
     if(value){window.dispatchEvent(new CustomEvent('soma:floating-open',{detail:{panel:'game'}}));panel.querySelector('.soma-game-close').focus();}
-    else{settle();if(restore!==false)launcher.focus();}
+    else{settle();if(restore!==false)(document.getElementById('somaToolsToggle')||launcher).focus();}
   }
   function paint(){
     buttons.forEach(function(button,i){
@@ -141,6 +141,7 @@
     var visible=window.SomaSiteSettings?.miniGameEnabled!==false&&(!user||!user.settings||user.settings.miniGameEnabled!==false);
     if(!visible&&!panel.hidden){open(false,false);launcher.blur();}
     root.hidden=!visible;
+    window.dispatchEvent(new CustomEvent('soma:game-availability',{detail:{visible:visible}}));
     if(document.body.classList.contains('soma-game-ready')!==visible)document.body.classList.toggle('soma-game-ready',visible);
     var color=getComputedStyle(document.body).getPropertyValue('--primary').trim()||'#2563eb';
     if(/^#[a-f\d]{6}$/i.test(color)){

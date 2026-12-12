@@ -153,3 +153,37 @@ Keep the last tested commit/deployment available. Test a rollback in staging bef
 If a production database restore is necessary, first rehearse on an isolated database and plan for account/password changes made since the backup. Invalidate learner/admin sessions afterwards, coordinate signing-key rotation with the separate MFA encryption key, and verify suspended/admin states before reopening access. Do not run destructive imports against production as a diagnostic step.
 
 Current checks: npm run check; npm test; npm audit --omit=dev; npm run build:public. npm run build combines the release gate and public build. All remote activation/restore/notification steps above require your intervention.
+
+
+## Google reviewer response preparation (10 December 2026)
+
+The automated action-needed email supplies a general checklist; it does not identify every item as failed. Do not state that every requirement is met before reviewing applicable items. Privacy disclosures now describe the operator-only Gmail sending integration, its inputs, recipients/providers, protections, retention and revocation. Publish this revision before referencing it to reviewers.
+
+### Owner actions
+
+1. Confirm Google Cloud Data Access and the demonstrated OAuth request both contain only gmail.send. Keep the project In production while review continues.
+2. Check the existing demo includes the fully expanded English permission screen, the requested Soma account email, recipient delivery and the same email in the sender's Sent folder. Add missing footage and replace the submission video URL. Keep the video unlisted or public and accessible without signing in; never show passwords, codes, credentials or account links.
+3. If review requires a login, create a dedicated ordinary test account through normal registration. Share its credentials only in the official Google verification channel. Do not share a personal/admin account, sender-mailbox credentials, OAuth client secret or refresh token. Confirm the test account is active and payment is not required for review. Do not provide or promise access to the operator mailbox.
+4. Reviewer path: open https://www.somaorbit.com/security. Request a recovery email using a review account whose receiving inbox the reviewer controls, or ask the reviewer which test approach they require. Open the email link, set a new password, then sign in at https://www.somaorbit.com/signinup. Verification is available on the same security page for eligible active accounts. An existing verification/reset link is not a reusable test credential.
+5. The Gmail connection is operator-configured, not a public Connect Gmail feature. The demo uses OAuth Playground for that initial setup; explain this plainly. If Google needs a different authorization demonstration, ask what they require. Do not add broader permissions to satisfy a generic checklist.
+6. Review the reply below, fill in the real accessible video link and any appropriate test-account instructions, and reply in the original verification email thread. Do not assert successful updates that have not been deployed.
+
+### Suggested reply after the above checks
+
+Hello Google OAuth Verification Team,
+
+Soma is a public educational website at https://www.somaorbit.com. Its Gmail integration is operated solely by the site owner to send account-verification and password-reset messages. Learners do not connect Google accounts or authorize Gmail access.
+
+The only requested scope is https://www.googleapis.com/auth/gmail.send. The backend calls Gmail users.messages.send for these account emails and does not read, list or delete mailbox messages. OAuth Playground is used by the operator for initial authorization; there is no public learner-facing Gmail connection workflow.
+
+The privacy disclosures are available at https://www.somaorbit.com/privacy#google-data and describe access, use, transfer, protection, retention, deletion and Limited Use. Reviewer entry point: https://www.somaorbit.com/security.
+
+Demo video: [INSERT THE ACTUAL REVIEWABLE VIDEO URL].
+[Describe the checks and changes actually completed, including sender Sent-folder footage if present. Add dedicated test-account/access instructions only if needed and safe for this channel.]
+
+Please clarify whether this operator-only sender-mailbox integration qualifies for an exemption, or identify any additional applicable evidence needed to continue review. No learner Gmail authorization is involved.
+
+Kind regards,
+Elvis Mukuru
+
+This reply is a draft, not a sent message or a claim of Google approval. The checklist's restricted-scope/CASA and Data Portability sections do not describe Soma's declared send-only scope. Do not claim a certification or assessment that has not occurred.

@@ -1,5 +1,5 @@
 /* Scoped payment palette: consistent across subjects and standalone pages. */
-:is(.soma-beta-notice,.soma-beta-launcher,.soma-beta-tour,.soma-beta-dialog) {
+:is(.soma-beta-notice,.soma-beta-launcher,.soma-beta-tour,.soma-beta-dialog,.soma-tools-drawer,.soma-tools-toggle,.soma-tools-game) {
   --beta-panel:#fff; --beta-ink:#0f172a; --beta-muted:#526178;
   --beta-line:#dde5ec; --beta-soft:#eff6f8; --beta-link:#1d4ed8;
   --beta-hero:linear-gradient(135deg,#f3ead7,#cddfee 56%,#a9dfcf);
@@ -9,7 +9,7 @@
   box-sizing:border-box; font-family:var(--soma-font-family,Inter,"Segoe UI",sans-serif);
   color:var(--beta-ink); line-height:1.6; color-scheme:light;
 }
-body[data-theme="dark"] :is(.soma-beta-notice,.soma-beta-launcher,.soma-beta-tour,.soma-beta-dialog) {
+body[data-theme="dark"] :is(.soma-beta-notice,.soma-beta-launcher,.soma-beta-tour,.soma-beta-dialog,.soma-tools-drawer,.soma-tools-toggle,.soma-tools-game) {
   --beta-panel:#121c27; --beta-ink:#f3f7fb; --beta-muted:#b0bfce;
   --beta-line:#2a3948; --beta-soft:#1a2a35; --beta-link:#93c5fd;
   --beta-hero:linear-gradient(135deg,#0f172a,#17313b 56%,#0f766e);
@@ -130,3 +130,35 @@ body[data-theme="dark"] .soma-beta-tour {
   outline-color:color-mix(in srgb,var(--beta-accent) 55%,var(--beta-ink));
 }
 .soma-beta-launcher svg,.soma-beta-tour svg { stroke:currentColor; stroke-width:1.8; }
+
+/* Shared tool drawer occupies the former mini-game launcher slot. */
+.soma-tools-drawer {
+  position:fixed; right:var(--soma-dock-right,20px); bottom:var(--soma-dock-bottom,20px);
+  z-index:1062; width:54px; height:54px;
+}
+body.soma-guide-ready .soma-tools-drawer { bottom:calc(var(--soma-dock-bottom,20px) + var(--soma-dock-step,66px)); }
+.soma-tools-toggle,.soma-tools-game {
+  display:grid; place-items:center; width:54px; height:54px; padding:0;
+  border:1px solid var(--beta-line); border-radius:17px;
+  background:var(--beta-action); color:#fff; cursor:pointer;
+  box-shadow:var(--beta-shadow); transition:transform .2s ease,background-color .2s ease;
+}
+.soma-tools-toggle svg,.soma-tools-game svg { width:25px; height:25px; pointer-events:none; }
+.soma-tools-toggle:focus-visible,.soma-tools-game:focus-visible { outline:3px solid var(--beta-link); outline-offset:3px; }
+.soma-tools-items {
+  position:absolute; bottom:66px; right:0; display:flex; flex-direction:column; gap:12px;
+  padding:10px; border:1px solid var(--beta-line); border-radius:22px;
+  background:var(--beta-panel); box-shadow:var(--beta-shadow);
+  max-height:calc(100dvh - 170px); overflow:auto; overscroll-behavior:contain;
+  opacity:0; visibility:hidden; pointer-events:none; transform:translateY(16px) scale(.94);
+  transform-origin:bottom right; transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;
+}
+.soma-tools-drawer[data-open="true"] .soma-tools-items { opacity:1; visibility:visible; pointer-events:auto; transform:none; }
+.soma-tools-items > button { position:static; width:50px; height:50px; min-height:50px; max-width:none; border-radius:15px; }
+.soma-tools-game[hidden] { display:none!important; }
+body.soma-tools-ready .soma-game-launcher { display:none!important; }
+html body.soma-tools-ready .scroll-to-top { right:calc(var(--soma-dock-right,20px) + var(--soma-dock-center,4px))!important; bottom:calc(var(--soma-dock-bottom,20px) + var(--soma-dock-step,66px))!important; }
+html body.soma-tools-ready.soma-guide-ready .scroll-to-top { bottom:calc(var(--soma-dock-bottom,20px) + var(--soma-dock-step,66px)*2)!important; }
+body.soma-tools-ready:has(.soma-tools-drawer[data-open="true"]) .scroll-to-top { opacity:0; visibility:hidden; pointer-events:none; }
+@media(max-width:575.98px) { .soma-tools-drawer,.soma-tools-toggle { width:50px; height:50px; } .soma-tools-items { bottom:62px; } }
+@media(prefers-reduced-motion:reduce) { .soma-tools-items,.soma-tools-toggle,.soma-tools-game { transition:none; } }
