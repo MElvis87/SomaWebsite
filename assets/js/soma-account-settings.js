@@ -227,6 +227,13 @@
     gameOption.innerHTML = '<input id="somaAccountMiniGame" type="checkbox"><span><strong>Show mini game</strong><small>Keep Puzzle Pairs available for a short learning break.</small></span>';
     gameOption.querySelector('input').checked = settings.miniGameEnabled !== false;
     body.appendChild(gameOption);
+    var paymentSection=document.createElement('section');paymentSection.className='soma-account-security soma-account-payments';
+    var paymentTitle=document.createElement('h4');paymentTitle.textContent='Payment history';
+    var paymentNote=document.createElement('p');paymentNote.textContent='Checkout is currently in test mode. No real money is charged. Showing up to 100 recent recorded payments.';
+    var paymentList=document.createElement('div');paymentList.id='somaAccountPaymentHistory';paymentList.setAttribute('aria-live','polite');
+    var paymentRefresh=document.createElement('button');paymentRefresh.type='button';paymentRefresh.className='soma-account-secondary';paymentRefresh.textContent='Refresh payment history';paymentRefresh.addEventListener('click',loadPaymentHistory);
+    paymentSection.append(paymentTitle,paymentNote,paymentList,paymentRefresh);body.appendChild(paymentSection);
+
 
     var security = document.createElement("section");
     security.className = "soma-account-security";
@@ -322,6 +329,22 @@
     if (status) status.textContent = message || "";
   }
 
+  var paymentHistoryEpoch=0;
+  async function loadPaymentHistory(){
+    var target=document.getElementById('somaAccountPaymentHistory');if(!target)return;
+    var epoch=++paymentHistoryEpoch,user=window.SomaAuth?.currentUser?.();target.replaceChildren();
+    var message=document.createElement('p');message.setAttribute('role','status');message.textContent='Loading payment history…';target.appendChild(message);
+    if(!user){message.textContent='Sign in to view your payment history.';return;}
+    try{var data=await window.SomaAuth.request('/api/account/payment-history');if(epoch!==paymentHistoryEpoch||window.SomaAuth.currentUser()?.id!==user.id)return;
+      target.replaceChildren();var payments=data.payments||[];
+      if(!payments.length){message.textContent='No recorded payments yet. Earlier test checkouts were not saved. Future verified test payments made while signed in will appear here.';target.appendChild(message);return;}
+      payments.forEach(function(payment){var card=document.createElement('article');card.className='soma-account-payment';var amount=document.createElement('strong'),detail=document.createElement('p'),reference=document.createElement('small');
+        try{amount.textContent=new Intl.NumberFormat(undefined,{style:'currency',currency:payment.currency}).format(payment.amount);}catch(_){amount.textContent=payment.amount+' '+payment.currency;}
+        var date=new Date(payment.date);detail.textContent=(Number.isNaN(date.getTime())?'Date unavailable':date.toLocaleString())+' · '+payment.status+(payment.sandbox?' · Test payment — no real charge':'');reference.textContent='Reference: '+payment.reference;card.append(amount,detail,reference);target.appendChild(card);
+      });
+    }catch(_){if(epoch!==paymentHistoryEpoch)return;message.textContent='Payment history could not load. Please try Refresh.';target.replaceChildren(message);}
+  }
+
   function openModal(event) {
     if (event) event.preventDefault();
     var dialog = createModal();
@@ -329,6 +352,7 @@
     if (gameToggle) gameToggle.checked = activeSettings().miniGameEnabled !== false;
     lastFocus = document.activeElement;
     dialog.hidden = false;
+    loadPaymentHistory();
     window.requestAnimationFrame(function () {
       dialog.classList.add("is-open");
       document.body.classList.add("soma-account-open");
@@ -348,6 +372,7 @@
     if (!modal || modal.hidden) return;
     modal.classList.remove("is-open");
     document.body.classList.remove("soma-account-open");
+    paymentHistoryEpoch++;var history=document.getElementById("somaAccountPaymentHistory");if(history)history.replaceChildren();
     window.setTimeout(function () {
       if (!modal.classList.contains("is-open")) modal.hidden = true;
     }, 220);

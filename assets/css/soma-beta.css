@@ -162,3 +162,29 @@ html body.soma-tools-ready.soma-guide-ready .scroll-to-top { bottom:calc(var(--s
 body.soma-tools-ready:has(.soma-tools-drawer[data-open="true"]) .scroll-to-top { opacity:0; visibility:hidden; pointer-events:none; }
 @media(max-width:575.98px) { .soma-tools-drawer,.soma-tools-toggle { width:50px; height:50px; } .soma-tools-items { bottom:62px; } }
 @media(prefers-reduced-motion:reduce) { .soma-tools-items,.soma-tools-toggle,.soma-tools-game { transition:none; } }
+
+/* One accent treatment for the drawer and every learning-tool shortcut. */
+.soma-tools-drawer :is(.soma-tools-toggle,.soma-beta-launcher,.soma-beta-tour,.soma-tools-game) {
+  background:var(--beta-action);
+  color:#fff;
+  border:1px solid color-mix(in srgb,var(--beta-accent) 55%,var(--beta-line));
+  box-shadow:var(--beta-shadow);
+}
+body[data-theme="dark"] .soma-tools-drawer :is(.soma-tools-toggle,.soma-beta-launcher,.soma-beta-tour,.soma-tools-game) {
+  background:var(--beta-action);
+  color:#fff;
+}
+.soma-tools-drawer .soma-tools-items {
+  background:color-mix(in srgb,var(--beta-accent) 6%,var(--beta-panel));
+  border-color:color-mix(in srgb,var(--beta-accent) 30%,var(--beta-line));
+}
+.soma-tools-drawer :is(.soma-tools-toggle,.soma-beta-launcher,.soma-beta-tour,.soma-tools-game):focus-visible {
+  outline:3px solid color-mix(in srgb,var(--beta-accent) 55%,var(--beta-ink));
+  outline-offset:3px;
+}
+@media(hover:hover) {
+  .soma-tools-drawer :is(.soma-tools-toggle,.soma-beta-launcher,.soma-beta-tour,.soma-tools-game):hover {
+    border-color:color-mix(in srgb,var(--beta-accent) 60%,var(--beta-ink));
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--beta-accent) 15%,transparent),var(--beta-shadow);
+  }
+}

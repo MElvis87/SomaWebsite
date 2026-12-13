@@ -96,6 +96,12 @@
     status.dataset.state = state || "info";
   }
   async function request(path, input) {
+    if(path==='verify'){
+      if(window.SomaAuth?.currentUser?.())return window.SomaAuth.request('/api/account/payment-history',{method:'POST',body:JSON.stringify(input)});
+      var authHeaders={Accept:'application/json'};try{var token=localStorage.getItem('somaAuthToken');if(token)authHeaders.Authorization='Bearer '+token;}catch(_){}
+      var signedIn=false;try{var auth=await fetch('/api/auth/me',{credentials:'same-origin',headers:authHeaders,cache:'no-store',signal:AbortSignal.timeout(10000)});signedIn=auth.ok&&!!(await auth.json()).user;}catch(_){}
+      if(signedIn){var saved=await fetch('/api/account/payment-history',{method:'POST',credentials:'same-origin',headers:Object.assign({'Content-Type':'application/json'},authHeaders),body:JSON.stringify(input),signal:AbortSignal.timeout(30000)});var savedData=await saved.json();if(!saved.ok)throw Error(savedData.error||'Could not verify and save your test payment. Please retry.');return savedData;}
+    }
     if (location.protocol === "file:") throw new Error("Open this page through the Soma server at http://localhost:3000/payment.html to test checkout.");
     var response;
     try {

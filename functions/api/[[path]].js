@@ -317,6 +317,11 @@ async function handleRequest(context) {
     const user = await currentUser(request, env);
     if (!user) return json({ error: "Please sign in to continue." }, 401);
 
+    if(path==='account/payment-history'){
+      const {paymentHistoryRequest,d1PaymentHistory}=await import('../../lib/payment-history.mjs');
+      return json(await paymentHistoryRequest({method,input:method==='POST'?await body(request):{},user,env,store:await d1PaymentHistory(env.DB)}));
+    }
+
     if (path === "assistant/status" && method === "GET") {
       if(!(await (await d1AdminStore(env.DB)).settings()).assistantEnabled)return json({error:'Soma Guide is temporarily turned off by the site administrator.',code:'ASSISTANT_DISABLED'},503);
       return json(assistantStatus(env), 200, { "cache-control": "no-store" });

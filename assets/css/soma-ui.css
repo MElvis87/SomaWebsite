@@ -614,3 +614,16 @@ body.soma-site .soma-search-expanded{max-height:calc(100dvh - var(--soma-find-to
 body.soma-site .soma-search-expand[aria-expanded="true"]{background:color-mix(in srgb,var(--find-accent) 15%,var(--find-panel))!important;border-color:var(--find-readable)!important}
 body.soma-site .soma-search-result{min-width:0;overflow-wrap:anywhere}
 @media(max-width:380px){body.soma-site .soma-find-actions{gap:4px}body.soma-site .soma-find-actions .btn{width:34px;min-width:34px;flex-basis:34px}body.soma-site .soma-find-count{font-size:.72rem}}
+
+/* Isolate the fixed finder from legacy page flex and section rules. */
+body.soma-site #searchNavigation.soma-find-bar{display:none;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:stretch!important;height:auto!important;min-height:0!important;width:min(740px,calc(100vw - 32px));max-width:calc(100vw - 32px);box-sizing:border-box}
+body.soma-site #searchNavigation.soma-find-bar.is-active{display:flex!important}
+body.soma-site #searchNavigation > .soma-find-form,body.soma-site #searchNavigation > .soma-global-search{width:100%!important;flex-shrink:0;min-width:0;box-sizing:border-box}
+body.soma-site #searchNavigation > .soma-global-search{display:block!important;position:static!important;float:none!important;inset:auto!important;transform:none!important}
+body.soma-site #searchNavigation > .soma-global-search[hidden]{display:none!important}
+body.soma-site.soma-finder-active .navbar{position:fixed!important;top:8px!important;left:8px!important;right:8px!important;width:auto!important;margin:0!important;transform:none!important;z-index:2147483646!important}
+@media(max-width:767.98px){body.soma-site #searchNavigation.soma-find-bar{right:8px;width:calc(100vw - 16px);max-width:calc(100vw - 16px)}}
+
+.soma-account-payment{padding:12px;margin:10px 0;border:1px solid var(--soma-border,#64748b55);border-radius:12px;overflow-wrap:anywhere}
+.soma-account-payment p{margin:6px 0}.soma-account-payment small{color:inherit;opacity:.85}
+.soma-account-payments{min-width:0}.soma-account-payments [aria-live]{max-height:320px;overflow:auto;overscroll-behavior:contain}

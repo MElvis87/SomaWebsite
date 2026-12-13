@@ -92,6 +92,8 @@
 
   function showBar(focusInput) {
     if (!state.bar) return;
+    var navbar=document.querySelector('.navbar');
+    if(navbar&&!document.body.classList.contains('soma-finder-active')){var spacer=document.createElement('div');spacer.id='somaFinderNavSpace';spacer.style.height=navbar.getBoundingClientRect().height+'px';navbar.parentNode.insertBefore(spacer,navbar);document.body.classList.add('soma-finder-active');}
     positionBar();
     state.bar.classList.add("is-active");
     state.bar.style.display = "flex";
@@ -104,6 +106,8 @@
 
   function hideBar() {
     if (!state.bar) return;
+    document.body.classList.remove('soma-finder-active');
+    var spacer=document.getElementById('somaFinderNavSpace');if(spacer)spacer.remove();
     state.bar.classList.remove("is-active");
     state.bar.style.display = "none";
   }
@@ -248,7 +252,8 @@
     var current = state.matches[state.index].node;
     ancestorCollapses(current).forEach(showCollapse);
     window.setTimeout(function () {
-      current.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+      current.scrollIntoView({ behavior: window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block: "center", inline: "nearest" });
+      positionBar();
     }, 180);
   }
 
