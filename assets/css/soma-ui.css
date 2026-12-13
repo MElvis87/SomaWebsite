@@ -456,3 +456,22 @@ body.soma-site .pricing-footer {
 body[data-theme=dark] .soma-suspension-panel{background:var(--soma-panel,#121c27);color:#edf4ff;border-color:var(--soma-border,#304055)}
 @keyframes soma-suspension-fade{from{opacity:0}to{opacity:1}}@keyframes soma-suspension-enter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.soma-suspension-overlay,.soma-suspension-panel{animation:none}}
+
+/* Extended topic headers: one compact badge, one full title, one collapse control. */
+body.soma-subject #topicsAccordion .soma-curriculum-item > .accordion-header > .accordion-button { gap:16px; align-items:center; }
+body.soma-subject #topicsAccordion .soma-topic-tag {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  flex:0 0 auto; max-width:140px; margin:0!important; padding:5px 10px!important;
+  border:1px solid color-mix(in srgb,var(--primary,#0f766e) 22%,transparent);
+  border-radius:999px; background:color-mix(in srgb,var(--primary,#0f766e) 9%,var(--soma-panel,#fff))!important;
+  color:var(--text-color,#0f172a)!important; line-height:1.4; white-space:normal;
+}
+body.soma-subject #topicsAccordion .soma-topic-tag i { flex-shrink:0; font-size:.75rem; color:inherit; }
+body.soma-subject #topicsAccordion .soma-topic-title { min-width:0; overflow-wrap:anywhere; }
+body.soma-subject #topicsAccordion .soma-curriculum-item .accordion-button::after { flex-shrink:0; }
+body.soma-subject[data-theme="dark"] #topicsAccordion .soma-topic-tag { color:#e5eef8!important; }
+@media(max-width:575.98px) {
+ body.soma-subject #topicsAccordion .soma-curriculum-item > .accordion-header > .accordion-button { gap:10px; align-items:flex-start; }
+ body.soma-subject #topicsAccordion .soma-topic-tag { max-width:110px; font-size:.65rem!important; padding:4px 7px!important; }
+ body.soma-subject #topicsAccordion .soma-topic-tag i { font-size:.68rem; }
+}

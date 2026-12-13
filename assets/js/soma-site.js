@@ -28,7 +28,7 @@
     if(!collapse)return;
     var item=collapse.closest('.accordion-item');if(!item)return;
     item.hidden=!lesson.published;item.classList.add('soma-managed-lesson');if(!lesson.published)return;
-    var button=item.querySelector('.accordion-header .accordion-button');if(button)button.textContent=lesson.title;
+    var button=item.querySelector('.accordion-header .accordion-button');if(button){var title=button.querySelector('.soma-topic-title');if(title)title.textContent=lesson.title;else button.textContent=lesson.title;}
     var body=Array.from(collapse.children).find(function(node){return node.classList.contains('accordion-body');});if(!body)return;
     body.querySelectorAll('.learn-block,.soma-note-card').forEach(function(node){node.hidden=true;node.classList.add('soma-site-overridden');});
     var notes=element('article',undefined,'soma-note-card soma-managed-notes');notes.appendChild(element('h3',lesson.title));

@@ -1,3 +1,4 @@
+import {lessonBadges} from '../content/lesson-badges.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { lessons } from '../content/curriculum.mjs';
 import { modelAssignments } from '../content/model-assignments.mjs';
@@ -8,6 +9,7 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const start = '<!-- SOMA CURRICULUM START -->', end = '<!-- SOMA CURRICULUM END -->';
 export function renderLesson(lesson) {
   const id = escape(lesson.id);
+  const [badge,icon]=lessonBadges[lesson.id]||['Explore','book-open'];
   const assignment=modelAssignments[lesson.id];
   let modelMarkup=`<div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>`;
   if (assignment) {
@@ -25,7 +27,7 @@ export function renderLesson(lesson) {
     <p class="soma-quiz-feedback" hidden>${escape(question.explanation)}</p>
   </fieldset>`).join('\n');
   return `<div class="accordion-item soma-curriculum-item">
-  <h2 class="accordion-header" id="${id}-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${id}" aria-expanded="false" aria-controls="${id}">${escape(lesson.title)}</button></h2>
+  <h2 class="accordion-header" id="${id}-heading"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#${id}" aria-expanded="false" aria-controls="${id}"><span class="subject-badge soma-topic-tag" aria-hidden="true"><i class="fas fa-${escape(icon)}"></i><span>${escape(badge)}</span></span><span class="soma-topic-title">${escape(lesson.title)}</span></button></h2>
   <div id="${id}" class="accordion-collapse collapse" aria-labelledby="${id}-heading"><div class="accordion-body">
     <section class="soma-topic-expansion soma-lesson" aria-label="${escape(lesson.title)} study notes">
       <p class="soma-topic-kicker">Explore · understand · apply</p>
