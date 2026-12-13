@@ -313,3 +313,11 @@ test('ad delivery normalizes Cloudflare clean URLs without exposing ads to Premi
  const premium=await f.api('site/ads?page=3dbio','GET',null,f.learner.token);assert.equal(premium.data.ads.length,0);
  }finally{f.sqlite.close();}
 });
+
+test('ad library schema failures identify the failing component without disabling other admin tools',async()=>{
+ const f=await fixture();const original=console.error;try{
+ f.sqlite.exec('CREATE TABLE managed_ads (id TEXT PRIMARY KEY,old_value TEXT)');f.promote();const login=await f.login();console.error=()=>{};
+ const result=await f.api('admin/ads','GET',null,login.data.token);assert.equal(result.status,503);assert.match(result.data.error,/Creative library could not load/);assert.match(result.data.error,/column "value" is missing/);
+ assert.equal((await f.api('admin/overview','GET',null,login.data.token)).status,200);
+ }finally{console.error=original;f.sqlite.close();}
+});
