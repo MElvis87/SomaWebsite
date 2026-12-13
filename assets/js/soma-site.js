@@ -7,7 +7,7 @@
   function model(lesson,body){
     if(!lesson.modelSrc)return;
     body.querySelectorAll('.model-container,.soma-model-slot').forEach(function(node){node.remove();});
-    var container=element('div',undefined,'model-container soma-managed-model');
+    var container=element('div',undefined,'model-container soma-managed-model');container.id=lesson.id+'-model';
     if(/^https:\/\/sketchfab\.com\/models\/[a-z0-9]+\/embed/i.test(lesson.modelSrc)){
       container.dataset.modelSrc=lesson.modelSrc;container.dataset.modelTitle=lesson.title;body.appendChild(container);
       if(window.SomaModels)window.SomaModels.mountAll(body);
@@ -37,7 +37,7 @@
   function apply(data){
     settings=data.settings||{};window.SomaSiteSettings=settings;
     window.dispatchEvent(new CustomEvent('soma:site-settings',{detail:settings}));
-    (data.lessons||[]).forEach(applyLesson);
+    (data.lessons||[]).forEach(applyLesson);window.dispatchEvent(new CustomEvent('soma:content-ready',{detail:{}}));
     var signup=document.getElementById('signUpFormElement');
     if(signup&&settings.signupEnabled===false){signup.querySelector('[type=submit]').disabled=true;signup.prepend(element('p','New account registration is temporarily closed. Existing accounts can still sign in.','soma-registration-closed'));}
     if(settings.announcement){

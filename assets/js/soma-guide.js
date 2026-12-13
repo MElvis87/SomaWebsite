@@ -250,6 +250,7 @@
     wasSignedIn = signedIn;
     if (signedIn) activate(); else deactivate();
   }
+  window.addEventListener('soma:guide-request',function(event){if(!active||!input)return;open(true);input.value=String(event.detail?.question||'').slice(0,500);input.focus();});
   if (location.protocol === "file:") return;
   window.addEventListener('soma:floating-open', function (event) {
     if (event.detail?.panel !== 'guide' && panel && !panel.hidden) open(false, false);

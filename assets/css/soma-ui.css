@@ -498,3 +498,109 @@ body.soma-subject .soma-empty-model small { max-width:40ch; font-size:.85rem; li
 body.soma-subject[data-theme="dark"] .soma-empty-model { color:#edf4ff; }
 body.soma-subject[data-theme="dark"] .soma-empty-model small { color:#bac8d8; }
 @media(max-width:575.98px) { body.soma-subject .soma-empty-model { min-height:200px; margin:8px; } }
+
+/* Accent-aware topic search: shared by the navbar and floating finder. */
+body.soma-site {
+  --find-accent:var(--soma-account-accent,var(--primary,#0a2463));
+  --find-panel:var(--soma-panel,#fff); --find-ink:var(--text-color,#0f172a);
+  --find-muted:var(--muted-text,#526178);
+  --find-readable:color-mix(in srgb,var(--find-accent) 50%,#000);
+  --find-ring:color-mix(in srgb,var(--find-accent) 30%,transparent);
+}
+body.soma-site[data-theme="dark"] {
+  --find-ink:#edf4ff; --find-muted:#b6c5d6;
+  --find-readable:color-mix(in srgb,var(--find-accent) 25%,#fff);
+  --find-ring:color-mix(in srgb,var(--find-accent) 45%,#fff);
+}
+body.soma-site .navbar #searchForm .input-group {
+  border:1px solid var(--soma-border); border-radius:13px; background:var(--find-panel);
+  overflow:hidden; transition:border-color .2s ease,box-shadow .2s ease;
+}
+body.soma-site .navbar #searchForm .input-group:focus-within {
+  border-color:var(--find-readable); box-shadow:0 0 0 3px color-mix(in srgb,var(--find-accent) 13%,transparent);
+}
+body.soma-site .navbar #searchForm .form-control {
+  border:0!important; background:transparent!important; color:var(--find-ink)!important;
+  box-shadow:none!important; min-width:0; padding:10px 12px;
+}
+body.soma-site .navbar #searchForm .btn {
+  border:0!important; border-left:1px solid var(--soma-border)!important;
+  color:var(--find-readable)!important; background:color-mix(in srgb,var(--find-accent) 7%,var(--find-panel))!important;
+  min-width:44px; transition:background-color .2s ease;
+}
+body.soma-site .soma-find-bar.search-navigation {
+  width:min(calc(100% - 32px),600px); max-width:600px; right:16px;
+  padding:14px!important; border-radius:18px!important;
+  border:1px solid color-mix(in srgb,var(--find-accent) 22%,var(--soma-border))!important;
+  background:var(--find-panel)!important; color:var(--find-ink)!important;
+  box-shadow:0 16px 50px rgba(15,23,42,.17)!important;
+  font-family:Inter,"Segoe UI",sans-serif;
+}
+body.soma-site[data-theme="dark"] .soma-find-bar.search-navigation { box-shadow:0 18px 50px rgba(0,0,0,.4)!important; }
+body.soma-site .soma-find-bar.is-active { animation:soma-find-appear .2s ease-out; }
+body.soma-site .soma-find-form { grid-template-columns:minmax(100px,1fr) auto auto; gap:12px; }
+body.soma-site .soma-find-input-wrap { margin:0; }
+body.soma-site .soma-find-input-wrap .fas { color:var(--find-readable)!important; }
+body.soma-site .soma-find-input {
+  min-height:44px; border:1px solid var(--soma-border)!important; border-radius:11px!important;
+  background:var(--soma-panel-2,#f9fbfd)!important; color:var(--find-ink)!important;
+  font-size:.88rem; transition:border-color .2s ease,box-shadow .2s ease;
+}
+body.soma-site .soma-find-input:focus { border-color:var(--find-readable)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--find-accent) 13%,transparent)!important; outline:0; }
+body.soma-site :is(#searchForm .form-control,.soma-find-input)::placeholder { color:var(--find-muted)!important; opacity:1; }
+body.soma-site :is(#searchForm .form-control,.soma-find-input) { caret-color:var(--find-readable); }
+body.soma-site .soma-find-count {
+  min-width:0; padding:6px 9px; border-radius:9px; font-size:.76rem; font-weight:600;
+  color:var(--find-muted)!important; background:color-mix(in srgb,var(--find-accent) 7%,var(--find-panel));
+}
+body.soma-site .soma-find-count strong { color:var(--find-ink)!important; }
+body.soma-site .soma-find-actions { gap:6px; }
+body.soma-site .soma-find-actions .btn {
+  width:40px; min-width:40px; height:44px; border-radius:11px;
+  border:1px solid var(--soma-border)!important; background:var(--find-panel)!important;
+  color:var(--find-readable)!important; transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+body.soma-site .soma-find-actions .btn:hover:not(:disabled),body.soma-site .navbar #searchForm .btn:hover {
+  background:color-mix(in srgb,var(--find-accent) 13%,var(--find-panel))!important; border-color:var(--find-readable)!important;
+}
+body.soma-site .soma-find-actions .btn:disabled { opacity:.4; cursor:default; }
+body.soma-site :is(.soma-find-actions .btn,#searchForm .btn):focus-visible { outline:2px solid var(--find-readable); outline-offset:2px; box-shadow:none; }
+body.soma-site :is(.search-match,.soma-search-match,mark.search-match) {
+  background:color-mix(in srgb,var(--find-accent) 15%,var(--find-panel))!important;
+  color:var(--find-ink)!important; box-shadow:0 0 0 1px var(--find-ring)!important;
+  font-weight:650!important; border-radius:4px!important;
+}
+body.soma-site :is(.current-search-match,mark.current-search-match) {
+  background:color-mix(in srgb,var(--find-accent) 45%,#000)!important; color:#fff!important;
+  outline:2px solid var(--find-readable)!important; outline-offset:2px!important;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--find-accent) 14%,transparent)!important;
+}
+@keyframes soma-find-appear { from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0} }
+@media(max-width:767.98px) {
+ body.soma-site .soma-find-bar.search-navigation { right:8px; width:calc(100% - 16px); max-width:none; padding:12px!important; }
+ body.soma-site .soma-find-form { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+ body.soma-site .soma-find-input-wrap { grid-column:1/-1; }
+ body.soma-site .soma-find-count { justify-self:start; text-align:left; white-space:normal; }
+ body.soma-site .soma-find-actions .btn { flex:0 0 40px; }
+ body.soma-site .soma-find-input { font-size:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ body.soma-site .soma-find-bar.is-active { animation:none; }
+ body.soma-site :is(.soma-find-input,.soma-find-actions .btn),body.soma-site .navbar #searchForm :is(.input-group,.btn) { transition:none; }
+}
+/* Search discovery uses the same account accent and accessible panel palette. */
+.soma-find-bar.search-navigation{flex-direction:column;max-height:calc(100dvh - var(--soma-find-top,100px) - 16px);overflow:auto;width:min(680px,calc(100vw - 32px))}
+.soma-find-form{width:100%}
+.soma-global-search{width:100%;border-top:1px solid color-mix(in srgb,var(--find-ink) 16%,transparent);padding-top:14px;color:var(--find-ink)}
+.soma-search-heading{font-weight:700;margin-bottom:10px}
+.soma-search-filters{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.soma-search-filters label{font-size:.8rem;flex:1;min-width:125px;color:var(--find-ink)}
+.soma-search-filters select{display:block;width:100%;margin-top:4px;padding:9px;border-radius:10px;background:var(--find-panel);color:var(--find-ink);border:1px solid color-mix(in srgb,var(--find-accent) 35%,transparent)}
+.soma-search-filters .soma-search-check{display:flex;align-items:center;gap:7px;flex-basis:100%;min-height:28px}.soma-search-check input{accent-color:var(--find-accent)}
+.soma-search-status,.soma-search-help{font-size:.8rem;color:var(--find-muted);margin:10px 0}
+.soma-search-results{display:grid;gap:7px;max-height:330px;overflow:auto;overscroll-behavior:contain}
+.soma-search-result{display:grid;gap:4px;padding:12px;border:1px solid color-mix(in srgb,var(--find-accent) 20%,transparent);border-radius:12px;color:var(--find-ink)!important;text-decoration:none!important;font-size:.86rem;transition:background .15s,border-color .15s}
+.soma-search-result:hover,.soma-search-result:focus-visible{background:color-mix(in srgb,var(--find-accent) 12%,var(--find-panel));border-color:var(--find-readable);outline:2px solid var(--find-readable);outline-offset:-2px}
+.soma-search-result-meta{color:var(--find-readable);font-size:.76rem}.soma-search-guide{margin-top:12px;padding:9px 14px;border-radius:10px;border:1px solid var(--find-readable);background:var(--find-panel);color:var(--find-readable)}
+@media(prefers-reduced-motion:reduce){.soma-search-result{transition:none}}
+.soma-search-home-launch{display:block;margin:18px auto;padding:12px 20px;border-radius:24px;border:1px solid var(--primary,#0a2463);color:var(--find-readable);background:var(--find-panel);font-weight:600}
