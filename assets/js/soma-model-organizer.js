@@ -27,7 +27,10 @@
     if(!src&&id){src="https://sketchfab.com/models/"+id+"/embed";}
     return src.trim();
   }
+  function validSource(src){return typeof src==='string'&&/^https:\/\/sketchfab\.com\/models\/[a-f\d]{32}\/embed(?:[?#].*)?$/i.test(src);}
+  function placeholder(title){var stage=document.createElement('div');stage.className='soma-model-stage soma-empty-model';stage.setAttribute('role','group');stage.setAttribute('aria-label',(title||'3D model')+' model placeholder');var icon=document.createElement('i');icon.className='fas fa-cube';icon.setAttribute('aria-hidden','true');var name=document.createElement('p');name.textContent=title||'3D model';var hint=document.createElement('small');hint.textContent='3D model coming soon. Explore the notes and quiz below.';stage.append(icon,name,hint);return stage;}
   function buildModel(model){
+    if(!validSource(model.src))return placeholder(model.title);
     var wrapper=document.createElement("div");
     wrapper.className="sketchfab-embed-wrapper";
     var frameBox=document.createElement("div");
@@ -65,7 +68,8 @@
       provider:host.getAttribute("data-model-provider")||"Sketchfab",
       allow:host.getAttribute("data-model-allow")||modelAllow
     };
-    if(!dataModel.src){return null;}
+    if(!validSource(dataModel.src)){host.replaceChildren(placeholder(dataModel.title));host.classList.add('needs-model-src');host.setAttribute('data-model-ready','false');return host;}
+    host.classList.remove('needs-model-src');
     host.innerHTML="";
     host.appendChild(buildModel(dataModel));
     host.classList.add("model-ready");
@@ -84,6 +88,7 @@
       iframe.setAttribute("allow",iframe.getAttribute("allow")||modelAllow);
       iframe.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
       var src=iframe.getAttribute("src")||"";
+      if(!validSource(src)){var missing=placeholder(iframe.getAttribute('title'));iframe.parentNode.replaceChild(missing,iframe);return;}
       var modelContainer=iframe.closest(".model-container");
       if(modelContainer&&(src.indexOf("YOUR_")!==-1||src.indexOf("MODEL_URL_HERE")!==-1)){modelContainer.classList.add("needs-model-src");}
       if(!iframe.closest(".responsive-iframe-container")){

@@ -489,3 +489,12 @@ body.soma-subject #topicsAccordion .subject-badge :is(i,span) { color:inherit!im
 /* Original and extended badges use the same icon spacing. */
 body.soma-subject #topicsAccordion .subject-badge { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 body.soma-subject #topicsAccordion .subject-badge > i { flex:0 0 auto; font-size:.75rem; line-height:1; }
+
+/* Empty model slots contain no iframe and never request the homepage. */
+body.soma-subject .responsive-iframe-container:has(> .soma-empty-model) { height:auto!important; padding-bottom:0!important; aspect-ratio:auto; }
+body.soma-subject .soma-empty-model { min-height:240px; width:auto; margin:12px; gap:8px; color:var(--text-color,#0f172a); }
+body.soma-subject .soma-empty-model p { margin:0; font-size:1rem; font-weight:600; color:inherit; }
+body.soma-subject .soma-empty-model small { max-width:40ch; font-size:.85rem; line-height:1.6; color:var(--muted-text,#526178); }
+body.soma-subject[data-theme="dark"] .soma-empty-model { color:#edf4ff; }
+body.soma-subject[data-theme="dark"] .soma-empty-model small { color:#bac8d8; }
+@media(max-width:575.98px) { body.soma-subject .soma-empty-model { min-height:200px; margin:8px; } }
