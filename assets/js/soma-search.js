@@ -61,6 +61,8 @@
       '</form>'
     ].join("");
 
+    var summary=document.createElement('p');summary.id='somaFindSummary';summary.className='soma-find-summary';summary.textContent='Search results';bar.querySelector('.soma-find-form').prepend(summary);
+    if(document.body.classList.contains('soma-subject')&&document.getElementById('searchInput')){bar.classList.add('soma-finder-summary-mode');bar.querySelector('.soma-find-input-wrap').hidden=true;}
     document.body.appendChild(bar);
 
     state.bar = bar;
@@ -81,6 +83,7 @@
 
   function positionBar() {
     if (!state.bar) return;
+    if(window.visualViewport){document.body.style.setProperty('--soma-viewport-top',Math.max(0,window.visualViewport.offsetTop)+'px');document.body.style.setProperty('--soma-viewport-height',window.visualViewport.height+'px');}
     var navbar = document.querySelector(".navbar");
     var top = 16;
     if (navbar) {
@@ -99,8 +102,9 @@
     state.bar.style.display = "flex";
     state.bar.style.zIndex = "2147483647";
     if (focusInput && state.input) {
-      state.input.focus();
-      state.input.select();
+      var input=state.bar.classList.contains('soma-finder-summary-mode')?state.navInput:state.input;
+      if(input===state.navInput){state.legacyForm.classList.add('search-open');var toggle=document.querySelector('.nav-search-btn');if(toggle)toggle.setAttribute('aria-expanded','true');positionBar();}
+      input.focus({preventScroll:true});input.select();
     }
   }
 
@@ -173,6 +177,7 @@
   function performSearch(value, options) {
     var query = (value || "").trim();
     var opts = options || {};
+    window.clearTimeout(state.scrollTimer);
     window.clearTimeout(state.pendingTimer);
     state.scope = searchRoot();
     clearHighlights();
@@ -192,19 +197,20 @@
     });
 
     state.index = state.matches.length ? 0 : -1;
-    updateCurrent(true);
+    updateCurrent(opts.scroll !== false);
     updateInfo();
   }
 
   function scheduleSearch(value, source) {
     window.clearTimeout(state.pendingTimer);
     state.pendingTimer = window.setTimeout(function () {
-      performSearch(value, { source: source, keepOpen: true });
+      performSearch(value, { source: source, keepOpen: true, scroll: false });
     }, 80);
   }
 
   function updateInfo() {
     if (!state.info) return;
+    var summary=document.getElementById('somaFindSummary');if(summary)summary.textContent=state.query?'Search results for “'+state.query+'”':'Search results';
     if (!state.query) {
       state.info.textContent = "Type to find in topics";
     } else if (!state.matches.length) {
@@ -251,7 +257,9 @@
     if (!scrollToMatch || state.index < 0) return;
     var current = state.matches[state.index].node;
     ancestorCollapses(current).forEach(showCollapse);
-    window.setTimeout(function () {
+    window.clearTimeout(state.scrollTimer);
+    state.scrollTimer=window.setTimeout(function () {
+      if(state.matches[state.index]?.node!==current)return;
       current.scrollIntoView({ behavior: window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block: "center", inline: "nearest" });
       positionBar();
     }, 180);
@@ -321,6 +329,7 @@
     if (state.clear) state.clear.addEventListener("click", function (event) { stop(event); clearSearch(false); }, true);
 
     window.addEventListener("resize", positionBar);
+    if(window.visualViewport){window.visualViewport.addEventListener('resize',positionBar);window.visualViewport.addEventListener('scroll',positionBar);}
     document.addEventListener("shown.bs.collapse", positionBar);
     document.addEventListener("hidden.bs.collapse", positionBar);
 
