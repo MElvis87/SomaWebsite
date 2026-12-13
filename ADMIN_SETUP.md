@@ -93,3 +93,6 @@ For the new public-only build, cookie/session protection, optional administrator
 
 ## Public beta feedback
 Public pages include a dismissible beta notice, a replayable five-step welcome tour and a Feedback button. Visitors and signed-in learners can send a category, message, page name and optional contact email. The API limits submissions to five per network identifier per hour; contact details are not required. Reports appear only in Admin → Feedback, latest 100 first. Set reports to New, Reviewed or Resolved; changes show the shared save confirmation. D1 creates its separate site_feedback table on first use; Mongo uses the site_feedback collection. No email notification is sent. Review stored reports regularly and remove personal information through trusted database administration when a deletion request requires it.
+
+## Delete a learner account
+In Accounts, choose Delete account and type the exact account email. Deletion is permanent and invalidates access; administrator accounts cannot be deleted through this control. The audit retains an account-deleted event with the account ID. Feedback, aggregate statistics, historical announcements and backup copies are not automatically purged by deleting an account. Review separate privacy-deletion requests for those records.

@@ -285,3 +285,22 @@ test('public feedback is validated, throttled and private to administrators with
   assert.equal((await f.api('site/feedback','POST',payload)).status,429);
  }finally{f.sqlite.close();}
 });
+
+test('admin account deletion requires exact confirmation, protects admins and revokes deleted account access',async()=>{
+ const f=await fixture();try{
+  f.promote();const login=await f.login(),token=login.data.token,id=f.learner.user.id;
+  assert.equal((await f.api('admin/users','DELETE',{id,confirmation:'learner@example.test'})).status,401);
+  assert.equal((await f.api('admin/users','DELETE',{id,confirmation:'wrong@example.test'},token)).status,400);
+  assert.equal((await f.api('admin/users','DELETE',{id:f.owner.user.id,confirmation:'owner@example.test'},token)).status,409);
+  assert.equal((await f.api('site/feedback')).status,404);
+  assert.equal((await f.api('site/feedback','PATCH',{id:'x',status:'resolved'})).status,404);
+  const {securityStore}=await import('../lib/soma-security.mjs');const records=await securityStore(f.env.DB);await records.set('verified:'+id,{at:'test'});await records.set('link:test-deletion',{userId:id,email:'learner@example.test',expires:Date.now()+60000});
+  assert.equal((await f.api('admin/users','DELETE',{id,confirmation:'learner@example.test'},token)).status,200);
+  assert.equal(await records.get('verified:'+id),null);assert.equal(await records.get('link:test-deletion'),null);
+  assert.equal(f.sqlite.prepare('SELECT id FROM users WHERE id=?').get(id),undefined);
+  assert.equal((await f.api('auth/me','GET',null,f.learner.token)).data.user,null);
+  assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password:f.password})).status,401);
+  assert.equal((await f.api('admin/users','DELETE',{id,confirmation:'learner@example.test'},token)).status,404);
+  assert.ok((await f.api('admin/audit','GET',null,token)).data.entries.some(item=>item.action==='account_deleted'&&item.target===id));
+ }finally{f.sqlite.close();}
+});

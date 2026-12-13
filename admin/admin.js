@@ -31,7 +31,7 @@
     var result=await response.json().catch(function(){return {};});
     if(!response.ok){if(response.status===401&&!isLogin){sessionStorage.removeItem('somaAdminSession');location.replace('login.html');}throw Error((result.error||'The request could not be completed.')+(response.status>=500&&response.headers.get('X-Request-ID')?' Reference: '+response.headers.get('X-Request-ID'):''));}
     if(method&&method!=='GET'&&!['login','logout'].includes(path)){
-      var label={content:method==='DELETE'?'Lesson restored.':'Lesson saved.',settings:'Site controls saved.',ads:method==='DELETE'?'Ad archived.':'Ad saved.','ads/settings':'Ad delivery settings saved.',announcements:method==='PATCH'?'Announcement archived.':'Announcement published.',users:'Account access saved.','users/plan':'Account plan saved.'}[path]||'Changes saved.';
+      var label={content:method==='DELETE'?'Lesson restored.':'Lesson saved.',settings:'Site controls saved.',ads:method==='DELETE'?'Ad archived.':'Ad saved.','ads/settings':'Ad delivery settings saved.',announcements:method==='PATCH'?'Announcement archived.':'Announcement published.',users:method==='DELETE'?'Account deleted.':'Account access saved.','users/plan':'Account plan saved.'}[path]||'Changes saved.';
       if(form&&version===formVersions.get(form))formState(form,'Saved just now',false);toast(label,false);
     }
     return result;
@@ -95,10 +95,17 @@
     $('registrationSummary').textContent=data.registrations.reduce(function(sum,row){return sum+row.count;},0)+' account registrations during this period.';
     $('aiSummary').textContent=data.ai.length?data.ai.reduce(function(sum,row){return sum+row.requests;},0)+' Cloudflare AI requests recorded during this period.':'No persistent AI usage records for this period. Local server AI quotas are held in memory.';
   }
+  function showDeleteAccount(user){
+    var dialog=node('dialog',undefined,'admin-delete-dialog'),heading=node('h2','Delete account?'),copy=node('p','Permanently delete '+user.email+' and remove their access. This cannot be undone. Administrative audit history is retained.'),form=node('form'),label=node('label','Type the account email to confirm'),input=node('input'),buttons=node('div',undefined,'actions'),cancel=node('button','Cancel'),submit=node('button','Delete permanently','admin-delete-account');
+    heading.id='deleteAccountTitle';dialog.setAttribute('aria-labelledby',heading.id);input.id='deleteAccountEmail';input.type='email';input.required=true;input.autocomplete='off';label.htmlFor=input.id;cancel.type='button';submit.type='submit';buttons.append(cancel,submit);form.append(label,input,buttons);dialog.append(heading,copy,form);document.body.appendChild(dialog);
+    function close(){dialog.close();dialog.remove();$('searchUsers').focus();}cancel.addEventListener('click',close);dialog.addEventListener('cancel',function(event){event.preventDefault();if(form.getAttribute('aria-busy')==='true')return;close();});
+    form.addEventListener('submit',function(event){event.preventDefault();if(input.value.trim().toLowerCase()!==user.email.toLowerCase()){input.setCustomValidity('Enter the account email exactly.');input.reportValidity();return;}perform(async function(){await api('users','DELETE',{id:user.id,confirmation:input.value});close();await loadUsers();message('Account permanently deleted.');},submit);});input.addEventListener('input',function(){input.setCustomValidity('');});dialog.showModal();input.focus();
+  }
   async function loadUsers(){
     var data=await api('users?search='+encodeURIComponent($('searchUsers').value)+'&page='+userPage);$('userRows').replaceChildren();
     data.users.forEach(function(user){var identity=node('div',user.name);identity.appendChild(node('small',user.email));var access=node('span','Protected');
       if(user.role!=='admin'){access=node('button',user.status==='active'?'Suspend':'Restore');access.type='button';access.addEventListener('click',function(){if(!confirm((user.status==='active'?'Suspend access for ':'Restore access for ')+user.email+'?'))return;perform(async function(){await api('users','PATCH',{id:user.id,status:user.status==='active'?'suspended':'active'});await loadUsers();message('Account access updated.');},access);});}
+      if(user.role!=='admin'){var actions=node('div',undefined,'actions'),remove=node('button','Delete account','admin-delete-account');remove.type='button';remove.setAttribute('aria-label','Delete account for '+user.email);remove.addEventListener('click',function(){showDeleteAccount(user);});actions.append(access,remove);access=actions;}
       var plan=node('span',user.role==='admin'?'Administrator':'Premium');
       $('userRows').appendChild(tableRow([identity,plan,user.status,utc(user.createdAt),access]));});
     if(!data.users.length)emptyRow($('userRows'),5,'No matching accounts.');
