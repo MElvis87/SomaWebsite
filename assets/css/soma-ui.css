@@ -462,16 +462,30 @@ body.soma-subject #topicsAccordion .soma-curriculum-item > .accordion-header > .
 body.soma-subject #topicsAccordion .soma-topic-tag {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   flex:0 0 auto; max-width:140px; margin:0!important; padding:5px 10px!important;
-  border:1px solid color-mix(in srgb,var(--primary,#0f766e) 22%,transparent);
-  border-radius:999px; background:color-mix(in srgb,var(--primary,#0f766e) 9%,var(--soma-panel,#fff))!important;
-  color:var(--text-color,#0f172a)!important; line-height:1.4; white-space:normal;
+  border-radius:999px; line-height:1.4; white-space:normal;
 }
 body.soma-subject #topicsAccordion .soma-topic-tag i { flex-shrink:0; font-size:.75rem; color:inherit; }
 body.soma-subject #topicsAccordion .soma-topic-title { min-width:0; overflow-wrap:anywhere; }
 body.soma-subject #topicsAccordion .soma-curriculum-item .accordion-button::after { flex-shrink:0; }
-body.soma-subject[data-theme="dark"] #topicsAccordion .soma-topic-tag { color:#e5eef8!important; }
 @media(max-width:575.98px) {
  body.soma-subject #topicsAccordion .soma-curriculum-item > .accordion-header > .accordion-button { gap:10px; align-items:flex-start; }
  body.soma-subject #topicsAccordion .soma-topic-tag { max-width:110px; font-size:.65rem!important; padding:4px 7px!important; }
  body.soma-subject #topicsAccordion .soma-topic-tag i { font-size:.68rem; }
 }
+
+/* Original and extended topic pills share one account-accent palette. */
+body.soma-subject #topicsAccordion .subject-badge {
+  --topic-accent:var(--soma-account-accent,var(--primary,#0a2463));
+  background:color-mix(in srgb,var(--topic-accent) 9%,var(--soma-panel,#fff))!important;
+  color:color-mix(in srgb,var(--topic-accent) 55%,#000)!important;
+  border:1px solid color-mix(in srgb,var(--topic-accent) 25%,var(--soma-border,#dde5ec))!important;
+}
+body.soma-subject[data-theme="dark"] #topicsAccordion .subject-badge {
+  background:color-mix(in srgb,var(--topic-accent) 14%,var(--soma-panel,#121c27))!important;
+  color:color-mix(in srgb,var(--topic-accent) 25%,#fff)!important;
+}
+body.soma-subject #topicsAccordion .subject-badge :is(i,span) { color:inherit!important; }
+
+/* Original and extended badges use the same icon spacing. */
+body.soma-subject #topicsAccordion .subject-badge { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+body.soma-subject #topicsAccordion .subject-badge > i { flex:0 0 auto; font-size:.75rem; line-height:1; }
