@@ -604,3 +604,13 @@ body.soma-site :is(.current-search-match,mark.current-search-match) {
 .soma-search-result-meta{color:var(--find-readable);font-size:.76rem}.soma-search-guide{margin-top:12px;padding:9px 14px;border-radius:10px;border:1px solid var(--find-readable);background:var(--find-panel);color:var(--find-readable)}
 @media(prefers-reduced-motion:reduce){.soma-search-result{transition:none}}
 .soma-search-home-launch{display:block;margin:18px auto;padding:12px 20px;border-radius:24px;border:1px solid var(--primary,#0a2463);color:var(--find-readable);background:var(--find-panel);font-weight:600}
+
+/* Keep the page finder compact; advanced discovery is explicitly expanded. */
+body.soma-site .soma-find-bar.search-navigation{height:auto!important;min-height:0!important;bottom:auto!important;justify-content:flex-start;align-items:stretch;gap:0;overflow-x:hidden}
+body.soma-site .soma-find-form{flex:0 0 auto;min-width:0}
+body.soma-site .soma-global-search{height:auto!important;min-height:0!important;margin:12px 0 0!important;padding:14px 0 0!important;flex:0 0 auto;max-width:100%;overflow-x:hidden}
+body.soma-site .soma-global-search[hidden]{display:none!important}
+body.soma-site .soma-search-expanded{max-height:calc(100dvh - var(--soma-find-top,100px) - 16px)}
+body.soma-site .soma-search-expand[aria-expanded="true"]{background:color-mix(in srgb,var(--find-accent) 15%,var(--find-panel))!important;border-color:var(--find-readable)!important}
+body.soma-site .soma-search-result{min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){body.soma-site .soma-find-actions{gap:4px}body.soma-site .soma-find-actions .btn{width:34px;min-width:34px;flex-basis:34px}body.soma-site .soma-find-count{font-size:.72rem}}
