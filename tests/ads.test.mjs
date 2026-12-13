@@ -18,3 +18,9 @@ test('local media storage serves BSON binary data and suffix ranges without file
   response=await mediaResponse(key,new Request('https://soma.test',{headers:{Range:'bytes=1-2,3-4'}}),storage);assert.equal(response.status,416);
   await storage.delete(key);assert.equal((await mediaResponse(key,new Request('https://soma.test'),storage)).status,404);
 });
+
+test('uploads detect a valid file when the browser omits its MIME type',async()=>{
+ const bytes=new Uint8Array(await readFile('assets/ads/ad-1.jpg'));let metadata;
+ const result=await uploadAd({bytes,type:'application/octet-stream',actor:'admin',storage:{async put(key,data,type){metadata={key,type};},async delete(){}},store:{async saveAd(){}}});
+ assert.equal(result.ad.type,'image/jpeg');assert.equal(metadata.type,'image/jpeg');assert.ok(metadata.key.endsWith('.jpg'));
+});

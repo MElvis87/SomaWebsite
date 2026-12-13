@@ -215,7 +215,7 @@ async function handleRequest(context) {
         }
         return json(await adminRequest({path:path.slice(6),method,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
-        authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,
+        authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,adStorageReady:!!env.AVATARS,
         verifySecondFactor:async(id,code)=>verifyAdminFactor(await securityStore(env.DB),id,code,env.MFA_ENCRYPTION_KEY||env.SESSION_SECRET),
         verifyPassword:async(account,password)=>equalValues(await passwordHash(password,account.password_salt),account.password_hash)}),200,{'cache-control':'no-store'});}
       catch(error){if(!error.status)console.error('Soma administrator failure',path,error,context.requestId);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}

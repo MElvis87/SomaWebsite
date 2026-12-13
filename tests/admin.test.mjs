@@ -228,8 +228,9 @@ test('an incompatible ad-reporting table cannot take down admin login, overview 
  assert.equal((await f.api('assistant/status','GET',null,f.owner.token)).status,200);
  assert.equal((await f.api('site/config?page=index.html')).status,200);
  console.error=(...args)=>logs.push(args);
- assert.equal((await f.api('admin/ads','GET',null,token)).status,503);
- assert.ok(logs.some(args=>args[0]==='Soma administrator failure'&&args[2].code==='D1_SETUP_FAILED'));
+ const ads=await f.api('admin/ads','GET',null,token);assert.equal(ads.status,200);assert.ok(ads.data.ads.length);assert.match(ads.data.statsWarning,/reporting is unavailable/);
+ assert.ok(logs.some(args=>args[0]==='Soma ad reporting unavailable'&&args[1].code==='D1_SETUP_FAILED'));
+ const creative=ads.data.ads[0];assert.equal((await f.api('admin/ads','PUT',{...creative,title:'Editing survives unavailable reporting'},token)).status,200);
  assert.equal((await f.api('admin/me','GET',null,token)).status,200);
  assert.equal((await f.api('assistant/status','GET',null,f.owner.token)).status,200);
  }finally{console.error=originalLog;f.sqlite.close();}
@@ -302,5 +303,13 @@ test('admin account deletion requires exact confirmation, protects admins and re
   assert.equal((await f.api('auth/login','POST',{email:'learner@example.test',password:f.password})).status,401);
   assert.equal((await f.api('admin/users','DELETE',{id,confirmation:'learner@example.test'},token)).status,404);
   assert.ok((await f.api('admin/audit','GET',null,token)).data.entries.some(item=>item.action==='account_deleted'&&item.target===id));
+ }finally{f.sqlite.close();}
+});
+
+test('ad delivery normalizes Cloudflare clean URLs without exposing ads to Premium accounts',async()=>{
+ const f=await fixture();try{
+ const clean=await f.api('site/ads?page=3dbio'),html=await f.api('site/ads?page=3dbio.html');
+ assert.equal(clean.status,200);assert.ok(clean.data.ads.length);assert.deepEqual(clean.data.ads,html.data.ads);
+ const premium=await f.api('site/ads?page=3dbio','GET',null,f.learner.token);assert.equal(premium.data.ads.length,0);
  }finally{f.sqlite.close();}
 });

@@ -1,13 +1,13 @@
 /* Managed in-app ads. Premium/admin eligibility is also checked by the API. */
 (function(){
   'use strict';
-  var page=location.pathname.split('/').pop()||'index.html',ads=[],settings={enabled:false,interval:20,duration:5},eligible=false,accountAdFree=null,epoch=0,identity='',active=null,timer=0,request=null,last='',lastRefresh=0;
+  var page=location.pathname.split('/').pop()||'index.html';if(!page.endsWith('.html'))page+='.html';var ads=[],settings={enabled:false,interval:20,duration:5},eligible=false,accountAdFree=null,epoch=0,identity='',active=null,timer=0,request=null,last='',lastRefresh=0;
   function node(tag,text,cls){var el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
   function token(){try{return localStorage.getItem('somaAuthToken')||'';}catch{return '';}}
   function user(){return window.SomaAuth?.currentUser?.()||null;}
   function premium(){return accountAdFree===null?!!user():accountAdFree;}
   function authKey(){return token()+'|'+(user()?.id||'guest')+'|'+(user()?.role||'')+'|'+document.documentElement.classList.contains('soma-auth-pending');}
-  function blocked(){var target=document.activeElement;return document.hidden||premium()||document.documentElement.classList.contains('soma-auth-pending')||document.body.classList.contains('modal-open')||document.body.classList.contains('soma-account-open')||document.body.classList.contains('soma-suspension-open')||!!document.querySelector('.soma-guide-launcher[aria-expanded=true],.soma-game-launcher[aria-expanded=true],.soma-notice-bell[aria-expanded=true]')||!!(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable));}
+  function blocked(){var target=document.activeElement;return document.hidden||premium()||document.documentElement.classList.contains('soma-auth-pending')||document.body.classList.contains('modal-open')||document.body.classList.contains('soma-account-open')||document.body.classList.contains('soma-suspension-open')||!!document.querySelector('.soma-guide-launcher[aria-expanded=true],.soma-game-launcher[aria-expanded=true],.soma-notice-bell[aria-expanded=true],.soma-beta-dialog[open],.soma-tools-drawer[data-open=true]')||!!(target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)||target.isContentEditable));}
   function schedule(){if(timer)return;if(eligible&&settings.enabled&&ads.length)timer=setTimeout(function(){timer=0;attempt();},settings.interval*1000);}
   function close(complete){
     var item=active;if(!item)return;active=null;clearTimeout(item.viewTimer);clearTimeout(item.endTimer);clearTimeout(item.loadTimer);clearInterval(item.counter);

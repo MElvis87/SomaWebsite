@@ -225,7 +225,7 @@ app.use('/api/admin',async(req,res)=>{
       return res.json(await uploadAd({bytes:new Uint8Array(req.body),type:req.headers['content-type']||'',storage:mongoAdStorage(client().db(DB_NAME)),store,actor:actor.user.id}));
     }
     res.json(await adminRequest({path:req.path.replace(/^\//,''),method:req.method,input:req.method==='GET'?req.query:req.body,
-      authorization:req.headers.authorization||'',store:await adminStore(),secret:JWT_SECRET,
+      authorization:req.headers.authorization||'',store:await adminStore(),secret:JWT_SECRET,adStorageReady:true,
       verifySecondFactor:async(id,code)=>{const {verifyAdminFactor}=await import('./lib/soma-mfa.mjs');const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');return verifyAdminFactor(mongoSecurityStore(client().db(DB_NAME),ObjectId),id,code,process.env.MFA_ENCRYPTION_KEY||JWT_SECRET);},
       verifyPassword:(account,password)=>checkPassword(password,account)}));
   }catch(error){res.status(error.status||503).json({error:error.status?error.message:'The administrator service is unavailable.'});}

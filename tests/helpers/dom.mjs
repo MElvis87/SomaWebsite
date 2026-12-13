@@ -15,6 +15,7 @@ export function makeDOM(html=''){
     replaceChildren(...children){this.children=[];this.text='';this.append(...children);}
     remove(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(child=>child!==this);this.parentElement=null;}
     matches(selector){
+      const compound=selector.match(/^(\.[\w-]+)(\[.*\])$/);if(compound)return this.matches(compound[1])&&this.matches(compound[2]);
       if(selector.startsWith('.'))return this.classList.contains(selector.slice(1));if(selector.startsWith('#'))return this.id===selector.slice(1);
       const attribute=selector.match(/^([\w-]+)?\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/);
       if(attribute){const value=this.attrs[attribute[2]]??this[attribute[2]];return (!attribute[1]||this.tag===attribute[1])&&(attribute[3]===undefined?value!==undefined:String(value)===attribute[3]);}

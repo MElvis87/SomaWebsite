@@ -5,12 +5,12 @@ import {readFile} from 'node:fs/promises';
 import {makeDOM} from './helpers/dom.mjs';
 const code=await readFile('assets/js/soma-ads.js','utf8');
 const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));};
-async function player(role=null,interval=20){
+async function player(role=null,interval=20,pathname='/3dbio.html'){
   const dom=makeDOM(''),created=[],timeouts=new Map(),intervals=new Map(),events={},calls=[];let now=0,id=0,mutation;
   const state={user:role?{id:'user',role}:null,ads:[{id:'ad1',src:'/api/site/ad-media/test.jpg',type:'image/jpeg',alt:'Science advertisement',href:'https://example.test'}],enabled:true};
   dom.document.createElement=tag=>{const el=new dom.Element(tag);if(tag==='video'){el.readyState=4;el.currentTime=0;el.duration=10;el.load=()=>{};el.pause=()=>el.paused=true;el.play=()=>{el.paused=false;dom.emit(el,'playing');return Promise.resolve();};}created.push(el);return el;};Object.defineProperty(dom.document,'activeElement',{get:()=>dom.focused()||dom.document.body});Object.defineProperty(dom.Element.prototype,'isConnected',{get(){return !!this.closest('body');}});
   class Clock extends Date{static now(){return now;}}
-  const context={document:dom.document,location:{protocol:'https:',pathname:'/3dbio.html'},navigator:{},localStorage:{getItem:()=>state.user?'test-token':''},crypto,Date:Clock,AbortController,
+  const context={document:dom.document,location:{protocol:'https:',pathname:pathname},navigator:{},localStorage:{getItem:()=>state.user?'test-token':''},crypto,Date:Clock,AbortController,
     setTimeout:(fn,ms)=>{const key=++id;timeouts.set(key,{fn,time:now+ms});return key;},clearTimeout:key=>timeouts.delete(key),setInterval:(fn,ms)=>{const key=++id;intervals.set(key,{fn,ms});return key;},clearInterval:key=>intervals.delete(key),
     MutationObserver:class{constructor(fn){mutation=fn;}observe(){}},window:{SomaAuth:{currentUser:()=>state.user},addEventListener:(name,fn)=>events[name]=fn},
     fetch:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(url.includes('/events')?{ok:true}:{eligible:state.enabled&&!state.user,adFree:!!state.user,settings:{enabled:state.enabled,interval,duration:5},ads:state.ads}));}};
@@ -35,9 +35,19 @@ test('video impressions require playback progress and completion is recorded onl
   page.emit(video,'ended');await page.settle();assert.deepEqual(page.eventNames(),['view','complete']);assert.equal(page.document.querySelector('.soma-ad-overlay'),null);assert.equal(video.paused,true);
 });
 test('every public page loads managed ad assets once',async()=>{
-  for(const name of ['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){const html=await readFile(name+'.html','utf8');assert.equal(html.split('src="assets/js/soma-ads.js"').length,2);assert.ok(html.includes('assets/css/soma-ads.css'));}
+  for(const name of ['index','signinup','payment','3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){const html=await readFile(name+'.html','utf8');assert.equal(html.split('src="assets/js/soma-ads.js').length,2);assert.ok(html.includes('assets/css/soma-ads.css'));}
 });
 
 test('legacy Free account details cannot show ads under the temporary Premium policy',async()=>{
  const page=await player('free');await page.advance(120000);assert.equal(page.latest('img'),undefined);assert.deepEqual(page.eventNames(),[]);
+});
+
+test('clean subject URLs send canonical ad targeting and reporting page names',async()=>{
+ const p=await player(null,20,'/3dcomp');assert.ok(p.calls.some(call=>call.url==='/api/site/ads?page=3dcomp.html'));
+ await p.advance(20000);p.emit(p.latest('img'),'load');await p.advance(1000);
+ const event=p.calls.find(call=>call.url.includes('/events'));assert.equal(JSON.parse(event.options.body).page,'3dcomp.html');
+});
+
+test('ads wait while the welcome tour or tools drawer is open',async()=>{
+ for(const kind of ['dialog','drawer']){const p=await player();const blocker=p.document.createElement(kind==='dialog'?'dialog':'div');blocker.className=kind==='dialog'?'soma-beta-dialog':'soma-tools-drawer';blocker.setAttribute(kind==='dialog'?'open':'data-open',kind==='dialog'?'':'true');p.document.body.appendChild(blocker);await p.advance(20000);assert.equal(p.latest('img'),undefined);}
 });
