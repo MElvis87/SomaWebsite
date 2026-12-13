@@ -2156,12 +2156,15 @@
 <h3>Limits and precision</h3><p>An unsigned 8-bit integer ranges from 0 to 255. Signed representations reserve patterns for negative values. Finite binary floating-point cannot represent every decimal fraction exactly, which explains some surprising rounding results. Unicode code points identify characters, while UTF-8 specifies a byte encoding; a character does not always occupy one byte.</p>
       <h3>Apply your understanding</h3><p>Convert 45 to binary and hexadecimal, then explain how the same byte could mean something else in an image file.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://csrc.nist.gov/glossary/term/bit" target="_blank" rel="noopener noreferrer">NIST: Bit</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">An eight-switch binary register and a byte-to-character encoding display</p>
-        <div class="model-container soma-future-model" data-model-key="soma-binary" data-model-title="Binary, hexadecimal and digital representation" id="soma-search-target-22">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-binary" data-model-title="Binary, hexadecimal and digital representation" id="soma-search-target-22">
+          <soma-viewer src="assets/3dmodels/Computing/binary.glb" title="Eight-bit register: 01000001" alt="Eight fixed bit indicators. Green means 1; dark means 0. Tick stacks distinguish the positions, not their numeric weights." poster="assets/images/model-previews/binary.webp"><soma-note position="-1.7500 0.2000 0.2000" normal="0 0 1" title="Most significant bit">The leftmost position has weight 128.</soma-note>
+<soma-note position="-1.2500 0.2000 0.2000" normal="0 0 1" title="Set bit: 64">This illuminated bit contributes 64.</soma-note>
+<soma-note position="1.7500 0.2000 0.2000" normal="0 0 1" title="Set bit: 1">The rightmost bit contributes 1. 01000001₂ = 65, the ASCII code for A.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Eight fixed bit indicators. Green means 1; dark means 0. Tick stacks distinguish the positions, not their numeric weights.</p><dl><dt>Most significant bit</dt><dd>The leftmost position has weight 128.</dd><dt>Set bit: 64</dt><dd>This illuminated bit contributes 64.</dd><dt>Set bit: 1</dt><dd>The rightmost bit contributes 1. 01000001₂ = 65, the ASCII code for A.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="Binary, hexadecimal and digital representation practice quiz" id="soma-search-target-23">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="1">
@@ -2194,12 +2197,16 @@
 <h3>Performance is multidimensional</h3><p>Clock frequency alone does not determine application speed. Work per cycle, core count, memory access, software and thermal limits also matter. More RAM can reduce storage paging when memory is insufficient, but does not automatically make every calculation faster. Distinguish capacity, latency and throughput.</p>
       <h3>Apply your understanding</h3><p>Trace an instruction that adds two stored numbers. State where operands, temporary results and the saved file belong.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://edu.gcfglobal.org/en/computerbasics/inside-a-computer/1/" target="_blank" rel="noopener noreferrer">GCFGlobal: Inside a computer</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">An exploded computer with CPU, cache, RAM, storage and a moving instruction path</p>
-        <div class="model-container soma-future-model" data-model-key="soma-cpu-memory" data-model-title="CPU, memory and the fetch–decode–execute cycle" id="soma-search-target-25">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-cpu-memory" data-model-title="CPU, memory and the fetch–decode–execute cycle" id="soma-search-target-25">
+          <soma-viewer src="assets/3dmodels/Computing/cpu-memory.glb" title="Computer: CPU, RAM and solid-state storage" alt="Exploded component schematic. Socket, bus, chip count and dimensions are simplified; no specific commercial computer is depicted." poster="assets/images/model-previews/cpu-memory.webp"><soma-note position="-0.6000 0.3000 0.3000" normal="0 0 1" title="CPU">The processor executes instructions. Cache is small, fast memory near or within the CPU.</soma-note>
+<soma-note position="0.9000 0.6000 0.5000" normal="0 0 1" title="RAM">Working memory holds active programs and data; typical RAM is volatile.</soma-note>
+<soma-note position="0.0000 0.1000 1.8000" normal="0 0 1" title="SSD">Solid-state storage retains data when power is removed.</soma-note>
+<soma-note position="-0.6000 0.9000 0.0000" normal="0 0 1" title="Heat sink">Fins increase surface area to transfer heat to surrounding air.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Exploded component schematic. Socket, bus, chip count and dimensions are simplified; no specific commercial computer is depicted.</p><dl><dt>CPU</dt><dd>The processor executes instructions. Cache is small, fast memory near or within the CPU.</dd><dt>RAM</dt><dd>Working memory holds active programs and data; typical RAM is volatile.</dd><dt>SSD</dt><dd>Solid-state storage retains data when power is removed.</dd><dt>Heat sink</dt><dd>Fins increase surface area to transfer heat to surrounding air.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="CPU, memory and the fetch–decode–execute cycle practice quiz" id="soma-search-target-26">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="0">
@@ -2232,12 +2239,15 @@
 <h3>Applying conditions</h3><p>A login rule might require a valid credential AND an active account. Parentheses matter when combining conditions. Short-circuit evaluation in programming may avoid evaluating the second operand when the first already determines the result. A correct logic expression does not by itself guarantee a secure authentication system.</p>
       <h3>Apply your understanding</h3><p>Build truth tables for A AND NOT B and A XOR B. Identify the input rows in which they differ.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Glossary/Boolean" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">Interactive AND, OR, NOT and XOR gates connected to a half-adder</p>
-        <div class="model-container soma-future-model" data-model-key="soma-logic-gates" data-model-title="Boolean logic, gates and simple circuits" id="soma-search-target-28">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-logic-gates" data-model-title="Boolean logic, gates and simple circuits" id="soma-search-target-28">
+          <soma-viewer src="assets/3dmodels/Computing/logic-gates.glb" title="Half-adder logic: AND carry and XOR sum" alt="Fixed logic-state schematic. Gates are labeled block abstractions rather than standard circuit symbols, with duplicated input indicators; no interactive switch or connected wire network." poster="assets/images/model-previews/logic-gates.webp"><soma-note position="-1.3000 0.3000 0.3000" normal="0 0 1" title="AND gate">For inputs A=1 and B=0, AND outputs 0: the carry bit is 0.</soma-note>
+<soma-note position="1.3000 0.3000 0.3000" normal="0 0 1" title="XOR gate">For inputs A=1 and B=0, XOR outputs 1: the sum bit is 1.</soma-note>
+<soma-note position="0.0000 0.8000 0.0000" normal="0 0 1" title="Half-adder">A half-adder computes Sum = A XOR B and Carry = A AND B. Both gates receive the same two input values.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Fixed logic-state schematic. Gates are labeled block abstractions rather than standard circuit symbols, with duplicated input indicators; no interactive switch or connected wire network.</p><dl><dt>AND gate</dt><dd>For inputs A=1 and B=0, AND outputs 0: the carry bit is 0.</dd><dt>XOR gate</dt><dd>For inputs A=1 and B=0, XOR outputs 1: the sum bit is 1.</dd><dt>Half-adder</dt><dd>A half-adder computes Sum = A XOR B and Carry = A AND B. Both gates receive the same two input values.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="Boolean logic, gates and simple circuits practice quiz" id="soma-search-target-29">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="2">
@@ -2270,12 +2280,15 @@
 <h3>Measuring growth</h3><p>Big-O notation describes an upper bound on growth as input size increases, not an exact time in seconds. Linear search has O(n) worst-case comparisons and binary search O(log n), but sorting costs and data access matter. An algorithm that is asymptotically better may not be faster for every small input.</p>
       <h3>Apply your understanding</h3><p>Trace binary search for an absent value. Explain how interval boundaries change and how the algorithm knows to stop.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://www.khanacademy.org/computing/computer-science/algorithms" target="_blank" rel="noopener noreferrer">Khan Academy: Algorithms</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">A searchable row of indexed values with branching binary-search intervals</p>
-        <div class="model-container soma-future-model" data-model-key="soma-algorithms" data-model-title="Algorithms, searching and complexity" id="soma-search-target-31">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-algorithms" data-model-title="Algorithms, searching and complexity" id="soma-search-target-31">
+          <soma-viewer src="assets/3dmodels/Computing/algorithms.glb" title="Binary search in an ordered array" alt="Static array and interval example; no query input, branch animation or measured execution times." poster="assets/images/model-previews/algorithms.webp"><soma-note position="-1.8000 0.1500 0.2500" normal="0 0 1" title="Sorted sequence">Binary search requires sorted data. The increasing tick counts stand for ordered values.</soma-note>
+<soma-note position="0.0000 0.4000 0.0000" normal="0 0 1" title="Midpoint">Compare the target with the middle item, then keep only the interval that can contain the target.</soma-note>
+<soma-note position="-1.0000 -0.8000 0.0500" normal="0 0 1" title="Remaining interval">If the target is smaller than the middle value, continue in the lower half. Repeated halving gives logarithmic search time.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Static array and interval example; no query input, branch animation or measured execution times.</p><dl><dt>Sorted sequence</dt><dd>Binary search requires sorted data. The increasing tick counts stand for ordered values.</dd><dt>Midpoint</dt><dd>Compare the target with the middle item, then keep only the interval that can contain the target.</dd><dt>Remaining interval</dt><dd>If the target is smaller than the middle value, continue in the lower half. Repeated halving gives logarithmic search time.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="Algorithms, searching and complexity practice quiz" id="soma-search-target-32">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="1">
@@ -2308,12 +2321,15 @@
 <h3>Reliability and privacy</h3><p>TCP provides an ordered, reliable byte stream; UDP provides datagrams without the same built-in delivery guarantees. HTTPS protects HTTP using TLS, helping authenticate the server and encrypt data in transit. Encryption does not guarantee that a website is honest or that information remains private after the server receives it.</p>
       <h3>Apply your understanding</h3><p>Trace opening a lesson page. Identify what a DNS failure, a connection failure and an HTTP 404 each mean.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">A home network linked through routers to DNS and a web server</p>
-        <div class="model-container soma-future-model" data-model-key="soma-networks" data-model-title="Networks, packets, DNS and HTTP" id="soma-search-target-34">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-networks" data-model-title="Networks, packets, DNS and HTTP" id="soma-search-target-34">
+          <soma-viewer src="assets/3dmodels/Computing/networks.glb" title="Client, router, DNS and web server" alt="Conceptual network topology; links stand for paths that may contain many physical devices." poster="assets/images/model-previews/networks.webp"><soma-note position="-2.0000 0.3000 0.3000" normal="0 0 1" title="Client">A browser initiates requests. A home network typically reaches remote services through routers.</soma-note>
+<soma-note position="2.0000 0.3000 -0.7000" normal="0 0 1" title="DNS">DNS resolves domain names to records, including server addresses.</soma-note>
+<soma-note position="2.0000 0.3000 1.3000" normal="0 0 1" title="Web server">The server responds to application requests; packets may pass through many routers.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Conceptual network topology; links stand for paths that may contain many physical devices.</p><dl><dt>Client</dt><dd>A browser initiates requests. A home network typically reaches remote services through routers.</dd><dt>DNS</dt><dd>DNS resolves domain names to records, including server addresses.</dd><dt>Web server</dt><dd>The server responds to application requests; packets may pass through many routers.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="Networks, packets, DNS and HTTP practice quiz" id="soma-search-target-35">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="1">
@@ -2346,12 +2362,15 @@
 <h3>Correctness and protection</h3><p>Constraints enforce rules such as uniqueness and required values. Transactions group operations that should succeed or fail together, for example moving an available seat into an enrollment. Parameterised queries keep data separate from query instructions and help prevent SQL injection. Access control remains necessary even when a query is parameterised.</p>
       <h3>Apply your understanding</h3><p>Design three tables for learners joining several courses. Explain why storing a comma-separated course list in one learner field makes some queries harder.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Glossary/SQL" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">Learner, course and enrollment tables connected by primary and foreign keys</p>
-        <div class="model-container soma-future-model" data-model-key="soma-databases" data-model-title="Relational databases, keys and queries" id="soma-search-target-37">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-databases" data-model-title="Relational databases, keys and queries" id="soma-search-target-37">
+          <soma-viewer src="assets/3dmodels/Computing/databases.glb" title="Relational tables and enrollment links" alt="Abstract learner–enrollment–course schema. Colored header rows and first-column key markers illustrate relationships." poster="assets/images/model-previews/databases.webp"><soma-note position="-1.5000 0.9000 0.1500" normal="0 0 1" title="Learner table">A primary key uniquely identifies each learner row.</soma-note>
+<soma-note position="0.0000 0.9000 0.1500" normal="0 0 1" title="Enrollment table">Foreign keys refer to a learner and a course, linking the entities.</soma-note>
+<soma-note position="1.5000 0.9000 0.1500" normal="0 0 1" title="Course table">A course may have many enrollment rows. Tables represent logical records, not physical storage layout.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Abstract learner–enrollment–course schema. Colored header rows and first-column key markers illustrate relationships.</p><dl><dt>Learner table</dt><dd>A primary key uniquely identifies each learner row.</dd><dt>Enrollment table</dt><dd>Foreign keys refer to a learner and a course, linking the entities.</dd><dt>Course table</dt><dd>A course may have many enrollment rows. Tables represent logical records, not physical storage layout.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="Relational databases, keys and queries practice quiz" id="soma-search-target-38">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="0">
@@ -2384,12 +2403,15 @@
 <h3>Practical defenses</h3><p>Verify unexpected messages through a separate trusted route rather than following a supplied login link. Apply updates, limit permissions and test restoration from backups. A secret API key belongs on the server. Hiding a button in the browser does not enforce authorisation because requests can be made without that interface.</p>
       <h3>Apply your understanding</h3><p>Draw a data-flow diagram for signing in. Mark where the password travels, where the server checks permissions and what should never be sent back to the browser.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Web/Security" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">A browser–server boundary showing public assets, private credentials and permission checks</p>
-        <div class="model-container soma-future-model" data-model-key="soma-cybersecurity" data-model-title="Cybersecurity, authentication and safe design" id="soma-search-target-40">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-cybersecurity" data-model-title="Cybersecurity, authentication and safe design" id="soma-search-target-40">
+          <soma-viewer src="assets/3dmodels/Computing/cybersecurity.glb" title="Browser–server trust boundary" alt="Abstract trust-boundary diagram. Arrows indicate application messages; this does not imply encryption without HTTPS or replace a security protocol model." poster="assets/images/model-previews/cybersecurity.webp"><soma-note position="-1.7000 0.3000 0.2000" normal="0 0 1" title="Browser">Browser assets and inputs are under client control. Do not treat client-side checks as authorization.</soma-note>
+<soma-note position="0.0000 0.9000 0.0000" normal="0 0 1" title="Server boundary">The server validates identity, permissions and inputs for protected operations.</soma-note>
+<soma-note position="1.7000 0.4000 0.5000" normal="0 0 1" title="Protected secret">Private credentials and signing secrets belong on the server, not in public JavaScript.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Abstract trust-boundary diagram. Arrows indicate application messages; this does not imply encryption without HTTPS or replace a security protocol model.</p><dl><dt>Browser</dt><dd>Browser assets and inputs are under client control. Do not treat client-side checks as authorization.</dd><dt>Server boundary</dt><dd>The server validates identity, permissions and inputs for protected operations.</dd><dt>Protected secret</dt><dd>Private credentials and signing secrets belong on the server, not in public JavaScript.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="Cybersecurity, authentication and safe design practice quiz" id="soma-search-target-41">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="2">
@@ -2422,12 +2444,15 @@
 <h3>Learning from data</h3><p>A machine-learning model uses patterns learned from examples rather than acquiring guaranteed truth. Training data, evaluation data and real-world use can differ. Generative systems may produce plausible but incorrect output. Evaluate claims against sources, consider representation and bias, and avoid submitting private learning or account information without a clear purpose and permission.</p>
       <h3>Apply your understanding</h3><p>Compare a teaching model with a photograph. List what the model makes easier to inspect and what its simplifications might conceal.</p>
       <p class="soma-lesson-source">Source and further reading: <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial/Creating_3D_objects_using_WebGL" target="_blank" rel="noopener noreferrer">MDN Web Docs</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="Interactive 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">A triangle mesh with wireframe, textured and simplified versions of the same object</p>
-        <div class="model-container soma-future-model" data-model-key="soma-graphics-ai" data-model-title="3D graphics, data and responsible AI" id="soma-search-target-43">
-          <div class="soma-model-stage"><i class="fas fa-cube" aria-hidden="true"></i><p>Model space reserved</p><small>The lesson and quiz are ready to use. A 3D model can be added here later.</small></div>
+        <div class="model-container soma-assigned-model" data-model-key="soma-graphics-ai" data-model-title="3D graphics, data and responsible AI" id="soma-search-target-43">
+          <soma-viewer src="assets/3dmodels/Computing/graphics-ai.glb" title="Mesh detail and simplification" alt="Three samples of the same mathematical surface with explicit triangle edges; no texture or AI inference is represented." poster="assets/images/model-previews/graphics-ai.webp"><soma-note position="-1.8000 0.5000 0.5000" normal="0 0 1" title="Fine mesh">800 triangles approximate the curved surface closely.</soma-note>
+<soma-note position="0.0000 0.5000 0.5000" normal="0 0 1" title="Medium mesh">128 triangles reduce data and processing cost while keeping the broad form.</soma-note>
+<soma-note position="1.8000 0.5000 0.5000" normal="0 0 1" title="Coarse mesh">32 triangles expose the loss of detail. Triangle count is only one part of rendering cost.</soma-note></soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>Three samples of the same mathematical surface with explicit triangle edges; no texture or AI inference is represented.</p><dl><dt>Fine mesh</dt><dd>800 triangles approximate the curved surface closely.</dd><dt>Medium mesh</dt><dd>128 triangles reduce data and processing cost while keeping the broad form.</dd><dt>Coarse mesh</dt><dd>32 triangles expose the loss of detail. Triangle count is only one part of rendering cost.</dd></dl></details>
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="3D graphics, data and responsible AI practice quiz" id="soma-search-target-44">
         <h3>Check your understanding</h3><fieldset class="soma-quiz-question" data-answer="0">
@@ -3055,5 +3080,6 @@
 <script src="assets/js/soma-site.js?v=topic-badges-1" defer></script>
 <script src="assets/js/soma-announcements.js" defer></script>
 <script src="assets/js/soma-ads.js?v=ads-fixes-1" defer></script>
+<script src="assets/js/soma-viewer.js" defer></script>
 </body>
 </html>

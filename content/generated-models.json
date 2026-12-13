@@ -1,0 +1,1382 @@
+{
+  "soma-membranes": {
+    "src": "assets/3dmodels/Biology/membranes.glb",
+    "poster": "assets/images/model-previews/membranes.webp",
+    "title": "Phospholipid bilayer and channel",
+    "description": "Schematic bilayer with two leaflets, paired tails and a transmembrane channel; molecular dimensions simplified.",
+    "notes": [
+      {
+        "title": "Hydrophilic heads",
+        "position": "-1.7000 0.0000 0.7000",
+        "normal": "0 0 1",
+        "text": "Polar heads face the aqueous fluid on each side."
+      },
+      {
+        "title": "Hydrophobic core",
+        "position": "-1.7000 -0.4500 0.7000",
+        "normal": "0 0 1",
+        "text": "Nonpolar tails face inward, creating a selective barrier."
+      },
+      {
+        "title": "Channel protein",
+        "position": "0.3000 -0.4000 0.1500",
+        "normal": "0 0 1",
+        "text": "A channel provides a route for specific ions down their electrochemical gradient."
+      }
+    ],
+    "bytes": 768096
+  },
+  "soma-respiration": {
+    "src": "assets/3dmodels/Biology/respiration.glb",
+    "poster": "assets/images/model-previews/respiration.webp",
+    "title": "Mitochondrion cutaway",
+    "description": "Open-envelope schematic. Membranes and enzymes enlarged; this is a structural model, not a simulation of respiration.",
+    "notes": [
+      {
+        "title": "Cristae",
+        "position": "-1.0000 0.5000 0.2500",
+        "normal": "0 0 1",
+        "text": "Folds increase the area of inner membrane available for electron transport and ATP synthesis."
+      },
+      {
+        "title": "ATP synthase",
+        "position": "0.5000 0.7000 0.2500",
+        "normal": "0 0 1",
+        "text": "Proton flow through ATP synthase drives ATP production."
+      },
+      {
+        "title": "Matrix",
+        "position": "0.0000 0.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "Pyruvate processing and most citric-acid-cycle reactions occur in the matrix."
+      }
+    ],
+    "bytes": 310016
+  },
+  "soma-photosynthesis": {
+    "src": "assets/3dmodels/Biology/photosynthesis.glb",
+    "poster": "assets/images/model-previews/photosynthesis.webp",
+    "title": "Chloroplast: grana and stroma",
+    "description": "Enlarged chloroplast interior schematic; the envelope is outlined to expose the stacks.",
+    "notes": [
+      {
+        "title": "Granum",
+        "position": "-1.1000 0.3800 0.4000",
+        "normal": "0 0 1",
+        "text": "A granum is a stack of thylakoids. Light-dependent reactions occur in thylakoid membranes."
+      },
+      {
+        "title": "Stroma",
+        "position": "0.0000 -0.8000 0.7000",
+        "normal": "0 0 1",
+        "text": "The Calvin cycle fixes carbon dioxide in the fluid stroma."
+      },
+      {
+        "title": "Lamella",
+        "position": "0.4000 -0.0500 0.1000",
+        "normal": "0 0 1",
+        "text": "Membrane connections link the thylakoid stacks."
+      }
+    ],
+    "bytes": 40408
+  },
+  "soma-neurons": {
+    "src": "assets/3dmodels/Biology/neurons.glb",
+    "poster": "assets/images/model-previews/neurons.webp",
+    "title": "Neuron with myelin and branching terminals",
+    "description": "A single stylized neuron, with shortened axon and enlarged myelin gaps. Not a complete reflex arc.",
+    "notes": [
+      {
+        "title": "Dendrites",
+        "position": "-2.7000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "Branched processes receive signals from other cells."
+      },
+      {
+        "title": "Myelin",
+        "position": "0.8000 0.0000 0.1700",
+        "normal": "0 0 1",
+        "text": "Myelin insulates axon segments and enables rapid saltatory conduction."
+      },
+      {
+        "title": "Node of Ranvier",
+        "position": "0.5200 0.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "Gaps in the myelin contain channels that regenerate the action potential."
+      },
+      {
+        "title": "Axon terminals",
+        "position": "3.4000 0.6000 0.0000",
+        "normal": "0 0 1",
+        "text": "Many synapses release neurotransmitter from terminal boutons."
+      }
+    ],
+    "bytes": 63892
+  },
+  "soma-kidneys": {
+    "src": "assets/3dmodels/Biology/kidneys.glb",
+    "poster": "assets/images/model-previews/kidneys.webp",
+    "title": "Nephron and surrounding blood supply",
+    "description": "Uncoiled single-nephron schematic. Vessel and tubule positions are separated for clarity, not anatomically to scale.",
+    "notes": [
+      {
+        "title": "Renal corpuscle",
+        "position": "-1.3000 1.1000 0.3500",
+        "normal": "0 0 1",
+        "text": "Filtration moves water and small solutes out of glomerular capillaries. Cells and most large proteins remain in blood."
+      },
+      {
+        "title": "Loop of Henle",
+        "position": "0.0000 -1.5000 0.1000",
+        "normal": "0 0 1",
+        "text": "The descending and ascending limbs help establish the medullary concentration gradient."
+      },
+      {
+        "title": "Collecting duct",
+        "position": "1.4000 -0.5000 0.1300",
+        "normal": "0 0 1",
+        "text": "ADH regulates water permeability here, adjusting water recovery."
+      }
+    ],
+    "bytes": 85944
+  },
+  "soma-atomic-structure": {
+    "src": "assets/3dmodels/Chemistry/atomic-structure.glb",
+    "poster": "assets/images/model-previews/atomic-structure.webp",
+    "title": "Carbon-12 shell diagram",
+    "description": "Shell diagram for neutral carbon-12; particle sizes and nuclear scale are exaggerated. No orbital-probability representation.",
+    "notes": [
+      {
+        "title": "Nucleus",
+        "position": "0.0000 0.2000 0.3000",
+        "normal": "0 0 1",
+        "text": "Carbon-12 has six protons and six neutrons. The nucleus is greatly enlarged here."
+      },
+      {
+        "title": "Electrons",
+        "position": "1.7200 0.0000 -0.5300",
+        "normal": "0 0 1",
+        "text": "Neutral carbon has six electrons: two in the first shell and four in the second."
+      },
+      {
+        "title": "Shell guide",
+        "position": "0.0000 0.0000 1.8000",
+        "normal": "0 0 1",
+        "text": "These rings organize energy levels; electrons do not follow literal circular tracks."
+      }
+    ],
+    "bytes": 126148
+  },
+  "soma-ionic-lattices": {
+    "src": "assets/3dmodels/Chemistry/ionic-lattices.glb",
+    "poster": "assets/images/model-previews/ionic-lattices.webp",
+    "title": "Sodium chloride lattice",
+    "description": "Finite alternating cubic NaCl lattice. Ion sizes and spacing are schematic; no fracture animation.",
+    "notes": [
+      {
+        "title": "Chloride ion",
+        "position": "-0.9750 -0.9750 0.9750",
+        "normal": "0 0 1",
+        "text": "Green spheres represent Cl\u2212 ions."
+      },
+      {
+        "title": "Sodium ion",
+        "position": "-0.3250 -0.9750 0.9750",
+        "normal": "0 0 1",
+        "text": "Purple spheres represent Na+ ions; oppositely charged neighbors attract."
+      },
+      {
+        "title": "Repeating lattice",
+        "position": "0.9750 0.9750 0.9750",
+        "normal": "0 0 1",
+        "text": "The pattern extends throughout the crystal. Rods are visual guides, not discrete covalent bonds."
+      }
+    ],
+    "bytes": 500388
+  },
+  "soma-molecular-shape": {
+    "src": "assets/3dmodels/Chemistry/molecular-shape.glb",
+    "poster": "assets/images/model-previews/molecular-shape.webp",
+    "title": "Water, methane and carbon dioxide",
+    "description": "Ball-and-stick geometry comparison: water (left), methane (middle), carbon dioxide (right). Colors: carbon gray, oxygen red, hydrogen white.",
+    "notes": [
+      {
+        "title": "Water",
+        "position": "-2.0000 0.5000 0.0000",
+        "normal": "0 0 1",
+        "text": "H\u2082O is bent: the H\u2013O\u2013H angle is approximately 104.5\u00b0. Lone pairs are omitted."
+      },
+      {
+        "title": "Methane",
+        "position": "0.0000 0.6000 0.0000",
+        "normal": "0 0 1",
+        "text": "CH\u2084 has tetrahedral geometry, with bond angles approximately 109.5\u00b0."
+      },
+      {
+        "title": "Carbon dioxide",
+        "position": "2.0000 0.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "CO\u2082 is linear with a 180\u00b0 bond angle. Each C\u2013O bond is a double bond; cylinders show connectivity only."
+      }
+    ],
+    "bytes": 69508
+  },
+  "soma-electrochemistry": {
+    "src": "assets/3dmodels/Chemistry/electrochemistry.glb",
+    "poster": "assets/images/model-previews/electrochemistry.webp",
+    "title": "Zinc\u2013copper galvanic cell",
+    "description": "Schematic galvanic cell. Liquids are opaque colored volumes to keep rendering inexpensive; spectator ions omitted.",
+    "notes": [
+      {
+        "title": "Zinc anode",
+        "position": "-1.3000 0.6000 0.2300",
+        "normal": "0 0 1",
+        "text": "Zinc is oxidized: Zn \u2192 Zn\u00b2+ + 2e\u2212. Electrons enter the external circuit."
+      },
+      {
+        "title": "Copper cathode",
+        "position": "1.3000 0.6000 0.2300",
+        "normal": "0 0 1",
+        "text": "Copper ions are reduced: Cu\u00b2+ + 2e\u2212 \u2192 Cu."
+      },
+      {
+        "title": "Salt bridge",
+        "position": "0.0000 0.8000 -0.2000",
+        "normal": "0 0 1",
+        "text": "Ion movement through the salt bridge maintains charge balance between half-cells."
+      }
+    ],
+    "bytes": 50416
+  },
+  "soma-forces": {
+    "src": "assets/3dmodels/Physics/forces.glb",
+    "poster": "assets/images/model-previews/forces.webp",
+    "title": "Trolley force diagram",
+    "description": "Static free-body teaching model with separated arrows. Arrow lengths are illustrative, not measured forces.",
+    "notes": [
+      {
+        "title": "Applied force",
+        "position": "2.0000 0.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "Green: an external push to the right."
+      },
+      {
+        "title": "Friction",
+        "position": "-1.6000 0.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "Red: friction opposes relative sliding or its tendency."
+      },
+      {
+        "title": "Vertical forces",
+        "position": "0.0000 1.4000 -0.2000",
+        "normal": "0 0 1",
+        "text": "Normal reaction acts upward and weight downward. Equal vertical forces give no vertical acceleration."
+      }
+    ],
+    "bytes": 15972
+  },
+  "soma-moments": {
+    "src": "assets/3dmodels/Physics/moments.glb",
+    "poster": "assets/images/model-previews/moments.webp",
+    "title": "Lever, fulcrum and moment arms",
+    "description": "Fixed lever schematic; lengths are visible but no interactive force calculation is implied.",
+    "notes": [
+      {
+        "title": "Pivot",
+        "position": "-0.4000 -0.4000 0.3000",
+        "normal": "0 0 1",
+        "text": "The beam rotates about this support."
+      },
+      {
+        "title": "Load",
+        "position": "-1.6000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "Moment equals force \u00d7 perpendicular distance from the pivot to the force line."
+      },
+      {
+        "title": "Effort",
+        "position": "1.6000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "A force farther from the pivot can balance a larger force nearer the pivot. Forces shown are illustrative."
+      }
+    ],
+    "bytes": 13772
+  },
+  "soma-induction": {
+    "src": "assets/3dmodels/Physics/induction.glb",
+    "poster": "assets/images/model-previews/induction.webp",
+    "title": "Transformer core and windings",
+    "description": "Static transformer schematic. Turn counts illustrate a ratio; there is no animated current or simulated field.",
+    "notes": [
+      {
+        "title": "Primary winding",
+        "position": "-1.5000 0.4000 0.5500",
+        "normal": "0 0 1",
+        "text": "An alternating current produces changing magnetic flux in the core."
+      },
+      {
+        "title": "Secondary winding",
+        "position": "1.5000 0.4000 0.5500",
+        "normal": "0 0 1",
+        "text": "Changing flux induces an emf. More turns can produce a larger voltage in an ideal transformer."
+      },
+      {
+        "title": "Iron core",
+        "position": "0.0000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "The core links magnetic flux between the insulated windings; there is no direct electrical connection."
+      }
+    ],
+    "bytes": 61816
+  },
+  "soma-waves": {
+    "src": "assets/3dmodels/Physics/waves.glb",
+    "poster": "assets/images/model-previews/waves.webp",
+    "title": "Transverse and longitudinal wave snapshots",
+    "description": "Static wave snapshots, not time animations. Wave spacing and displacement are exaggerated for clarity.",
+    "notes": [
+      {
+        "title": "Transverse crest",
+        "position": "-1.6500 0.5000 0.0000",
+        "normal": "0 0 1",
+        "text": "Displacement is perpendicular to the wave propagation direction."
+      },
+      {
+        "title": "Compression",
+        "position": "-0.6500 -1.5000 0.0000",
+        "normal": "0 0 1",
+        "text": "In a longitudinal wave, dense regions are compressions and displacement is parallel to propagation."
+      },
+      {
+        "title": "Propagation",
+        "position": "0.0000 1.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "Energy propagates along the wave; medium particles oscillate around equilibrium positions."
+      }
+    ],
+    "bytes": 663544
+  },
+  "soma-optics": {
+    "src": "assets/3dmodels/Physics/optics.glb",
+    "poster": "assets/images/model-previews/optics.webp",
+    "title": "Convex lens principal rays",
+    "description": "Thin-lens ray diagram extruded into 3D; colored lens volume is a symbol, not a refractive optical simulation.",
+    "notes": [
+      {
+        "title": "Object at 2F",
+        "position": "-2.0000 0.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "An object at twice the focal length forms a real image at 2F on the other side."
+      },
+      {
+        "title": "Lens",
+        "position": "0.0000 0.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "A ray parallel to the axis refracts through the far focus in the thin-lens approximation."
+      },
+      {
+        "title": "Inverted image",
+        "position": "2.0000 -0.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "The real image is inverted and the same size for this arrangement."
+      }
+    ],
+    "bytes": 28068
+  },
+  "soma-thermal": {
+    "src": "assets/3dmodels/Physics/thermal.glb",
+    "poster": "assets/images/model-previews/thermal.webp",
+    "title": "Particles in solid, liquid and gas",
+    "description": "Static particle snapshots. Particle sizes and numbers are illustrative; no molecular dynamics are simulated.",
+    "notes": [
+      {
+        "title": "Solid",
+        "position": "-2.0000 0.3000 0.6000",
+        "normal": "0 0 1",
+        "text": "Particles vibrate about positions in an ordered solid lattice."
+      },
+      {
+        "title": "Liquid",
+        "position": "0.0000 0.3000 0.6000",
+        "normal": "0 0 1",
+        "text": "Particles remain close but rearrange and flow."
+      },
+      {
+        "title": "Gas",
+        "position": "2.0000 0.3000 0.6000",
+        "normal": "0 0 1",
+        "text": "Gas particles are widely separated and move randomly between collisions."
+      }
+    ],
+    "bytes": 340788
+  },
+  "soma-binary": {
+    "src": "assets/3dmodels/Computing/binary.glb",
+    "poster": "assets/images/model-previews/binary.webp",
+    "title": "Eight-bit register: 01000001",
+    "description": "Eight fixed bit indicators. Green means 1; dark means 0. Tick stacks distinguish the positions, not their numeric weights.",
+    "notes": [
+      {
+        "title": "Most significant bit",
+        "position": "-1.7500 0.2000 0.2000",
+        "normal": "0 0 1",
+        "text": "The leftmost position has weight 128."
+      },
+      {
+        "title": "Set bit: 64",
+        "position": "-1.2500 0.2000 0.2000",
+        "normal": "0 0 1",
+        "text": "This illuminated bit contributes 64."
+      },
+      {
+        "title": "Set bit: 1",
+        "position": "1.7500 0.2000 0.2000",
+        "normal": "0 0 1",
+        "text": "The rightmost bit contributes 1. 01000001\u2082 = 65, the ASCII code for A."
+      }
+    ],
+    "bytes": 74324
+  },
+  "soma-cpu-memory": {
+    "src": "assets/3dmodels/Computing/cpu-memory.glb",
+    "poster": "assets/images/model-previews/cpu-memory.webp",
+    "title": "Computer: CPU, RAM and solid-state storage",
+    "description": "Exploded component schematic. Socket, bus, chip count and dimensions are simplified; no specific commercial computer is depicted.",
+    "notes": [
+      {
+        "title": "CPU",
+        "position": "-0.6000 0.3000 0.3000",
+        "normal": "0 0 1",
+        "text": "The processor executes instructions. Cache is small, fast memory near or within the CPU."
+      },
+      {
+        "title": "RAM",
+        "position": "0.9000 0.6000 0.5000",
+        "normal": "0 0 1",
+        "text": "Working memory holds active programs and data; typical RAM is volatile."
+      },
+      {
+        "title": "SSD",
+        "position": "0.0000 0.1000 1.8000",
+        "normal": "0 0 1",
+        "text": "Solid-state storage retains data when power is removed."
+      },
+      {
+        "title": "Heat sink",
+        "position": "-0.6000 0.9000 0.0000",
+        "normal": "0 0 1",
+        "text": "Fins increase surface area to transfer heat to surrounding air."
+      }
+    ],
+    "bytes": 25828
+  },
+  "soma-networks": {
+    "src": "assets/3dmodels/Computing/networks.glb",
+    "poster": "assets/images/model-previews/networks.webp",
+    "title": "Client, router, DNS and web server",
+    "description": "Conceptual network topology; links stand for paths that may contain many physical devices.",
+    "notes": [
+      {
+        "title": "Client",
+        "position": "-2.0000 0.3000 0.3000",
+        "normal": "0 0 1",
+        "text": "A browser initiates requests. A home network typically reaches remote services through routers."
+      },
+      {
+        "title": "DNS",
+        "position": "2.0000 0.3000 -0.7000",
+        "normal": "0 0 1",
+        "text": "DNS resolves domain names to records, including server addresses."
+      },
+      {
+        "title": "Web server",
+        "position": "2.0000 0.3000 1.3000",
+        "normal": "0 0 1",
+        "text": "The server responds to application requests; packets may pass through many routers."
+      }
+    ],
+    "bytes": 20632
+  },
+  "soma-databases": {
+    "src": "assets/3dmodels/Computing/databases.glb",
+    "poster": "assets/images/model-previews/databases.webp",
+    "title": "Relational tables and enrollment links",
+    "description": "Abstract learner\u2013enrollment\u2013course schema. Colored header rows and first-column key markers illustrate relationships.",
+    "notes": [
+      {
+        "title": "Learner table",
+        "position": "-1.5000 0.9000 0.1500",
+        "normal": "0 0 1",
+        "text": "A primary key uniquely identifies each learner row."
+      },
+      {
+        "title": "Enrollment table",
+        "position": "0.0000 0.9000 0.1500",
+        "normal": "0 0 1",
+        "text": "Foreign keys refer to a learner and a course, linking the entities."
+      },
+      {
+        "title": "Course table",
+        "position": "1.5000 0.9000 0.1500",
+        "normal": "0 0 1",
+        "text": "A course may have many enrollment rows. Tables represent logical records, not physical storage layout."
+      }
+    ],
+    "bytes": 47328
+  },
+  "soma-graphics-ai": {
+    "src": "assets/3dmodels/Computing/graphics-ai.glb",
+    "poster": "assets/images/model-previews/graphics-ai.webp",
+    "title": "Mesh detail and simplification",
+    "description": "Three samples of the same mathematical surface with explicit triangle edges; no texture or AI inference is represented.",
+    "notes": [
+      {
+        "title": "Fine mesh",
+        "position": "-1.8000 0.5000 0.5000",
+        "normal": "0 0 1",
+        "text": "800 triangles approximate the curved surface closely."
+      },
+      {
+        "title": "Medium mesh",
+        "position": "0.0000 0.5000 0.5000",
+        "normal": "0 0 1",
+        "text": "128 triangles reduce data and processing cost while keeping the broad form."
+      },
+      {
+        "title": "Coarse mesh",
+        "position": "1.8000 0.5000 0.5000",
+        "normal": "0 0 1",
+        "text": "32 triangles expose the loss of detail. Triangle count is only one part of rendering cost."
+      }
+    ],
+    "bytes": 1034676
+  },
+  "soma-plate-boundaries": {
+    "src": "assets/3dmodels/Geography/plate-boundaries.glb",
+    "poster": "assets/images/model-previews/plate-boundaries.webp",
+    "title": "Oceanic\u2013continental subduction",
+    "description": "Subduction cross-section only, with exaggerated thickness and relief; not a complete comparison of all boundary types.",
+    "notes": [
+      {
+        "title": "Oceanic plate",
+        "position": "-1.2000 0.3000 0.7500",
+        "normal": "0 0 1",
+        "text": "Denser oceanic lithosphere descends beneath another plate at a subduction zone."
+      },
+      {
+        "title": "Descending slab",
+        "position": "0.6000 -0.6000 0.7000",
+        "normal": "0 0 1",
+        "text": "Earthquakes can occur along the descending plate. The slab is not simply a conveyor of liquid magma."
+      },
+      {
+        "title": "Volcanic arc",
+        "position": "1.0000 1.1000 0.2000",
+        "normal": "0 0 1",
+        "text": "Water released from the slab promotes melting in the overlying mantle; magma can feed volcanoes."
+      }
+    ],
+    "bytes": 17124
+  },
+  "soma-rock-cycle": {
+    "src": "assets/3dmodels/Geography/rock-cycle.glb",
+    "poster": "assets/images/model-previews/rock-cycle.webp",
+    "title": "Rock-cycle cross-section",
+    "description": "Conceptual landscape and strata. Colors distinguish processes and layers rather than identifying mineral composition.",
+    "notes": [
+      {
+        "title": "Magma",
+        "position": "-1.0000 -0.7000 0.3000",
+        "normal": "0 0 1",
+        "text": "Cooling and crystallization form igneous rock."
+      },
+      {
+        "title": "Sediment",
+        "position": "1.0000 0.4000 0.2000",
+        "normal": "0 0 1",
+        "text": "Weathering, transport and deposition produce sediment; compaction and cementation can form sedimentary rock."
+      },
+      {
+        "title": "Burial",
+        "position": "1.6000 -0.4000 0.8000",
+        "normal": "0 0 1",
+        "text": "Heat and pressure can transform existing rock without complete melting. Many pathways connect rock types."
+      }
+    ],
+    "bytes": 39996
+  },
+  "soma-coasts": {
+    "src": "assets/3dmodels/Geography/coasts.glb",
+    "poster": "assets/images/model-previews/coasts.webp",
+    "title": "Headlands, bay and longshore transport",
+    "description": "Idealized coastline. Wave arrows and spit shape describe a process, not a prediction for a particular coast.",
+    "notes": [
+      {
+        "title": "Headland",
+        "position": "-1.3000 0.1000 0.4500",
+        "normal": "0 0 1",
+        "text": "Wave refraction can concentrate energy around projecting headlands."
+      },
+      {
+        "title": "Bay",
+        "position": "0.0000 0.1000 0.0000",
+        "normal": "0 0 1",
+        "text": "Sheltered bays often accumulate sediment; outcomes depend on waves, geology and sediment supply."
+      },
+      {
+        "title": "Spit",
+        "position": "1.4000 0.1500 0.4500",
+        "normal": "0 0 1",
+        "text": "Longshore transport can extend a depositional spit where the coastline changes direction."
+      }
+    ],
+    "bytes": 24656
+  },
+  "soma-maps-gis": {
+    "src": "assets/3dmodels/Geography/maps-gis.glb",
+    "poster": "assets/images/model-previews/maps-gis.webp",
+    "title": "Terrain terraces and contour lines",
+    "description": "Stepped idealized hill with elevation contours and an illustrative scale bar. No real geographic location or GIS data.",
+    "notes": [
+      {
+        "title": "Contour",
+        "position": "0.0000 0.6000 1.1500",
+        "normal": "0 0 1",
+        "text": "A contour joins points of equal elevation; neighboring lines here have a constant vertical interval."
+      },
+      {
+        "title": "Summit",
+        "position": "0.0000 1.2000 0.0000",
+        "normal": "0 0 1",
+        "text": "Nested contours can indicate rising terrain when elevations increase inward."
+      },
+      {
+        "title": "Scale bar",
+        "position": "-0.8000 0.0000 1.9000",
+        "normal": "0 0 1",
+        "text": "A scale bar relates a mapped distance to real ground distance; this schematic has no geographic units."
+      }
+    ],
+    "bytes": 97844
+  },
+  "soma-settlements": {
+    "src": "assets/3dmodels/Geography/settlements.glb",
+    "poster": "assets/images/model-previews/settlements.webp",
+    "title": "Urban land use and connected streets",
+    "description": "Fictional town block; land use and drainage are conceptual, with no population or accessibility calculation.",
+    "notes": [
+      {
+        "title": "Dense center",
+        "position": "0.5000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "Building concentration and land use affect travel demand and service access."
+      },
+      {
+        "title": "Street network",
+        "position": "0.0000 0.0500 0.7000",
+        "normal": "0 0 1",
+        "text": "Connected routes can improve access, but design must consider safety, capacity and walking distances."
+      },
+      {
+        "title": "Drainage",
+        "position": "0.0000 0.0500 1.4000",
+        "normal": "0 0 1",
+        "text": "Drainage capacity and permeable surfaces matter for flood risk."
+      }
+    ],
+    "bytes": 16876
+  },
+  "soma-kente": {
+    "src": "assets/3dmodels/Culture/kente.glb",
+    "poster": "assets/images/model-previews/kente.webp",
+    "title": "Strip weaving: warp and weft",
+    "description": "Generic construction study for this lesson, not an authenticated cultural artifact. Pattern and loom are simplified; no traditional motif or maker attribution is claimed.",
+    "notes": [
+      {
+        "title": "Warp",
+        "position": "1.0000 0.1000 0.5000",
+        "normal": "0 0 1",
+        "text": "Warp threads are tensioned lengthwise on the loom."
+      },
+      {
+        "title": "Weft",
+        "position": "-0.7000 0.1000 0.5000",
+        "normal": "0 0 1",
+        "text": "Weft crosses the warp. This enlarged plain-weave sample exposes over\u2013under interlacing."
+      },
+      {
+        "title": "Shuttle",
+        "position": "0.2000 0.1000 1.3500",
+        "normal": "0 0 1",
+        "text": "A shuttle carries weft through an opening in the warp."
+      }
+    ],
+    "bytes": 123732
+  },
+  "soma-bedouin-sadu": {
+    "src": "assets/3dmodels/Culture/bedouin-sadu.glb",
+    "poster": "assets/images/model-previews/bedouin-sadu.webp",
+    "title": "Ground loom and warp-faced weave",
+    "description": "Generic construction study for this lesson, not an authenticated cultural artifact. Pattern and loom are simplified; no traditional motif or maker attribution is claimed.",
+    "notes": [
+      {
+        "title": "Warp",
+        "position": "1.0000 0.1000 0.5000",
+        "normal": "0 0 1",
+        "text": "Warp threads are tensioned lengthwise on the loom."
+      },
+      {
+        "title": "Weft",
+        "position": "-0.7000 0.1000 0.5000",
+        "normal": "0 0 1",
+        "text": "Weft crosses the warp. This enlarged plain-weave sample exposes over\u2013under interlacing."
+      },
+      {
+        "title": "Shuttle",
+        "position": "0.2000 0.1000 1.3500",
+        "normal": "0 0 1",
+        "text": "A shuttle carries weft through an opening in the warp."
+      }
+    ],
+    "bytes": 123752
+  },
+  "soma-mongol-ger": {
+    "src": "assets/3dmodels/Culture/mongol-ger.glb",
+    "poster": "assets/images/model-previews/mongol-ger.webp",
+    "title": "Ger structural framework",
+    "description": "Simplified structural study, not a documented artifact. Door joinery, central supports and felt layers are omitted; no decorative motifs reproduced.",
+    "notes": [
+      {
+        "title": "Lattice wall",
+        "position": "1.4000 0.5500 0.0000",
+        "normal": "0 0 1",
+        "text": "The expandable lattice wall supports the roof poles."
+      },
+      {
+        "title": "Roof crown",
+        "position": "0.0000 1.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "Roof poles connect the wall to a central crown. Real construction varies by maker and region."
+      },
+      {
+        "title": "Tension band",
+        "position": "0.0000 0.9000 1.4000",
+        "normal": "0 0 1",
+        "text": "Tension bands help resist outward thrust. Felt coverings are omitted to reveal the frame."
+      }
+    ],
+    "bytes": 127504
+  },
+  "soma-circulation": {
+    "src": "assets/3dmodels/Biology/circulation.glb",
+    "poster": "assets/images/model-previews/circulation.webp",
+    "title": "Double circulation: heart, lungs and body",
+    "description": "Flow-route schematic, not anatomical heart geometry. Blue/right and red/left heart chambers distinguish circuits; tubes simplify vessels and omit valves.",
+    "notes": [
+      {
+        "title": "Right heart",
+        "position": "-0.4000 0.0000 0.2000",
+        "normal": "0 0 1",
+        "text": "Receives systemic venous blood and pumps it to the lungs through the pulmonary artery."
+      },
+      {
+        "title": "Lungs",
+        "position": "0.0000 1.7000 0.2000",
+        "normal": "0 0 1",
+        "text": "Gas exchange adds oxygen and removes carbon dioxide. Pulmonary veins return blood to the left atrium."
+      },
+      {
+        "title": "Left heart",
+        "position": "0.4000 -0.4000 0.2000",
+        "normal": "0 0 1",
+        "text": "Pumps into the systemic circulation; oxygenated blood supplies body tissues."
+      },
+      {
+        "title": "Body tissues",
+        "position": "0.0000 -1.9000 0.2000",
+        "normal": "0 0 1",
+        "text": "Oxygen diffuses to tissues and carbon dioxide enters the blood."
+      }
+    ],
+    "bytes": 35480
+  },
+  "soma-food-webs": {
+    "src": "assets/3dmodels/Biology/food-webs.glb",
+    "poster": "assets/images/model-previews/food-webs.webp",
+    "title": "Food-web connections",
+    "description": "Abstract food-web graph, not an actual species survey. Decomposer links are illustrative and not exhaustive.",
+    "notes": [
+      {
+        "title": "Producers",
+        "position": "-1.4000 -1.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "Green nodes represent producers, which convert energy into organic chemical forms."
+      },
+      {
+        "title": "Consumers",
+        "position": "1.4000 0.2000 0.0000",
+        "normal": "0 0 1",
+        "text": "Gold nodes represent primary consumers. Arrows point from food to the organism that consumes it."
+      },
+      {
+        "title": "Predator",
+        "position": "0.0000 1.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "Multiple feeding paths can connect a predator to producers."
+      },
+      {
+        "title": "Decomposers",
+        "position": "2.7000 0.2000 0.0000",
+        "normal": "0 0 1",
+        "text": "Decomposers return nutrients from organic matter to environmental pools; energy is dissipated as heat."
+      }
+    ],
+    "bytes": 46560
+  },
+  "soma-moles": {
+    "src": "assets/3dmodels/Chemistry/moles.glb",
+    "poster": "assets/images/model-previews/moles.webp",
+    "title": "Balanced reaction: 2H\u2082 + O\u2082 \u2192 2H\u2082O",
+    "description": "Particle counting model for a balanced equation, not a reaction mechanism. Red = oxygen; white = hydrogen; bond order simplified.",
+    "notes": [
+      {
+        "title": "Two hydrogen molecules",
+        "position": "-2.0000 0.0000 0.6000",
+        "normal": "0 0 1",
+        "text": "Four hydrogen atoms are present in two H\u2082 molecules."
+      },
+      {
+        "title": "One oxygen molecule",
+        "position": "-0.7000 0.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "One O\u2082 molecule supplies two oxygen atoms."
+      },
+      {
+        "title": "Two water molecules",
+        "position": "1.5000 0.0000 0.6000",
+        "normal": "0 0 1",
+        "text": "The same four H atoms and two O atoms appear in the products. Coefficients give mole ratios, not individual particle masses."
+      }
+    ],
+    "bytes": 75476
+  },
+  "soma-acids-buffers": {
+    "src": "assets/3dmodels/Chemistry/acids-buffers.glb",
+    "poster": "assets/images/model-previews/acids-buffers.webp",
+    "title": "Titration apparatus",
+    "description": "Schematic apparatus only; opaque colored surfaces keep rendering inexpensive. No simulated pH, endpoint, buffer equilibrium or calibrated volume scale.",
+    "notes": [
+      {
+        "title": "Burette",
+        "position": "0.0000 1.2000 0.1000",
+        "normal": "0 0 1",
+        "text": "A burette delivers a measured variable volume of titrant. Read the meniscus at eye level in real apparatus."
+      },
+      {
+        "title": "Stopcock",
+        "position": "0.1500 0.2500 0.0000",
+        "normal": "0 0 1",
+        "text": "The valve controls delivery, particularly near the endpoint."
+      },
+      {
+        "title": "Conical flask",
+        "position": "0.0000 -0.5000 0.2000",
+        "normal": "0 0 1",
+        "text": "The analyte is mixed during titration. A suitable indicator or pH measurement detects the endpoint."
+      }
+    ],
+    "bytes": 30460
+  },
+  "soma-equilibrium": {
+    "src": "assets/3dmodels/Chemistry/equilibrium.glb",
+    "poster": "assets/images/model-previews/equilibrium.webp",
+    "title": "Activation energy with and without a catalyst",
+    "description": "Qualitative energy profile. Axes have no numerical units; not a rate simulation or particle-equilibrium chamber.",
+    "notes": [
+      {
+        "title": "Higher barrier",
+        "position": "0.0000 1.4500 0.0000",
+        "normal": "0 0 1",
+        "text": "Red: the uncatalysed pathway has a higher activation-energy barrier."
+      },
+      {
+        "title": "Catalysed pathway",
+        "position": "0.0000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "Cyan: a catalyst provides another pathway with a lower activation energy."
+      },
+      {
+        "title": "Same endpoints",
+        "position": "1.9000 -0.3500 0.0000",
+        "normal": "0 0 1",
+        "text": "A catalyst changes rates, not the overall energy difference or equilibrium constant at a given temperature."
+      }
+    ],
+    "bytes": 45120
+  },
+  "soma-organic-isomers": {
+    "src": "assets/3dmodels/Chemistry/organic-isomers.glb",
+    "poster": "assets/images/model-previews/organic-isomers.webp",
+    "title": "Butane and 2-methylpropane carbon skeletons",
+    "description": "Carbon skeletons of structural isomers. Not a full hydrogen model, chiral model or polymer; spatial conformations are simplified.",
+    "notes": [
+      {
+        "title": "Butane",
+        "position": "-1.5000 0.3000 0.0000",
+        "normal": "0 0 1",
+        "text": "An unbranched chain of four carbon atoms forms the butane skeleton."
+      },
+      {
+        "title": "2-methylpropane",
+        "position": "1.5000 0.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "A branched carbon skeleton has the same molecular formula C\u2084H\u2081\u2080, but different connectivity."
+      },
+      {
+        "title": "Carbon bonds",
+        "position": "-0.8000 0.3000 0.0000",
+        "normal": "0 0 1",
+        "text": "Each gray sphere is carbon. Hydrogen atoms are omitted; carbon valence is completed by hydrogen in these alkanes."
+      }
+    ],
+    "bytes": 50848
+  },
+  "soma-energy": {
+    "src": "assets/3dmodels/Physics/energy.glb",
+    "poster": "assets/images/model-previews/energy.webp",
+    "title": "Pulley lifting and gravitational energy",
+    "description": "Static lifting schematic. Rope routing is illustrative; no dynamics, numerical forces or efficiency values are simulated.",
+    "notes": [
+      {
+        "title": "Load",
+        "position": "0.8000 0.3000 0.2500",
+        "normal": "0 0 1",
+        "text": "Raising a mass increases its gravitational potential energy by mgh near Earth\u2019s surface."
+      },
+      {
+        "title": "Fixed pulley",
+        "position": "0.6000 1.6500 0.0000",
+        "normal": "0 0 1",
+        "text": "An ideal fixed pulley redirects force; it does not by itself multiply force."
+      },
+      {
+        "title": "Height",
+        "position": "1.5000 0.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "Height is measured vertically. Real mechanisms dissipate some input energy as thermal energy and sound."
+      }
+    ],
+    "bytes": 25856
+  },
+  "soma-circuits": {
+    "src": "assets/3dmodels/Physics/circuits.glb",
+    "poster": "assets/images/model-previews/circuits.webp",
+    "title": "Series lamps with a parallel branch",
+    "description": "Circuit topology rendered as 3D symbols, not a wired apparatus or simulated meter. Cell wire is continuous beneath the symbol; schematic only.",
+    "notes": [
+      {
+        "title": "Cell",
+        "position": "-1.1000 -0.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "A cell maintains a potential difference that drives charge around a closed circuit."
+      },
+      {
+        "title": "Series pair",
+        "position": "-0.7000 0.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "These two lamps share one branch and carry the same branch current."
+      },
+      {
+        "title": "Parallel branch",
+        "position": "0.0000 1.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "This lamp lies across the same two junctions. Total current splits between the branches."
+      }
+    ],
+    "bytes": 51060
+  },
+  "soma-logic-gates": {
+    "src": "assets/3dmodels/Computing/logic-gates.glb",
+    "poster": "assets/images/model-previews/logic-gates.webp",
+    "title": "Half-adder logic: AND carry and XOR sum",
+    "description": "Fixed logic-state schematic. Gates are labeled block abstractions rather than standard circuit symbols, with duplicated input indicators; no interactive switch or connected wire network.",
+    "notes": [
+      {
+        "title": "AND gate",
+        "position": "-1.3000 0.3000 0.3000",
+        "normal": "0 0 1",
+        "text": "For inputs A=1 and B=0, AND outputs 0: the carry bit is 0."
+      },
+      {
+        "title": "XOR gate",
+        "position": "1.3000 0.3000 0.3000",
+        "normal": "0 0 1",
+        "text": "For inputs A=1 and B=0, XOR outputs 1: the sum bit is 1."
+      },
+      {
+        "title": "Half-adder",
+        "position": "0.0000 0.8000 0.0000",
+        "normal": "0 0 1",
+        "text": "A half-adder computes Sum = A XOR B and Carry = A AND B. Both gates receive the same two input values."
+      }
+    ],
+    "bytes": 45076
+  },
+  "soma-algorithms": {
+    "src": "assets/3dmodels/Computing/algorithms.glb",
+    "poster": "assets/images/model-previews/algorithms.webp",
+    "title": "Binary search in an ordered array",
+    "description": "Static array and interval example; no query input, branch animation or measured execution times.",
+    "notes": [
+      {
+        "title": "Sorted sequence",
+        "position": "-1.8000 0.1500 0.2500",
+        "normal": "0 0 1",
+        "text": "Binary search requires sorted data. The increasing tick counts stand for ordered values."
+      },
+      {
+        "title": "Midpoint",
+        "position": "0.0000 0.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "Compare the target with the middle item, then keep only the interval that can contain the target."
+      },
+      {
+        "title": "Remaining interval",
+        "position": "-1.0000 -0.8000 0.0500",
+        "normal": "0 0 1",
+        "text": "If the target is smaller than the middle value, continue in the lower half. Repeated halving gives logarithmic search time."
+      }
+    ],
+    "bytes": 41568
+  },
+  "soma-cybersecurity": {
+    "src": "assets/3dmodels/Computing/cybersecurity.glb",
+    "poster": "assets/images/model-previews/cybersecurity.webp",
+    "title": "Browser\u2013server trust boundary",
+    "description": "Abstract trust-boundary diagram. Arrows indicate application messages; this does not imply encryption without HTTPS or replace a security protocol model.",
+    "notes": [
+      {
+        "title": "Browser",
+        "position": "-1.7000 0.3000 0.2000",
+        "normal": "0 0 1",
+        "text": "Browser assets and inputs are under client control. Do not treat client-side checks as authorization."
+      },
+      {
+        "title": "Server boundary",
+        "position": "0.0000 0.9000 0.0000",
+        "normal": "0 0 1",
+        "text": "The server validates identity, permissions and inputs for protected operations."
+      },
+      {
+        "title": "Protected secret",
+        "position": "1.7000 0.4000 0.5000",
+        "normal": "0 0 1",
+        "text": "Private credentials and signing secrets belong on the server, not in public JavaScript."
+      }
+    ],
+    "bytes": 26644
+  },
+  "soma-rivers": {
+    "src": "assets/3dmodels/Geography/rivers.glb",
+    "poster": "assets/images/model-previews/rivers.webp",
+    "title": "Drainage basin and tributaries",
+    "description": "Idealized catchment relief; river height is schematic. No real basin data, erosion calculation or hydrograph simulation.",
+    "notes": [
+      {
+        "title": "Watershed high ground",
+        "position": "-1.4000 0.8000 -0.8000",
+        "normal": "0 0 1",
+        "text": "The drainage divide separates neighboring catchments."
+      },
+      {
+        "title": "Confluence",
+        "position": "0.0000 0.1000 0.0000",
+        "normal": "0 0 1",
+        "text": "Tributaries combine into a larger river at a confluence."
+      },
+      {
+        "title": "Outlet",
+        "position": "1.6000 0.0800 1.2000",
+        "normal": "0 0 1",
+        "text": "Water leaves the basin through its outlet. Runoff timing depends on rain, storage, infiltration and land cover."
+      },
+      {
+        "title": "Groundwater",
+        "position": "-0.3000 -0.2000 0.9000",
+        "normal": "0 0 1",
+        "text": "Some infiltrated water moves through subsurface stores and can contribute to river flow."
+      }
+    ],
+    "bytes": 13640
+  },
+  "soma-weather-climate": {
+    "src": "assets/3dmodels/Geography/weather-climate.glb",
+    "poster": "assets/images/model-previews/weather-climate.webp",
+    "title": "Solar energy and terrestrial infrared",
+    "description": "Qualitative energy-path diagram. Molecular icons are greatly enlarged; arrow widths do not represent measured fluxes or a complete energy budget.",
+    "notes": [
+      {
+        "title": "Incoming solar",
+        "position": "-1.1000 1.0000 0.0000",
+        "normal": "0 0 1",
+        "text": "Shortwave sunlight supplies energy to the Earth system; some is reflected and some absorbed."
+      },
+      {
+        "title": "Outgoing infrared",
+        "position": "0.7000 1.6000 0.0000",
+        "normal": "0 0 1",
+        "text": "Earth emits infrared radiation. Greenhouse gases absorb and emit at particular infrared wavelengths."
+      },
+      {
+        "title": "Downward emission",
+        "position": "1.0000 0.3000 -0.1000",
+        "normal": "0 0 1",
+        "text": "Atmospheric emission includes downward infrared, affecting surface energy balance. Energy is still conserved."
+      }
+    ],
+    "bytes": 67064
+  },
+  "soma-seasons": {
+    "src": "assets/3dmodels/Geography/seasons.glb",
+    "poster": "assets/images/model-previews/seasons.webp",
+    "title": "Earth\u2019s axial tilt through the year",
+    "description": "Four orbital positions shown together. Sun/Earth sizes and distances are not to scale; green rings indicate latitude relative to the tilted axis.",
+    "notes": [
+      {
+        "title": "Sun",
+        "position": "0.0000 0.4500 0.0000",
+        "normal": "0 0 1",
+        "text": "Sunlight provides the energy. Orbital distance is not the cause of Earth\u2019s seasons."
+      },
+      {
+        "title": "Parallel axes",
+        "position": "2.0000 0.5000 0.0000",
+        "normal": "0 0 1",
+        "text": "Earth\u2019s rotation axis remains nearly parallel to itself as Earth orbits. Tilt is about 23.4\u00b0."
+      },
+      {
+        "title": "Opposite seasons",
+        "position": "-2.0000 0.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "When one hemisphere tilts toward the Sun it receives more direct sunlight and longer days."
+      }
+    ],
+    "bytes": 217744
+  },
+  "soma-meiosis": {
+    "src": "assets/3dmodels/Biology/meiosis.glb",
+    "poster": "assets/images/model-previews/meiosis.webp",
+    "title": "Meiosis: two divisions and four products",
+    "description": "One homologous pair illustrates reduction from diploid to haploid and separation of sister chromatids. Crossing over and other chromosomes are omitted.",
+    "notes": [
+      {
+        "title": "Starting cell",
+        "position": "-2.0000 0.7000 0.0000",
+        "normal": "0 0 1",
+        "text": "DNA replicates before meiosis I. Each chromosome then has two sister chromatids."
+      },
+      {
+        "title": "Meiosis I",
+        "position": "0.0000 1.2000 0.0000",
+        "normal": "0 0 1",
+        "text": "Homologous chromosomes separate in the first division."
+      },
+      {
+        "title": "Meiosis II",
+        "position": "2.0000 1.4000 0.0000",
+        "normal": "0 0 1",
+        "text": "Sister chromatids separate in the second division, producing four haploid cells in the basic sequence."
+      }
+    ],
+    "bytes": 118720
+  },
+  "soma-mbira": {
+    "src": "assets/3dmodels/Culture/mbira.glb",
+    "poster": "assets/images/model-previews/mbira.webp",
+    "title": "Finger-plucked instrument: tongue and bridge construction",
+    "description": "Original construction schematic based on the instrument class described by UNESCO, not a scan or reproduction of a named maker\u2019s instrument. Key count and tuning are illustrative; no ceremonial interpretation or audio is supplied.",
+    "notes": [
+      {
+        "title": "Metal tongues",
+        "position": "0.0000 0.2000 0.6000",
+        "normal": "0 0 1",
+        "text": "Plucking bends a flexible metal tongue; its vibration excites the supporting structure."
+      },
+      {
+        "title": "Bridge",
+        "position": "0.0000 0.1800 -0.2000",
+        "normal": "0 0 1",
+        "text": "The bridge supports the tongues and transmits vibration to the board."
+      },
+      {
+        "title": "Wooden board",
+        "position": "0.7000 0.0500 0.4000",
+        "normal": "0 0 1",
+        "text": "A wooden board supports the keys. Mbira/Sansi constructions, key layouts and tunings vary."
+      }
+    ],
+    "bytes": 25176
+  },
+  "soma-madi": {
+    "src": "assets/3dmodels/Culture/madi.glb",
+    "poster": "assets/images/model-previews/madi.webp",
+    "title": "Bowl-lyre construction study",
+    "description": "Generic bowl-lyre structural study placed beside Ma\u2019di contextual notes. Not an authenticated Ma\u2019di specimen; string count, tuning and materials are illustrative. No ritual features reproduced.",
+    "notes": [
+      {
+        "title": "Strings",
+        "position": "0.0000 0.6500 -0.2000",
+        "normal": "0 0 1",
+        "text": "Tensioned strings vibrate when plucked; length, tension and mass per length affect pitch."
+      },
+      {
+        "title": "Resonating body",
+        "position": "0.0000 0.0500 0.6000",
+        "normal": "0 0 1",
+        "text": "The bowl and covering support resonance and project sound."
+      },
+      {
+        "title": "Frame",
+        "position": "0.6000 1.3000 -0.8000",
+        "normal": "0 0 1",
+        "text": "Two arms and a crossbar support the upper string attachments."
+      }
+    ],
+    "bytes": 25408
+  },
+  "soma-basoga": {
+    "src": "assets/3dmodels/Culture/basoga.glb",
+    "poster": "assets/images/model-previews/basoga.webp",
+    "title": "Gourd-trumpet air-column study",
+    "description": "Original, idealized cutaway of a gourd-trumpet form, not an authenticated Bigwala instrument or a measured acoustic reconstruction. No tuning or performance recording is implied.",
+    "notes": [
+      {
+        "title": "Blowing end",
+        "position": "-1.5000 0.0700 0.0000",
+        "normal": "0 0 1",
+        "text": "The narrow end couples the player\u2019s excitation to the enclosed air column."
+      },
+      {
+        "title": "Gourd body",
+        "position": "0.4500 0.3500 0.0000",
+        "normal": "0 0 1",
+        "text": "The hollow body supports acoustic resonances; geometry contributes to pitch and tone."
+      },
+      {
+        "title": "Ensemble context",
+        "position": "1.2000 0.6500 0.0000",
+        "normal": "0 0 1",
+        "text": "Bigwala uses five or more monotone gourd trumpets whose parts combine to form a melody."
+      }
+    ],
+    "bytes": 38592
+  },
+  "soma-gnawa": {
+    "src": "assets/3dmodels/Culture/gnawa.glb",
+    "poster": "assets/images/model-previews/gnawa.webp",
+    "title": "Plucked lute construction study",
+    "description": "Generic three-stringed lute construction study supporting the Gnawa lesson\u2019s discussion of guembri. Not a documented guembri specimen: proportions and materials are illustrative, with no sacred features, tuning or repertoire claimed.",
+    "notes": [
+      {
+        "title": "Strings",
+        "position": "0.0000 0.3000 -0.6000",
+        "normal": "0 0 1",
+        "text": "Plucked strings transfer vibration through a bridge to the resonating body."
+      },
+      {
+        "title": "Sounding face",
+        "position": "0.3000 0.2500 0.4000",
+        "normal": "0 0 1",
+        "text": "The vibrating face and enclosed air influence the resulting sound."
+      },
+      {
+        "title": "Neck and tuning",
+        "position": "0.0000 0.3000 -1.8000",
+        "normal": "0 0 1",
+        "text": "The neck supports the strings; tuning changes string tension."
+      }
+    ],
+    "bytes": 12528
+  },
+  "soma-baganda": {
+    "src": "assets/3dmodels/Culture/baganda.glb",
+    "poster": "assets/images/model-previews/baganda.webp",
+    "title": "Barkcloth materials and beating tool",
+    "description": "Generic material-process schematic informed by UNESCO and Cambridge museum descriptions. Not a documented artifact; trunk layers, mallet shape and fiber paths are simplified. No harvest instructions, ceremonial design or maker attribution is claimed.",
+    "notes": [
+      {
+        "title": "Mutuba source",
+        "position": "-1.4000 0.4000 0.3500",
+        "normal": "0 0 1",
+        "text": "Barkcloth makers use inner bark from the mutuba tree, Ficus natalensis."
+      },
+      {
+        "title": "Wooden mallet",
+        "position": "0.7000 1.1000 0.2000",
+        "normal": "0 0 1",
+        "text": "Repeated beating with wooden mallets expands and softens prepared bark."
+      },
+      {
+        "title": "Barkcloth sheet",
+        "position": "0.6000 -0.1700 0.5000",
+        "normal": "0 0 1",
+        "text": "Barkcloth is worked plant fiber, rather than woven warp and weft threads."
+      }
+    ],
+    "bytes": 94276
+  },
+  "soma-papua-noken": {
+    "src": "assets/3dmodels/Culture/papua-noken.glb",
+    "poster": "assets/images/model-previews/papua-noken.webp",
+    "title": "Flexible fiber bag: mesh and carrying structure",
+    "description": "Generic open-mesh bag supporting the noken lesson, not an authenticated Papuan artifact or an exact knotting tutorial. Fiber junctions are schematic; no specific community pattern or maker is represented.",
+    "notes": [
+      {
+        "title": "Mesh wall",
+        "position": "0.5500 0.0000 0.2000",
+        "normal": "0 0 1",
+        "text": "An open network of fiber strands makes a flexible carrying structure."
+      },
+      {
+        "title": "Opening",
+        "position": "0.0000 0.8600 0.7000",
+        "normal": "0 0 1",
+        "text": "The rim organizes the open edge; bag construction varies across makers and communities."
+      },
+      {
+        "title": "Carrying strap",
+        "position": "0.0000 2.1000 0.0000",
+        "normal": "0 0 1",
+        "text": "A strap transfers the load to the wearer. Geometry alone does not explain local uses or meanings."
+      }
+    ],
+    "bytes": 328072
+  },
+  "soma-taquile": {
+    "src": "assets/3dmodels/Culture/taquile.glb",
+    "poster": "assets/images/model-previews/taquile.webp",
+    "title": "Knitted textile: enlarged loop structure",
+    "description": "Generic knit topology study beside Taquile contextual notes. Not an exact knitting instruction, authenticated Taquile textile or traditional motif; loop connections are separated slightly for visibility.",
+    "notes": [
+      {
+        "title": "Intermeshing loops",
+        "position": "-0.5000 0.2000 0.0000",
+        "normal": "0 0 1",
+        "text": "Knitting forms fabric from intermeshing yarn loops, rather than crossing two sets of straight threads."
+      },
+      {
+        "title": "Courses",
+        "position": "0.5000 0.2000 0.0000",
+        "normal": "0 0 1",
+        "text": "A row of loops is called a course; columns of loops are wales."
+      },
+      {
+        "title": "Construction limits",
+        "position": "0.0000 -0.5000 0.0000",
+        "normal": "0 0 1",
+        "text": "This enlarged sample illustrates loop structure only; it does not reproduce a Taquile garment, pattern or its social meaning."
+      }
+    ],
+    "bytes": 116280
+  }
+}

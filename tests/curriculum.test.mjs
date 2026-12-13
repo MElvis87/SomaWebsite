@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile,stat} from 'node:fs/promises';
 import {lessons} from '../content/curriculum.mjs';
+import {modelAssignments} from '../content/model-assignments.mjs';
 
 test('all six subjects have substantial notes, applied tasks, explained quizzes and HTTPS sources',()=>{
   assert.equal(lessons.length,64);
@@ -29,7 +30,7 @@ test('all six subjects have substantial notes, applied tasks, explained quizzes 
 
 test('every custom viewer has a real lightweight local thumbnail',async()=>{
   let count=0;
-  for (const page of ['3dbio.html','3dchem.html','3dculture.html','3dphysics.html']) {
+  for (const page of ['3dbio.html','3dchem.html','3dculture.html','3dphysics.html','3dcomp.html','3dgeo.html']) {
     const html=await readFile(page,'utf8');
     for (const [tag] of html.matchAll(/<soma-viewer\b[^>]*>/g)) {
       const poster=tag.match(/poster="([^"]+)"/)?.[1]; assert.ok(poster,tag);
@@ -37,7 +38,7 @@ test('every custom viewer has a real lightweight local thumbnail',async()=>{
       count++;
     }
   }
-  assert.equal(count,5);
+  assert.equal(count,5+Object.keys(modelAssignments).length);
 });
 
 function quizHarness() {

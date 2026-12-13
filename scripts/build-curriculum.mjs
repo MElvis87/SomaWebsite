@@ -18,7 +18,9 @@ export function renderLesson(lesson) {
       modelMarkup=`<div class="model-container" data-model-src="${escape(assignment.src)}" data-model-title="${escape(assignment.title||lesson.title)}"></div>`;
     } else {
       if (!/^(?:assets\/|https:\/\/)[^<>"']+\.(?:glb|gltf)(?:\?[^<>"']*)?$/i.test(assignment.src)) throw new Error('Invalid model assignment: '+lesson.id);
-      modelMarkup=`<soma-viewer src="${escape(assignment.src)}" title="${escape(assignment.title||lesson.title)}"${assignment.poster?' poster="'+escape(assignment.poster)+'"':''}></soma-viewer>`;
+      const notes=(assignment.notes||[]).map(note=>`<soma-note position="${escape(note.position)}" normal="${escape(note.normal||'0 0 1')}" title="${escape(note.title)}">${escape(note.text)}</soma-note>`).join('\n');
+      modelMarkup=`<soma-viewer src="${escape(assignment.src)}" title="${escape(assignment.title||lesson.title)}" alt="${escape(assignment.description||assignment.title||lesson.title)}"${assignment.poster?' poster="'+escape(assignment.poster)+'"':''}>${notes}</soma-viewer>
+      <details class="soma-model-labels"><summary>Model labels and limitations</summary><p>${escape(assignment.description||'Educational schematic; colors and scale are simplified.')}</p><dl>${(assignment.notes||[]).map(note=>`<dt>${escape(note.title)}</dt><dd>${escape(note.text)}</dd>`).join('')}</dl></details>`;
     }
   }
   const questions = lesson.questions.map((question,index) => `<fieldset class="soma-quiz-question" data-answer="${question.answer}">
@@ -35,12 +37,12 @@ export function renderLesson(lesson) {
       ${lesson.sections.map(([title,text])=>`<h3>${escape(title)}</h3><p>${escape(text)}</p>`).join('\n')}
       <h3>Apply your understanding</h3><p>${escape(lesson.activity)}</p>
       <p class="soma-lesson-source">Source and further reading: <a href="${escape(lesson.source[1])}" target="_blank" rel="noopener noreferrer">${escape(lesson.source[0])}</a></p>
-      </article><aside class="soma-model-slot" aria-label="Future 3D exploration">
+      </article><aside class="soma-model-slot" aria-label="${assignment?'Interactive':'Future'} 3D exploration">
         <h3>3D exploration</h3><p class="soma-model-hint">${escape(lesson.model)}</p>
-        <div class="model-container soma-future-model" data-model-key="${id}" data-model-title="${escape(lesson.title)}">
+        <div class="model-container ${assignment?'soma-assigned-model':'soma-future-model'}" data-model-key="${id}" data-model-title="${escape(lesson.title)}">
           ${modelMarkup}
         </div>
-        <p class="soma-model-hint">When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.</p>
+        <p class="soma-model-hint">${assignment?'Select View in 3D, drag to orbit, scroll or pinch to zoom, and select numbered markers for labels. The labels above are also available without loading 3D.':'When a model is available, compare its structure with these notes. Colors, scale and omitted detail may be simplified.'}</p>
       </aside></div>
       <form class="soma-lesson-quiz" aria-label="${escape(lesson.title)} practice quiz">
         <h3>Check your understanding</h3>${questions}
