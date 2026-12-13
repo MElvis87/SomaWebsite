@@ -127,3 +127,23 @@
         .navbar > .container > .theme-toggle .theme-toggle-label { display: none !important; }
         .navbar > .container > .theme-toggle .switch { transform: scale(0.85); margin: 0 -3px; }
     }
+
+/* Mobile subjects expand in the navbar flow, just like the main menu. */
+@media(max-width:991.98px){
+ body.soma-site .navbar > .container > .nav-subjects-panel{
+   position:static!important;inset:auto!important;transform:none!important;float:none;
+   flex:0 0 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+   margin:12px 0 0;padding:10px 0 0;list-style:none;text-align:center;
+   border:0;border-top:1px solid var(--soma-border,rgba(128,128,128,.25));
+   background:transparent;box-shadow:none;border-radius:0;
+ }
+ body.soma-site .navbar .nav-subjects-panel.collapse:not(.show){display:none!important}
+ body.soma-site .navbar .nav-subjects-panel.show{max-height:min(360px,50dvh);overflow-y:auto;overscroll-behavior:contain}
+ body.soma-site .navbar .nav-subjects-panel li{width:100%;list-style:none;margin:0;padding:0}
+ body.soma-site .navbar .nav-subjects-panel .dropdown-item{
+   display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;
+   width:100%;padding:10px 14px;white-space:normal;text-align:center;color:var(--text-color,inherit);
+ }
+ body.soma-site .navbar .nav-subjects-panel .dropdown-item i{margin:0!important;width:20px;text-align:center;flex:0 0 20px}
+ body.soma-site .navbar .nav-subjects-panel .dropdown-item:focus-visible{outline:2px solid var(--primary,#0a2463);outline-offset:-2px}
+}

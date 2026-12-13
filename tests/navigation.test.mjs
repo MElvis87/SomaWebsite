@@ -74,7 +74,7 @@ function navigationPage({ subject = true, mobile = false } = {}) {
   form.selectors.input = input;
   const originalListener = () => {};
   form.addEventListener("submit", originalListener);
-  nav.selectors = { ".container": container, ".theme-toggle": toggle, ".navbar-toggler": burger, "#navbarDropdown": subjectsLink };
+  nav.selectors = { ".container": container, ".theme-toggle": toggle, ".navbar-toggler": burger, "#navbarDropdown": subjectsLink, ".navbar-collapse": collapse };
   const body = new Element("body");
   if (subject) body.classList.add("soma-subject");
   const media = { matches: mobile, addEventListener(_name, action) { this.change = action; } };
@@ -82,7 +82,7 @@ function navigationPage({ subject = true, mobile = false } = {}) {
     createComment: () => new Element("comment"), createElement: name => new Element(name) };
   vm.runInNewContext(source, { document, window: { matchMedia: () => media } });
   const find = className => container.children.find(node => node.classList.contains(className));
-  return { container, controls, toggle, form, input, find, originalListener, focused: () => focused,
+  return { container, controls, toggle, form, input, find, collapse, burger, originalListener, focused: () => focused,
     resize(value) { media.matches = value; media.change(); } };
 }
 
@@ -92,7 +92,7 @@ test("responsive navigation moves and restores existing search/theme controls wi
   page.resize(true);
   assert.equal(page.form.parentNode, page.container);
   assert.equal(page.toggle.parentNode, page.container);
-  assert.equal(page.find("nav-subjects-dd").children[0].children[0].attributes.href, "3dbio.html");
+  assert.equal(page.find("nav-subjects-panel").children[0].attributes.href, "3dbio.html");
   const searchButton = page.find("nav-search-btn");
   searchButton.events.click();
   assert.equal(page.form.classList.contains("search-open"), true);
@@ -132,4 +132,16 @@ test("home and account navigation keep hidden search out of the mobile header", 
 
 test("standalone pages without a Bootstrap navbar exit cleanly", () => {
   assert.doesNotThrow(() => vm.runInNewContext(source, { document: { querySelector: () => null } }));
+});
+
+test('mobile subjects expand in navbar flow and opening either menu closes the other',()=>{
+ const page=navigationPage({mobile:true});const panel=page.find('nav-subjects-panel'),button=page.find('nav-subjects-dd').children[0];
+ assert.equal(button.attributes['data-bs-toggle'],'collapse');assert.equal(button.attributes['aria-controls'],'somaNavSubjects');assert.equal(panel.parentNode,page.container);
+ page.collapse.classList.add('show');panel.events['show.bs.collapse']({target:panel});panel.classList.add('show');
+ assert.equal(page.collapse.classList.contains('show'),false);assert.equal(page.burger.attributes['aria-expanded'],'false');
+ page.collapse.events['show.bs.collapse']({target:page.collapse});page.collapse.classList.add('show');assert.equal(panel.classList.contains('show'),false);assert.equal(button.attributes['aria-expanded'],'false');
+ // An earlier opening animation finishing late must not reopen its menu.
+ panel.classList.add('show');panel.events['shown.bs.collapse']({target:panel});assert.equal(panel.classList.contains('show'),false);
+ panel.events['show.bs.collapse']({target:panel});panel.classList.add('show');panel.events.keydown({key:'Escape',preventDefault(){}});assert.equal(panel.classList.contains('show'),false);assert.equal(page.focused(),button);
+ page.resize(false);assert.equal(panel.parentNode,null);assert.equal(button.attributes['aria-expanded'],'false');
 });
