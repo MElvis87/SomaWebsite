@@ -1,0 +1,19 @@
+.soma-source-models { margin-block: 1.5rem; min-width: 0; }
+.soma-source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; align-items: start; }
+.soma-source-card { min-width: 0; padding: 1rem; border: 1px solid rgba(128,145,170,.3); border-radius: 14px; background: rgba(128,145,170,.05); scroll-margin-top: 100px; }
+.soma-source-card h4 { font-size: 1.1rem; margin: 0 0 .5rem; }
+.soma-source-card > p { line-height: 1.6; font-size: .93rem; }
+.soma-source-study h5 { font-size: .97rem; margin-top: 1rem; }
+.soma-source-study p { font-size: .92rem; line-height: 1.65; }
+.soma-source-reference { font-size: .8rem !important; margin-top: 1rem; }
+.soma-source-card .soma-quiz-question { min-width: 0; }
+.soma-source-card .soma-quiz-question legend { font-size: .93rem; }
+.soma-source-viewer { border-radius: 10px; overflow: hidden; margin-block: .8rem; }
+.soma-source-viewer soma-viewer { aspect-ratio: 16 / 10; min-height: 230px; }
+.soma-source-notes { margin-block: .7rem; overflow-wrap: anywhere; }
+.soma-source-notes summary { cursor: pointer; font-weight: 600; padding-block: .4rem; }
+.soma-source-notes summary:focus-visible { outline: 2px solid #1caad9; outline-offset: 3px; }
+.soma-source-notes dt { margin-top: .6rem; }
+.soma-source-notes dd { margin: .2rem 0 .5rem; line-height: 1.6; }
+.soma-source-size { font-size: .76rem !important; opacity: .75; margin-bottom: 0; }
+@media (max-width: 575px) { .soma-source-card { padding: .75rem; } }

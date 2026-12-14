@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {readFile,stat} from 'node:fs/promises';
 import {lessons} from '../content/curriculum.mjs';
 import {modelAssignments} from '../content/model-assignments.mjs';
+const sourceModels=JSON.parse(await readFile('content/source-models.json','utf8'));
 
 test('all six subjects have substantial notes, applied tasks, explained quizzes and HTTPS sources',()=>{
   assert.equal(lessons.length,64);
@@ -38,7 +39,7 @@ test('every custom viewer has a real lightweight local thumbnail',async()=>{
       count++;
     }
   }
-  assert.equal(count,5+Object.keys(modelAssignments).length);
+  assert.equal(count,5+Object.keys(modelAssignments).length+sourceModels.length);
 });
 
 function quizHarness() {
