@@ -188,3 +188,19 @@ test("Cloudflare assistant routes enforce the existing session before status or 
   assert.equal((await chat.json()).mode, "ai");
   assert.equal(modelCalls, 1);
 });
+
+test('Google credentials and account-link tokens are rejected before AI inference',async()=>{
+ let calls=0;const env={AI:{run(){calls++;return {response:'unused'};}}};
+ for(const content of ['ya29.example-google-access-token','GOCSPX-example-secret','1//example-refresh-token-12345','https://www.somaorbit.com/security?token=private-link-token']){
+  await assert.rejects(answerQuestion({message:'Find Biology '+content},env,{userId:'learner',consumeQuota:async()=>{}}),{status:400});
+  assert.throws(()=>validateQuestion({message:'Find Biology',history:[{role:'user',content}]}),{status:400});
+ }
+ assert.equal(calls,0);
+ await assert.rejects(answerQuestion({message:'Explain uniqueprivacycanary'},env,{userId:'learner',consumeQuota:async()=>{},contentOverrides:[{key:'3dbio.html#custom-canary',page:'3dbio.html',title:'Uniqueprivacycanary',published:true,notes:['Uniqueprivacycanary ya29.example-context-token']}]}),{status:400});
+ assert.equal(calls,0);
+});
+test('unknown client fields and unrelated server bindings are absent from AI payloads',async()=>{
+ let payload;const env={AI:{run(model,options){payload=options;return {response:'Choose Genetics in Biology.'};}},get GMAIL_REFRESH_TOKEN(){throw Error('Mail secret must not be read');},get DB(){throw Error('Database binding must not be read');}};
+ await answerQuestion({message:'Where is genetics?',gmailMessages:['PRIVATE_MAIL_CANARY'],access_token:'PRIVATE_TOKEN_CANARY',history:[{role:'user',content:'Find Biology',email:'PRIVATE_PROFILE_CANARY'}]},env,{userId:'PRIVATE_USER_CANARY',consumeQuota:async()=>{}});
+ assert.ok(payload);assert.doesNotMatch(JSON.stringify(payload),/PRIVATE_(?:MAIL|TOKEN|PROFILE|USER)_CANARY/);
+});

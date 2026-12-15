@@ -1,0 +1,35 @@
+Hello Google API OAuth Verification / Third Party Data Safety Team,
+
+Thank you for reviewing Soma Email. We reviewed the application and its AI integration in response to your request. The Gmail integration and the educational assistant serve separate purposes.
+
+1. Google API use and separation
+Soma Email uses only https://www.googleapis.com/auth/gmail.send to send account-verification and password-recovery messages from the site operator's authorized mailbox. Learners do not connect their Google mailboxes. The application does not request inbox-reading, Google Drive or Google Photos access.
+
+The application does not route Gmail API responses, mailbox content, OAuth credentials or account-email bodies into Soma Guide. It does not use raw, aggregated, anonymized or derived Google API data to create, train, fine-tune or improve foundational or generalized AI/ML models.
+
+2. Complete application AI integration list
+Provider / hosting platform: Cloudflare Workers AI.
+Service tier: Workers Free, as indicated by our current Workers & Pages dashboard's 100,000 requests/day allowance and Upgrade option.
+Model author and configured model: Google, @cf/google/gemma-4-26b-a4b-it, hosted by Cloudflare.
+Purpose: generate educational answers using the learner's question, limited recent conversation and relevant public Soma lesson excerpts.
+
+The live deployment is configured to use the AI Workers binding (env.AI.run). The application also supports Cloudflare's direct REST endpoint at https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/@cf/google/gemma-4-26b-a4b-it for the local backend. No OpenRouter, OpenAI API, Anthropic API, direct Gemini API, external model hub or AI Gateway routing is configured in the reviewed application. There are no additional configured inference models, training adapters or fine-tuning jobs.
+
+3. AI data handling and safeguards
+Cloudflare's published Workers AI policy states that customer content processed by Workers AI is not used to train AI models. It describes standard synchronous inference retention commitments with stated operational, security and legal exceptions. We do not claim unconditional zero retention across all hosting services.
+
+Soma uses synchronous inference and does not configure AI Gateway logging/caching, batch processing or training in its AI request path. The AI payload contains only application instructions, selected public lesson excerpts and bounded chat messages. User identifiers are used by the backend for authentication and usage limits and are not added to the model messages. The assistant has no Gmail tools. The AI runtime view excludes mail credentials, payment credentials and database/storage bindings. Recognizable Google credentials and account-link tokens are rejected if pasted into chat; these checks are a backstop and not a claim that all sensitive text can be detected.
+
+4. Hosting and disclosure
+This is Cloudflare-hosted inference, not a self-hosted or offline model. Our privacy policy explains the provider, model, data flow, Gmail separation and Limited Use commitments:
+https://www.somaorbit.com/privacy#soma-guide-data
+https://www.somaorbit.com/privacy#google-data
+
+Provider policy: https://developers.cloudflare.com/workers-ai/platform/data-usage/
+
+Please let us know if you require additional evidence or a further demonstration of these separate data flows.
+
+Best regards,
+Elvis Mukuru
+Soma / Soma Email
+https://www.somaorbit.com/
