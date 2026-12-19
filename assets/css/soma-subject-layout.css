@@ -1,0 +1,52 @@
+/* Shared lesson and viewer layout across all subject pages. */
+body.soma-subject #topicsAccordion :is(.accordion-body, .subtopic-panel, .soma-model-slot, .model-grid-item, .soma-source-card) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+body.soma-subject #topicsAccordion .accordion-button {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body.soma-subject #topicsAccordion :is(.model-container, .model-grid-item, .soma-model-slot) {
+  max-inline-size: 100%;
+}
+
+body.soma-subject #topicsAccordion :is(.model-grid, .soma-source-grid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) !important;
+  align-items: start;
+  gap: 1rem;
+}
+
+body.soma-subject #topicsAccordion :is(.responsive-iframe-container, .soma-model-stage, soma-viewer):not(.sv-expanded) {
+  aspect-ratio: 16 / 9;
+  min-block-size: 240px;
+}
+
+body.soma-subject #topicsAccordion .responsive-iframe-container > soma-viewer:not(.sv-expanded) {
+  aspect-ratio: auto;
+  min-block-size: 0;
+}
+
+body.soma-subject #topicsAccordion .soma-source-card > .model-container {
+  padding: 0;
+}
+
+body.soma-subject #topicsAccordion .accordion-body table {
+  display: block;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 575.98px) {
+  body.soma-subject #topicsAccordion .accordion-body {
+    padding-inline: clamp(.65rem, 3vw, 1rem);
+  }
+
+  body.soma-subject #topicsAccordion :is(.model-container, .model-grid-item) {
+    padding-inline: .55rem;
+  }
+}

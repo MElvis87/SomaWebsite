@@ -1,3 +1,4 @@
+import {readJsonBody as body} from '../../lib/soma-request-body.mjs';
 import {submitFeedback} from '../../lib/soma-feedback.mjs';
 import {identityRequest,mailReady} from '../../lib/soma-identity.mjs';
 import {mfaRequest,verifyAdminFactor} from '../../lib/soma-mfa.mjs';
@@ -172,13 +173,6 @@ async function currentUser(request, env) {
 
   if(row&&env.REQUIRE_VERIFIED_EMAIL==='true'&&row.role!=='admin'&&!await (await securityStore(env.DB)).get('verified:'+row.id))return null;
   return publicUser(row);
-}
-
-async function body(request) {
-  const limit=2*1024*1024;if(Number(request.headers.get('content-length'))>limit)throw Object.assign(new Error('Request is too large.'),{status:413});
-  const reader=request.body?.getReader();if(!reader)return {};
-  const chunks=[];let size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();throw Object.assign(new Error('Request is too large.'),{status:413});}chunks.push(value);}
-  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}try{return JSON.parse(new TextDecoder().decode(bytes));}catch{return {};}
 }
 
 async function handleRequest(context) {
@@ -509,5 +503,5 @@ async function handleRequest(context) {
 export async function onRequest(context){
  const requestId=crypto.randomUUID();
  try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!new URL(context.request.url).pathname.startsWith('/api/site/ad-media/'))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}
- catch(error){console.error('Soma unhandled request',requestId,error);return json({error:'The service is temporarily unavailable.',requestId},500,{'X-Request-ID':requestId,'Cache-Control':'no-store'});}
+ catch(error){if(error.status===413)return json({error:'Request is too large.',requestId},413,{'X-Request-ID':requestId,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});console.error('Soma unhandled request',requestId,error);return json({error:'The service is temporarily unavailable.',requestId},500,{'X-Request-ID':requestId,'Cache-Control':'no-store'});}
 }

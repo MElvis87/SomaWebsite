@@ -7,6 +7,7 @@ const { MongoClient, ObjectId, ServerApiVersion } = require("mongodb");
 require("dotenv").config();
 
 const app = express();
+app.disable("x-powered-by");
 // Express 4 does not forward rejected async handlers to error middleware.
 for(const method of ['get','post','put','patch','delete','use']){const register=app[method].bind(app);app[method]=(...args)=>register(...args.map(handler=>typeof handler==='function'&&handler.constructor.name==='AsyncFunction'?(req,res,next)=>Promise.resolve(handler(req,res,next)).catch(next):handler));}
 const PORT = Number(process.env.PORT || 3000);

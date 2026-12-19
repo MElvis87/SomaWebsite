@@ -388,3 +388,15 @@ test("valid edge-cached rates avoid an upstream request", async () => {
   });
   assert.equal((await service.rate("UGX", env)).rate, 3800);
 });
+
+test('Pages checkout rejects cross-origin and oversized requests before contacting the gateway', async () => {
+  const {onRequest} = await import('../functions/api/payments/[[path]].js');
+  const url = 'https://soma.test/api/payments/checkout';
+  const submit = (body, headers = {}) => onRequest({request: new Request(url, {method:'POST', body, headers}), env:{}, params:{path:['checkout']}});
+  const foreign = await submit('{}', {origin:'https://other.test'});
+  assert.equal(foreign.status, 403);
+  const oversized = await submit(JSON.stringify({name:'x'.repeat(33 * 1024)}));
+  assert.equal(oversized.status, 413);
+  assert.equal(oversized.headers.get('cache-control'), 'no-store');
+  assert.equal((await submit('{')).status, 400);
+});
