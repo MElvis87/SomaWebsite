@@ -186,7 +186,7 @@ function authRequired(req, res, next) {
 app.disable('x-powered-by');
 app.use((req,res,next)=>{const id=crypto.randomUUID();req.requestId=id;res.setHeader('X-Request-ID',id);next();});
 app.use(corsForLocalDevelopment);
-app.use('/api/admin/ads/upload',express.raw({type:()=>true,limit:'10mb'}));
+app.use(['/api/admin/ads/upload','/api/admin/content/upload'],express.raw({type:()=>true,limit:'10mb'}));
 app.use(express.json({ limit: "2mb" }));
 app.get(['/3dbio1','/3dbio1.html'],(req,res)=>res.redirect(301,'/3dbio.html'+new URL(req.originalUrl,'https://soma.local').search));
 app.use('/admin',(req,res,next)=>{
@@ -219,6 +219,12 @@ app.use('/api/admin',async(req,res)=>{
   if(req.headers.origin){try{if(new URL(req.headers.origin).host!==req.get('host'))return res.status(403).json({error:'Use the administrator dashboard on this site.'});}catch{return res.status(403).json({error:'Invalid origin.'});}}
   try{
     const {adminRequest}=await import('./lib/soma-admin.mjs');
+    if(req.path==='/content/upload'&&req.method==='POST'){
+      const store=await adminStore();
+      await adminRequest({path:'me',method:'GET',authorization:req.headers.authorization||'',store});
+      const {storeModuleAsset,mongoModuleAssets}=await import('./lib/soma-module-assets.mjs');
+      return res.json(await storeModuleAsset(new Uint8Array(req.body),mongoModuleAssets(client().db(DB_NAME))));
+    }
     if(req.path==='/ads/upload'&&req.method==='POST'){
       const store=await adminStore(),actor=await adminRequest({path:'me',method:'GET',authorization:req.headers.authorization||'',store});
       if((await store.ads()).filter(ad=>!ad.archived).length>=200)return res.status(400).json({error:'Archive an ad before uploading more (200 active drafts maximum).'});
@@ -246,6 +252,12 @@ app.use('/api/security',authOptional,async(req,res)=>{
 app.use('/api/site',authOptional,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   try{const {publicSiteRequest}=await import('./lib/soma-admin.mjs');
+    if(req.path.startsWith('/module-assets/')&&['GET','HEAD'].includes(req.method)){
+      const {moduleAsset,mongoModuleAssets}=await import('./lib/soma-module-assets.mjs');
+      const response=await moduleAsset(req.path.slice('/module-assets/'.length),req,mongoModuleAssets(client().db(DB_NAME)));
+      response.headers.forEach((value,key)=>res.setHeader(key,value));
+      return res.status(response.status).end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()));
+    }
     if(req.path.startsWith('/ad-media/')&&['GET','HEAD'].includes(req.method)){
       const {mediaResponse}=await import('./lib/soma-ads.mjs'),{mongoAdStorage}=await import('./lib/soma-ads-mongo.mjs');
       const response=await mediaResponse(req.path.slice(10),new Request('https://soma.local',{method:req.method,headers:req.headers.range?{range:req.headers.range}:{}}),mongoAdStorage(client().db(DB_NAME)));

@@ -50,3 +50,12 @@ body.soma-subject #topicsAccordion .accordion-body table {
     padding-inline: .55rem;
   }
 }
+
+.soma-module-block { margin-block: 1rem; min-width: 0; }
+.soma-module-model-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:1rem; }
+.soma-module-comparison { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.soma-module-viewer { min-width:0; }
+@media (max-width: 767px) { .soma-module-comparison { grid-template-columns:1fr; } }
+
+.soma-module-facts { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;padding:0;list-style:none; }
+.soma-module-facts li { padding:.75rem;border-radius:.65rem;background:var(--soma-panel,var(--card-bg));border:1px solid var(--soma-border, #8594a550); }

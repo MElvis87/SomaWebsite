@@ -11,7 +11,7 @@
     "test:payments": "node --test tests/flutterwave.test.mjs",
     "test:navigation": "node --test tests/navigation.test.mjs",
     "build:assistant": "node scripts/build-assistant-knowledge.mjs",
-    "build:curriculum": "node scripts/build-curriculum.mjs && npm run build:source-models && npm run build:assistant && npm run build:search",
+    "build:curriculum": "node scripts/build-curriculum.mjs && npm run build:source-models && python scripts/mark-original-lessons.py && npm run build:assistant && npm run build:search",
     "test:curriculum": "node --test tests/curriculum.test.mjs",
     "test:game": "node --test tests/mini-game*.test.mjs",
     "test:assistant": "node --test tests/assistant*.test.mjs",

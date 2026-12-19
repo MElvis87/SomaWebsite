@@ -174,7 +174,10 @@
         st.textContent = CSS;
         document.head.appendChild(st);
       }
-      this._notes = Array.prototype.map.call(this.querySelectorAll("soma-note"), function (n) {
+      var authoredNotes = Array.from(this.querySelectorAll("soma-note"));
+      this.authorNotes = authoredNotes.length ? authoredNotes : (this.authorNotes || []);
+      this.authorNotes.forEach(function(note){note.authorViewer=this;},this);
+      this._notes = this.authorNotes.map(function (n) {
         return { position: n.getAttribute("position"), normal: n.getAttribute("normal") || "0 0 1", title: n.getAttribute("title") || "",
                  text: (n.textContent || "").trim(), orbit: n.getAttribute("orbit"), target: n.getAttribute("target"),
                  at: n.getAttribute("at") ? nums(n.getAttribute("at")) : null, surface: n.getAttribute("surface") };
@@ -191,6 +194,12 @@
         }.bind(this), { rootMargin: "200px" });
         this._io.observe(this);
       }
+    }
+
+    refreshAuthoredPreview() {
+      var replacement = this.cloneNode(false);
+      this.authorNotes.forEach(function(note){replacement.appendChild(note.cloneNode(true));});
+      this.replaceWith(replacement);
     }
 
     disconnectedCallback() {

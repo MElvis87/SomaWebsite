@@ -4,10 +4,10 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {makeDOM} from './helpers/dom.mjs';
 const code=await readFile('assets/js/soma-site.js','utf8');
-async function site(data){
-  const dom=makeDOM('<div id="topicsAccordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button">Original title</button></h2><div id="collapseCell" class="accordion-collapse"><div class="accordion-body"><div class="learn-block">Original notes</div><div class="model-container"></div></div></div></div></div><form id="signUpFormElement"><button type="submit"></button></form>');
+async function site(data,pathname='/3dbio.html',original=''){
+  const dom=makeDOM('<div id="topicsAccordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button">Original title</button></h2><div id="collapseCell" class="accordion-collapse"><div class="accordion-body"><div class="learn-block">Original notes</div><div class="model-container"></div>'+original+'</div></div></div></div><form id="signUpFormElement"><button type="submit"></button></form>');
   const calls=[],events=[];const window={dispatchEvent(event){events.push(event);}};
-  vm.runInNewContext(code,{document:dom.document,window,Element:dom.Element,Array,location:{pathname:'/3dbio.html',protocol:'https:',hash:''},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},AbortSignal,
+  vm.runInNewContext(code,{document:dom.document,window,Element:dom.Element,Array,location:{pathname,protocol:'https:',hash:''},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},AbortSignal,
     customElements:{get(){return false;}},fetch:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(url.startsWith('/api/site/config')?data:{ok:true}));}});
   await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));return {...dom,calls,windowEvents:events,window};
 }
@@ -32,4 +32,34 @@ test('usage reports contain only allowlisted event names and page names, never q
   assert.deepEqual(JSON.parse(reports[0].options.body),{page:'3dbio.html',event:'page_view'});
   assert.deepEqual(JSON.parse(reports[1].options.body),{page:'3dbio.html',event:'guide_question'});
   assert.ok(!JSON.stringify(reports).includes(textarea.value));
+});
+
+test('extensionless subject URLs render placed modules and annotations with plain text',async()=>{
+ const model={title:'Plant cell',src:'assets/3dmodels/Example.glb',annotations:[{title:'Wall',text:'<b>Cell wall</b>',position:'0m 1m 0m'}]};
+ const page=await site({settings:{analyticsEnabled:false},lessons:[{
+   id:'custom-layout',published:true,title:'Cell comparison',notes:[],placement:{mode:'inside',target:'collapseCell'},
+   blocks:[{type:'overview',title:'Overview',text:'Compare cell structures.'},{type:'comparison',title:'Models',models:[model,{...model,title:'Animal cell'}]},{type:'research',title:'Research',links:[{label:'Reference',url:'https://example.test/'}]}]
+ }]},'/3dbio');
+ const parent=page.document.getElementById('collapseCell');
+ const module=parent.querySelector('#custom-layout');
+ assert.ok(module);
+ assert.equal(page.calls[0].url,'/api/site/config?page=3dbio.html');
+ assert.equal(module.querySelectorAll('soma-viewer').length,2);
+ assert.equal(module.querySelector('soma-note').textContent,'<b>Cell wall</b>');
+ assert.equal(module.querySelector('a').getAttribute('rel'),'noopener noreferrer');
+});
+
+test('original field edits update the existing comparison without replacing it',async()=>{
+ const key='original-1234567890abcdef';
+ const caption='original-abcdef1234567890';
+ const url='https://sketchfab.com/models/72423fbd4e894160aeac61762d9ca592/embed';
+ const original='<div class="comparison-container"><iframe data-author-key="'+key+'" data-author-field="sketchfab" data-author-topic="collapseCell" src="'+url+'"></iframe><span data-author-key="'+caption+'" data-author-field="text" data-author-topic="collapseCell"></span><iframe src="'+url+'"></iframe></div>';
+ const updated='https://sketchfab.com/models/6a178502879d4bdaa768b44832a4069f/embed';
+ const p=await site({settings:{analyticsEnabled:false},lessons:[{id:'collapseCell',title:'Cell models',published:true,notes:[],originalEdits:[{key,field:'sketchfab',value:updated},{key:caption,field:'text',value:'<b>Creator credit</b>'}]}]},'/3dbio',original);
+ const comparison=p.document.querySelector('.comparison-container');
+ assert.equal(comparison.querySelectorAll('iframe').length,2);
+ assert.equal(comparison.querySelector('iframe').getAttribute('src'),updated);
+ assert.equal(comparison.querySelector('span').textContent,'<b>Creator credit</b>');
+ assert.equal(comparison.querySelector('b'),null);
+ assert.equal(p.document.querySelector('.learn-block').hidden,false);
 });

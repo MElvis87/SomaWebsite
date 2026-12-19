@@ -24,7 +24,8 @@ test('teaching assets cover core lessons with subject folders, bounded geometry 
     const page={biology:'3dbio',chemistry:'3dchem',physics:'3dphysics',computing:'3dcomp',geography:'3dgeo',culture:'3dculture'}[lesson.subject];
     const html=await readFile(page+'.html','utf8');
     assert.ok(html.includes('src="'+model.src+'"'),id+' viewer missing');
-    for(const n of model.notes)assert.ok(html.includes('<dt>'+n.title+'</dt>'),id+' accessible label missing');
+    const labels=Array.from(html.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>/g), match=>match[1].replace(/<[^>]*>/g,''));
+    for(const n of model.notes)assert.ok(labels.includes(n.title),id+' accessible label missing');
     assert.ok(html.includes('assets/js/soma-viewer.js'));
   }
 });

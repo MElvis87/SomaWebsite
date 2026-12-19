@@ -1,3 +1,4 @@
+import {uploadModuleAsset,moduleAsset} from '../../lib/soma-module-assets.mjs';
 import {readJsonBody as body} from '../../lib/soma-request-body.mjs';
 import {submitFeedback} from '../../lib/soma-feedback.mjs';
 import {identityRequest,mailReady} from '../../lib/soma-identity.mjs';
@@ -201,6 +202,11 @@ async function handleRequest(context) {
       const origin=request.headers.get('origin');
       if(origin&&origin!==new URL(request.url).origin)return json({error:'Use the administrator dashboard on this site.'},403);
       try{
+        if(path==='admin/content/upload'&&method==='POST'){
+          const store=await d1AdminStore(env.DB);
+          await adminRequest({path:'me',method:'GET',authorization:request.headers.get('authorization')||'',store});
+          return json(await uploadModuleAsset(request,env.AVATARS));
+        }
         if(path==='admin/ads/upload'&&method==='POST'){
           const store=await d1AdminStore(env.DB);
           const actor=await adminRequest({path:'me',method:'GET',authorization:request.headers.get('authorization')||'',store});
@@ -215,6 +221,7 @@ async function handleRequest(context) {
       catch(error){if(!error.status)console.error('Soma administrator failure',path,error,context.requestId);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
     }
     if(path.startsWith('site/')){
+      if(path.startsWith('site/module-assets/')&&['GET','HEAD'].includes(method))return moduleAsset(path.slice('site/module-assets/'.length),request,env.AVATARS);
       if(path.startsWith('site/ad-media/')&&['GET','HEAD'].includes(method))return mediaResponse(path.slice(14),request,r2AdStorage(env.AVATARS));
       const reader=path.startsWith('site/announcements')||path.startsWith('site/ads')?await currentUser(request,env):null;
       try{return json(await publicSiteRequest({path:path.slice(5),method,
@@ -502,6 +509,6 @@ async function handleRequest(context) {
 
 export async function onRequest(context){
  const requestId=crypto.randomUUID();
- try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!new URL(context.request.url).pathname.startsWith('/api/site/ad-media/'))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}
+ try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!/^\/api\/site\/(?:ad-media|module-assets)\//.test(new URL(context.request.url).pathname))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}
  catch(error){if(error.status===413)return json({error:'Request is too large.',requestId},413,{'X-Request-ID':requestId,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});console.error('Soma unhandled request',requestId,error);return json({error:'The service is temporarily unavailable.',requestId},500,{'X-Request-ID':requestId,'Cache-Control':'no-store'});}
 }
