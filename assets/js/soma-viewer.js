@@ -96,7 +96,7 @@
     "soma-viewer model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:transparent;outline:none}",
     ".sv-start{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;border:0;",
     "background:center/cover no-repeat;color:#fff;cursor:pointer;text-align:center;font:inherit}",
-    ".sv-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:0}",
+    ".sv-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}",
     ".sv-start:has(.sv-poster){background:linear-gradient(transparent,rgba(7,14,34,.3))}",
     ".sv-start>span,.sv-start>strong,.sv-start>small{position:relative;z-index:1;text-shadow:0 2px 5px #070e22}",
     ".sv-start:focus-visible{outline:3px solid #1caad9;outline-offset:-6px}",
