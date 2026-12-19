@@ -33,3 +33,75 @@ button.admin-delete-account{background:var(--soft);color:#b42318;border-color:#e
 #moduleBuilder legend { padding-inline:.4rem; font-weight:650; }
 #modulePreview iframe { display:block; width:100%; min-height:560px; margin:.75rem auto; border:1px solid var(--line,#8594a550); border-radius:12px; }
 #modulePreview iframe.module-preview-narrow { max-width:390px; }
+
+/* Dashboard rhythm shared by every tab. */
+.admin-layout {
+  --admin-space: clamp(1rem, 2vw, 1.5rem);
+  --admin-panel-padding: clamp(1rem, 2.6vw, 2rem);
+}
+.admin-layout .admin-section {
+  display: grid;
+  gap: var(--admin-space);
+  min-width: 0;
+}
+.admin-layout .admin-section > :is(.panel, .stats) { margin: 0; }
+.admin-layout .panel { padding: var(--admin-panel-padding); }
+.admin-layout .section-heading { flex-wrap: wrap; margin-bottom: 1rem; }
+.admin-layout .section-heading > :is(h2, h3) { margin: 0; }
+.admin-layout .panel > :is(p, .fine, .muted) { margin-block: .75rem 1rem; }
+.admin-layout .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--admin-space);
+}
+.admin-layout .actions { column-gap: .75rem; row-gap: .65rem; }
+.admin-layout .inline-form { flex-wrap: wrap; }
+.admin-layout .inline-form > input { flex: 1 1 13rem; }
+.admin-layout .pagination { flex-wrap: wrap; }
+.admin-layout .table-scroll { margin-top: 1rem; }
+.admin-layout :is(.announcement-entry, .service-health-item) + :is(.announcement-entry, .service-health-item) {
+  margin-top: .75rem;
+}
+
+/* Give the teaching fields, block controls and previews separate rows. */
+#lessonForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: .75rem;
+}
+#lessonForm > :is(label, p, .actions, fieldset) { margin-block: 0; }
+#lessonForm > label:not(.check) { margin-top: .6rem; }
+#lessonForm > .actions { margin-top: .4rem; }
+#moduleBuilder {
+  margin-block: .65rem;
+  padding: clamp(.85rem, 2vw, 1.5rem);
+}
+#moduleBuilder > :is(button, #originalContentTools, #modulePlacement, #modulePreview) { margin-top: .9rem; }
+#moduleBlocks, #originalContentFields { margin-top: 1rem; }
+#moduleBuilder .module-block-editor {
+  padding: clamp(.85rem, 1.7vw, 1.35rem);
+  margin-block: 1rem;
+}
+#moduleBuilder .module-model-editor {
+  border-color: var(--line);
+  padding: clamp(.75rem, 1.5vw, 1.15rem);
+  margin-block: 1rem;
+}
+#moduleBuilder label > :is(input, select, textarea) { margin-top: .5rem; }
+#moduleBuilder :is(.module-block-editor, .module-model-editor) > label:first-of-type { margin-top: .5rem; }
+#moduleBuilder .module-model-editor > details {
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--line);
+}
+#moduleBuilder summary { cursor: pointer; overflow-wrap: anywhere; }
+#moduleBuilder details[open] > summary { margin-bottom: .75rem; }
+#moduleBuilder input[type=file] { max-width: 100%; }
+#modulePreview > button { margin: 0 .5rem .5rem 0; }
+
+@media (max-width: 560px) {
+  .admin-layout .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-layout .admin-tabs button { min-height: 44px; }
+  #moduleBuilder :is(button, select, input) { min-height: 44px; }
+  #moduleBuilder button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  #moduleBuilder .module-model-editor > details { padding-top: .65rem; }
+}
