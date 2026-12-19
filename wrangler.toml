@@ -10,7 +10,8 @@ binding = "AI"
 [env.production.vars]
 ASSET_BASE = "https://images.somaorbit.com"
 PUBLIC_SITE_URL = "https://www.somaorbit.com"
-MAIL_FROM = "elvismukuru23@gmail.com"
+MAIL_PROVIDER = "resend"
+MAIL_FROM = "accounts@somaorbit.com"
 REQUIRE_VERIFIED_EMAIL = "false"
 
 [env.production.ai]

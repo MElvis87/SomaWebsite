@@ -35,3 +35,11 @@ test('local public server blocks source files, handles malformed cookies and rej
 test('new local password hashes preserve Unicode and distinguish passwords beyond the bcrypt byte limit',async()=>{
  const require=createRequire(import.meta.url),bcrypt=require('bcryptjs'),source=await readFile('server.js','utf8');const start=source.indexOf('function passwordInput('),end=source.indexOf('function normalizeEmail',start);const context={crypto,bcrypt};vm.runInNewContext(source.slice(start,end),context);const password='a'.repeat(72)+'first',hash=await context.newPasswordHash(password),user={passwordScheme:'bcrypt-sha256-v1',passwordHash:hash};assert.equal(await context.checkPassword(password,user),true);assert.equal(await context.checkPassword('a'.repeat(72)+'second',user),false);const legacy={passwordHash:await bcrypt.hash('old-password',4)};assert.equal(await context.checkPassword('old-password',legacy),true);
 });
+
+test('Resend sends with the branded address and a failed request never invokes Gmail',async()=>{
+ const calls=[];
+ const env={...mailEnv,MAIL_PROVIDER:'resend',MAIL_FROM:'accounts@somaorbit.com',RESEND_API_KEY:'test-only'};
+ const fetcher=async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});return new Response('{}',{status:503});};
+ await assert.rejects(sendSecurityMail(env,'learner@example.test','Verify','Test message',fetcher),{status:503});
+ assert.deepEqual(calls,[{url:'https://api.resend.com/emails',body:{from:'Soma Accounts <accounts@somaorbit.com>',to:['learner@example.test'],subject:'Verify',text:'Test message'}}]);
+});
