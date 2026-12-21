@@ -145,13 +145,51 @@ body.soma-admin select option {
 }
 
 .module-stack-header { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
-.module-stack-grip { cursor:grab; color:var(--muted,inherit); padding:.35rem; user-select:none; }
+.module-stack-grip { flex:0 0 44px; min-height:44px; cursor:grab; padding:.35rem; touch-action:none; user-select:none; }
+.module-stack-dragging { outline:2px solid var(--primary,#709cff); outline-offset:2px; }
+.module-stack-dragging .module-stack-grip { cursor:grabbing; }
 .module-stack-toggle { flex:1 1 13rem; min-width:0; text-align:left; }
 .module-stack-toggle::before { content:"▸"; margin-inline-end:.5rem; }
 .module-stack-toggle[aria-expanded="true"]::before { content:"▾"; }
-.module-stack-actions { display:flex; flex-wrap:wrap; gap:.35rem; }
-.module-stack-actions button { padding:.45rem .65rem; }
 .module-stack-panel { margin-top:1rem; }
 .module-field-guide { margin:.5rem 0; }
 .module-field-guide p { margin-block:.35rem; }
 .module-stack-panel[hidden] { display:none; }
+
+.lesson-picker { margin-bottom:1.5rem; }
+#originalContentTools { margin-block:1.25rem; }
+#originalContentTools h3 { margin:0 0 .5rem; }
+#originalContentFields > div,
+#moduleBlocks { display:grid; gap:.65rem; }
+#moduleBuilder .module-block-editor { position:relative; margin:0; }
+#originalContentFields > .module-block-editor { margin-top:.65rem; }
+#moduleBuilder .module-stack-panel > fieldset + fieldset { margin-top:.75rem; }
+.module-stack-drop-before::before,
+.module-stack-drop-after::after {
+  content:"";
+  position:absolute;
+  inset-inline:0;
+  height:3px;
+  background:var(--primary,#709cff);
+  border-radius:3px;
+}
+.module-stack-drop-before::before { top:-.4rem; }
+.module-stack-drop-after::after { bottom:-.4rem; }
+@media (max-width: 560px) {
+  .lesson-picker { grid-template-columns:minmax(0,1fr); gap:.85rem; }
+  #moduleBuilder .module-block-editor { padding:.65rem; }
+  .module-stack-toggle { flex-basis:calc(100% - 52px); }
+  .module-stack-header > button:last-child:not(.module-stack-toggle) { margin-inline-start:auto; }
+}
+
+.module-original-stack .module-stack-panel > label,
+.module-original-group .module-stack-panel > label { margin-block:.65rem; }
+.module-original-group {
+  border:1px solid var(--line,#8594a550);
+  border-radius:10px;
+  margin-block:.65rem;
+  padding:.6rem;
+  min-width:0;
+}
+.module-original-group .module-stack-panel { margin-top:.65rem; }
+.module-original-group .module-stack-toggle { flex-basis:100%; }
