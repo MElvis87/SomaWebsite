@@ -111,6 +111,16 @@
     if(!data.users.length)emptyRow($('userRows'),5,'No matching accounts.');
     $('userCount').textContent=data.total+' accounts · page '+data.page;$('previousUsers').disabled=data.page<=1;$('nextUsers').disabled=data.page*data.pageSize>=data.total;
   }
+  function editableBlocks(lesson){
+    var blocks=lesson.blocks||[];
+    // Existing project notes are edited in their original topic blocks.
+    if(lesson.originalEdits)return blocks;
+    var replacements=[];
+    if(lesson.notes?.length)replacements.push({type:'notes',title:'Detailed notes',text:lesson.notes.join('\n\n'),replaceOriginal:true});
+    if(lesson.modelSrc)replacements.push({type:'model',title:'3D viewer',replaceOriginal:true,
+      models:[{title:lesson.title,src:lesson.modelSrc,poster:lesson.poster}]});
+    return replacements.concat(blocks);
+  }
   function moduleControls() {
     var list=$('moduleBlocks');
     if(!list)return null;
@@ -139,6 +149,7 @@
       var headingText=heading?.textContent.trim();
       if(section.matches('soma-note'))return section.getAttribute('title')||'Annotation';
       if(section.matches('.soma-source-reference'))return 'Research links';
+      if(section.matches('.learn-block'))return 'Detailed notes';
       if(section.matches('.soma-source-card'))return headingText||'Model and study notes';
       if(section.matches('.soma-lesson-quiz,.quiz'))return 'Quiz';
       if(section.matches('.soma-quiz-question,.qz-q'))return 'Question';
@@ -466,9 +477,10 @@
       var title=field(panel,block.type==='quiz'?'Question':'Heading',block.title??(block.type==='quiz'?'':labels[block.type]));
       function updateTitle(){toggle.textContent=title.value.trim()&&title.value.trim()!==name?name+' · '+title.value.trim():name;}
       updateTitle();title.addEventListener('input',updateTitle);
+      if(block.replaceOriginal)panel.appendChild(node('p',block.type==='notes'?'This block replaces the project study notes.':'This block replaces the project viewer.', 'fine'));
       if(['overview','notes','fact'].includes(block.type)){
         var text=field(panel,'Text',block.text,true);
-        card.readModuleBlock=function(){return {type:block.type,title:title.value,text:text.value};};
+        card.readModuleBlock=function(){return {type:block.type,title:title.value,text:text.value,replaceOriginal:block.replaceOriginal};};
       }else if(block.type==='quick-facts'||block.type==='concepts'){
         var items=field(panel,'One item per line',(block.items||[]).join('\n'),true);
         card.readModuleBlock=function(){return {type:block.type,title:title.value,items:items.value.split(/\r?\n/).map(function(value){return value.trim();}).filter(Boolean)};};
@@ -492,7 +504,7 @@
         var models=node('div');panel.appendChild(models);
         (block.models||Array.from({length:block.type==='model'?1:2},function(){return {};})).forEach(function(entry){modelField(models,entry,block.type==='grid');});
         if(block.type==='grid')panel.appendChild(button('Add viewer',function(){if(models.children.length<6){modelField(models,{},true);dirty();}}));
-        card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();})};};
+        card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();}),replaceOriginal:block.replaceOriginal};};
       }
       list.appendChild(card);return card;
     }
@@ -511,7 +523,7 @@
       preview.replaceChildren(narrow,wide,close,frame);preview.hidden=false;
     });
     return {
-      populate:function(lesson){originalEditor(lesson);preview.hidden=true;preview.replaceChildren();list.replaceChildren();savedBlockRows=(lesson.blocks||[]).map(function(block){return add(block,false);});placement.hidden=!lesson.id?.startsWith('custom-');targetOptions(lesson.placement?.target);position.value=lesson.placement?.mode||'after';},
+      populate:function(lesson){originalEditor(lesson);preview.hidden=true;preview.replaceChildren();list.replaceChildren();savedBlockRows=editableBlocks(lesson).map(function(block){return add(block,false);});placement.hidden=!lesson.id?.startsWith('custom-');targetOptions(lesson.placement?.target);position.value=lesson.placement?.mode||'after';},
       searchOriginalPage:searchOriginalPage,revealSearchResult:revealSearchResult,
       read:function(){return {originalEdits:originalEdits,originalOrder:originalOrder,blocks:Array.from(list.children,function(card){return card.readModuleBlock();}),placement:!placement.hidden&&target.value?{target:target.value,mode:position.value}:undefined};}
     };
@@ -525,7 +537,7 @@
     selectedLessonKind=lesson.kind;
     selectedKey=lesson.key;$('lessonPage').value=lesson.page;$('lessonPage').disabled=lessons.some(function(item){return item.key===lesson.key;});
     if($('lessonDestination'))$('lessonDestination').hidden=$('lessonPage').disabled;
-    $('lessonTitle').value=lesson.title||'';$('lessonNotes').value=(lesson.notes||[]).join('\n\n');$('modelSrc').value=lesson.modelSrc||'';$('modelPoster').value=lesson.poster||'';$('lessonPublished').checked=lesson.published!==false;
+    $('lessonTitle').value=lesson.title||'';$('lessonPublished').checked=lesson.published!==false;
     if(moduleEditor)moduleEditor.populate(lesson);
     $('previewLesson').href='../'+lesson.key;$('resetLesson').disabled=false;
   }
@@ -572,10 +584,7 @@
     }
     lessons.forEach(function(lesson){
       entries.push({lesson:lesson,title:'Topic title',text:lesson.title});
-      if(lesson.notes?.length)entries.push({lesson:lesson,title:'Study notes',text:lesson.notes.join(' '),control:'lessonNotes'});
-      if(lesson.modelSrc)entries.push({lesson:lesson,title:'3D model',text:lesson.modelSrc,control:'modelSrc'});
-      if(lesson.poster)entries.push({lesson:lesson,title:'Thumbnail',text:lesson.poster,control:'modelPoster'});
-      (lesson.blocks||[]).forEach(function(block,index){
+      editableBlocks(lesson).forEach(function(block,index){
         entries.push({lesson:lesson,title:block.title||block.type,text:textValues(block).join(' '),block:index});
       });
       if(!lesson.id?.startsWith('custom-')){
@@ -674,7 +683,7 @@
   });
   $('lessonChoice').addEventListener('change',function(){if(!discardChanges($('lessonForm'))){this.value=selectedKey;return;}populateLesson(lessons.find(function(lesson){return lesson.key===$('lessonChoice').value;}));});
   $('newLesson').addEventListener('click',function(){if(!discardChanges($('lessonForm')))return;var id='custom-'+crypto.randomUUID(),page=lessonSubject?.value||$('lessonPage').value;$('lessonForm').hidden=false;populateLesson({key:page+'#'+id,id,page,notes:[],published:false,kind:'topic'});$('lessonTitle').focus();formState($('lessonForm'),'Unsaved changes',true);});
-  $('lessonForm').addEventListener('submit',function(event){event.preventDefault();perform(async function(){var id=selectedKey.split('#')[1],key=$('lessonPage').value+'#'+id;await api('content','PUT',{key,title:$('lessonTitle').value,notes:$('lessonNotes').value.split(/\n\s*\n/).filter(function(note){return note.trim();}),kind:selectedLessonKind,badge:!$('topicBadge').hidden&&$('topicBadgeLabel').value.trim()?{label:$('topicBadgeLabel').value.trim(),icon:$('topicBadgeIcon').value}:undefined,modelSrc:$('modelSrc').value,poster:$('modelPoster').value,published:$('lessonPublished').checked,...moduleEditor?.read()});await loadContent(key);message('Lesson saved. Open Preview lesson to review the public page.');},this.querySelector('[type=submit]'));});
+  $('lessonForm').addEventListener('submit',function(event){event.preventDefault();perform(async function(){var id=selectedKey.split('#')[1],key=$('lessonPage').value+'#'+id;await api('content','PUT',{key,title:$('lessonTitle').value,notes:[],kind:selectedLessonKind,badge:!$('topicBadge').hidden&&$('topicBadgeLabel').value.trim()?{label:$('topicBadgeLabel').value.trim(),icon:$('topicBadgeIcon').value}:undefined,published:$('lessonPublished').checked,...moduleEditor?.read()});await loadContent(key);message('Lesson saved. Open Preview lesson to review the public page.');},this.querySelector('[type=submit]'));});
   $('resetLesson').addEventListener('click',function(){if(!confirm('Restore the project version? Dashboard edits will be removed. A dashboard-created lesson will be removed.'))return;perform(async function(){await api('content','DELETE',{key:selectedKey});selectedKey='';await loadContent();message('Project version restored.');},this);});
   $('settingsForm').addEventListener('submit',function(event){event.preventDefault();var input={announcement:$('announcement').value};for(var key of ['signupEnabled','assistantEnabled','miniGameEnabled','analyticsEnabled'])input[key]=$(key).checked;perform(async function(){await api('settings','PATCH',input);message('Site controls saved. Public pages pick them up on their next load.');},this.querySelector('[type=submit]'));});
   $('exportReport').addEventListener('click',function(){if(!report)return;var url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),link=node('a');link.href=url;link.download='soma-usage-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);});

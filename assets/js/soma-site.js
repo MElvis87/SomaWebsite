@@ -162,10 +162,18 @@
     item.hidden=!lesson.published;item.classList.add('soma-managed-lesson');if(!lesson.published)return;
     var button=item.querySelector('.accordion-header .accordion-button');if(button){var title=button.querySelector('.soma-topic-title');if(title)title.textContent=lesson.title;else button.textContent=lesson.title;}
     var body=Array.from(collapse.children).find(function(node){return node.classList.contains('accordion-body');});if(!body)return;
+    var replacements=lesson.blocks?.filter(function(block){return block.replaceOriginal;})||[];
+    if(replacements.some(function(block){return block.type==='notes';})){
+      body.querySelectorAll('.learn-block,.soma-note-card').forEach(function(node){node.hidden=true;node.classList.add('soma-site-overridden');});
+    }
+    if(replacements.some(function(block){return block.type==='model';})){
+      body.querySelectorAll('.model-container,.soma-model-slot').forEach(function(node){node.remove();});
+    }
     if(lesson.originalEdits){applyOriginalEdits(lesson,body);if(lesson.blocks?.length)renderBlocks(lesson,body);return;}
-    if(lesson.notes.length||!lesson.blocks?.length)body.querySelectorAll('.learn-block,.soma-note-card').forEach(function(node){node.hidden=true;node.classList.add('soma-site-overridden');});
+    var paragraphs=lesson.notes||[];
+    if(paragraphs.length)body.querySelectorAll('.learn-block,.soma-note-card').forEach(function(node){node.hidden=true;node.classList.add('soma-site-overridden');});
     var notes=element('article',undefined,'soma-note-card soma-managed-notes');notes.appendChild(element('h3',lesson.title));
-    lesson.notes.forEach(function(note){notes.appendChild(element('p',note));});if(lesson.notes.length)body.prepend(notes);model(lesson,body);if(lesson.blocks?.length)renderBlocks(lesson,body);
+    paragraphs.forEach(function(note){notes.appendChild(element('p',note));});if(paragraphs.length)body.prepend(notes);model(lesson,body);if(lesson.blocks?.length)renderBlocks(lesson,body);
   }
   function apply(data){
     settings=data.settings||{};window.SomaSiteSettings=settings;

@@ -82,3 +82,18 @@ test('saved unpublished topic badges appear in the administrator preview',async(
  assert.ok(header.querySelector('.soma-topic-tag .fa-flask'));
  assert.equal(header.querySelector('.soma-topic-title').textContent,'Lab Equipment');
 });
+
+test('converted notes and viewer blocks replace their original content without duplicates',async()=>{
+  const page=await site({settings:{},lessons:[{
+    id:'collapseCell',title:'Cell Biology',published:true,notes:[],blocks:[
+      {type:'notes',title:'Detailed notes',text:'Updated study notes',replaceOriginal:true},
+      {type:'model',title:'3D viewer',replaceOriginal:true,models:[{title:'Cell',src:'assets/3dmodels/Cell.glb',poster:'assets/images/cell.webp'}]}
+    ]
+  }]});
+  const body=page.document.getElementById('collapseCell').querySelector('.accordion-body');
+  assert.equal(body.querySelector('.learn-block').hidden,true);
+  assert.equal(body.querySelectorAll('.model-container').length,1);
+  assert.equal(body.querySelector('soma-viewer').getAttribute('src'),'assets/3dmodels/Cell.glb');
+  assert.equal(body.querySelector('soma-viewer').getAttribute('poster'),'assets/images/cell.webp');
+  assert.match(body.querySelector('.soma-module-block').textContent,/Detailed notes.*Updated study notes/);
+});

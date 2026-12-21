@@ -43,9 +43,21 @@ test('account controls send access changes and render names as text rather than 
 });
 test('lesson editing and feature controls save intended payloads',async()=>{
   const page=await dashboard();const tab=name=>page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab===name);
+  page.state.lessons[0].modelSrc='assets/3dmodels/Original.glb';
+  page.state.lessons[0].poster='assets/images/original.webp';
   page.emit(tab('content'),'click');await page.settle();assert.equal(page.$('lessonPage').disabled,true);
-  page.$('lessonNotes').value='Changed notes\n\nA second paragraph';page.$('lessonTitle').value='Changed title';page.$('modelSrc').value='assets/3dmodels/Example.glb';page.emit(page.$('lessonForm'),'submit');await page.settle();
-  const saved=page.calls.find(call=>call.path==='content'&&call.options.method==='PUT');assert.equal(saved.input.notes.length,2);assert.equal(saved.input.title,'Changed title');
+  assert.equal(page.$('lessonNotes'),null);assert.equal(page.$('modelSrc'),null);
+  const [notes,viewer]=page.$('moduleBlocks').children;
+  notes.querySelector('textarea').value='Changed notes\n\nA second paragraph';
+  viewer.querySelectorAll('input').find(input=>input.value==='assets/3dmodels/Original.glb').value='assets/3dmodels/Example.glb';
+  page.$('lessonTitle').value='Changed title';page.emit(page.$('lessonForm'),'submit');await page.settle();
+  const saved=page.calls.find(call=>call.path==='content'&&call.options.method==='PUT');
+  assert.deepEqual(saved.input.notes,[]);assert.equal(saved.input.title,'Changed title');
+  assert.equal(saved.input.blocks[0].title,'Detailed notes');
+  assert.equal(saved.input.blocks[0].text,'Changed notes\n\nA second paragraph');
+  assert.equal(saved.input.blocks[1].models[0].src,'assets/3dmodels/Example.glb');
+  assert.equal(saved.input.blocks[1].models[0].poster,'assets/images/original.webp');
+  assert.ok(saved.input.blocks.every(block=>block.replaceOriginal));
   page.emit(tab('settings'),'click');await page.settle();page.$('signupEnabled').checked=false;page.$('announcement').value='New message';page.emit(page.$('settingsForm'),'submit');await page.settle();assert.equal(page.state.settings.signupEnabled,false);assert.equal(page.state.settings.announcement,'New message');
 });
 test('administrator login does not overwrite a learner session and stores only the returned admin session',async()=>{
