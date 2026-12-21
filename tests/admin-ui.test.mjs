@@ -118,3 +118,33 @@ test('a saved change stays confirmed when the following dashboard refresh fails'
 test('confirmed navigation discards announcement draft text and recipients',async()=>{
  const page=await dashboard(),tab=name=>page.document.querySelectorAll('[data-tab]').find(button=>button.dataset.tab===name);page.emit(tab('announcements'),'click');await page.settle();page.$('announcementTitle').value='Unpublished';page.$('announcementBody').value='A local draft';page.events.input({target:page.$('announcementTitle')});page.emit(tab('overview'),'click');await page.settle();assert.equal(page.$('announcementTitle').value,'');assert.equal(page.$('announcementBody').value,'');let prevented=false;page.windowEvents.beforeunload({preventDefault(){prevented=true;}});assert.equal(prevented,false);
 });
+
+test('content search finds saved blocks across subjects and respects unsaved edits',async()=>{
+  const page=await dashboard({confirmAnswer:false});
+  page.state.lessons=[
+    {key:'3dgeo.html#custom-mountains',id:'custom-mountains',page:'3dgeo.html',title:'Mountains',notes:[],published:true},
+    {key:'3dphysics.html#custom-pulleys',id:'custom-pulleys',page:'3dphysics.html',subject:'Physics',title:'Simple machines',notes:[],published:false,
+      blocks:[{type:'notes',title:'Detailed notes',text:'Pulley systems trade force for distance.'}]}
+  ];
+  page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();
+  const search=page.$('adminContentSearch');
+  search.value='pulley systems';page.emit(search,'input');
+  await [...page.timers.values()].find(timer=>timer.ms===180).fn();
+  const result=page.$('adminContentSearchResults').querySelector('button');
+  assert.match(result.textContent,/Physics \/ Simple machines/);
+  assert.match(result.textContent,/Detailed notes/);
+  page.$('lessonTitle').value='Unsaved mountains';page.events.input({target:page.$('lessonTitle')});
+  page.emit(result,'click');await page.settle();
+  assert.equal(page.$('lessonTitle').value,'Unsaved mountains');
+  assert.equal(page.$('lessonSubject').value,'3dgeo.html');
+  const clean=await dashboard();
+  clean.state.lessons=page.state.lessons;
+  clean.emit(clean.document.querySelector('[data-tab="content"]'),'click');await clean.settle();
+  clean.$('adminContentSearch').value='pulley systems';clean.emit(clean.$('adminContentSearch'),'input');
+  await [...clean.timers.values()].find(timer=>timer.ms===180).fn();
+  clean.emit(clean.$('adminContentSearchResults').querySelector('button'),'click');await clean.settle();
+  assert.equal(clean.$('lessonSubject').value,'3dphysics.html');
+  assert.equal(clean.$('lessonTitle').value,'Simple machines');
+  assert.equal(clean.$('moduleBlocks').querySelector('.module-stack-panel').hidden,false);
+  assert.equal(clean.$('moduleBlocks').querySelector('textarea').value,'Pulley systems trade force for distance.');
+});

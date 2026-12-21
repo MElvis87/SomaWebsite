@@ -193,3 +193,19 @@ body.soma-admin select option {
 }
 .module-original-group .module-stack-panel { margin-top:.65rem; }
 .module-original-group .module-stack-toggle { flex-basis:100%; }
+
+.admin-content-search { margin-block:1.25rem; }
+#adminContentSearchStatus:empty { display:none; }
+#adminContentSearchResults {
+  list-style:none;
+  display:grid;
+  gap:.4rem;
+  padding:.15rem;
+  margin:.5rem 0 0;
+  max-height:23rem;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#adminContentSearchResults[hidden] { display:none; }
+.admin-content-result { width:100%; text-align:left; overflow-wrap:anywhere; }
+.admin-content-result span { display:block; margin-top:.25rem; font-weight:400; }
