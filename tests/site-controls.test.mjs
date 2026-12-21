@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {makeDOM} from './helpers/dom.mjs';
 const code=await readFile('assets/js/soma-site.js','utf8');
-async function site(data,pathname='/3dbio.html',original=''){
+async function site(data,pathname='/3dbio.html',original='',preview){
   const dom=makeDOM('<div id="topicsAccordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button">Original title</button></h2><div id="collapseCell" class="accordion-collapse"><div class="accordion-body"><div class="learn-block">Original notes</div><div class="model-container"></div>'+original+'</div></div></div></div><form id="signUpFormElement"><button type="submit"></button></form>');
   const calls=[],events=[];const window={dispatchEvent(event){events.push(event);}};
-  vm.runInNewContext(code,{document:dom.document,window,Element:dom.Element,Array,location:{pathname,protocol:'https:',hash:''},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},AbortSignal,
-    customElements:{get(){return false;}},fetch:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(url.startsWith('/api/site/config')?data:{ok:true}));}});
+  vm.runInNewContext(code,{document:dom.document,window,Element:dom.Element,Array,location:{pathname,protocol:'https:',hash:'',search:preview?'?modulePreview='+preview.id:''},URLSearchParams,sessionStorage:{getItem:()=>preview?'{"token":"test"}':null},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}},AbortSignal,
+    customElements:{get(){return false;}},fetch:async(url,options)=>{calls.push({url,options});return new Response(JSON.stringify(url.startsWith('/api/site/config')?data:{lessons:preview?[preview]:[]}));}});
   await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));return {...dom,calls,windowEvents:events,window};
 }
 test('published overrides use plain text, preserve quizzes, and replace models without executing HTML',async()=>{
@@ -72,4 +72,13 @@ test('saved child modules render under their custom topic even when returned fir
  ]},'/3dchem');
  assert.ok(p.document.getElementById(parent).querySelector('#'+child));
  assert.equal(p.calls[0].url,'/api/site/config?page=3dchem.html');
+});
+
+test('saved unpublished topic badges appear in the administrator preview',async()=>{
+ const topic={id:'custom-equipment',page:'3dchem.html',published:false,title:'Lab Equipment',notes:[],badge:{label:'Lab',icon:'flask'}};
+ const page=await site({settings:{},lessons:[{id:topic.id,published:false}]},'/3dchem','',topic);
+ const header=page.document.getElementById(topic.id).closest('.accordion-item').querySelector('.accordion-header');
+ assert.equal(header.querySelector('.soma-topic-tag span').textContent,'Lab');
+ assert.ok(header.querySelector('.soma-topic-tag .fa-flask'));
+ assert.equal(header.querySelector('.soma-topic-title').textContent,'Lab Equipment');
 });

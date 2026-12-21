@@ -195,6 +195,11 @@
       var wrapper=node('label',label),control=node(multiline?'textarea':'input');
       control.value=value??'';if(multiline)control.rows=3;wrapper.appendChild(control);parent.appendChild(wrapper);return control;
     }
+    function guide(parent,text){
+      var tip=node('details',undefined,'module-field-guide');
+      tip.append(node('summary','Guide'),node('p',text,'fine'));
+      parent.appendChild(tip);
+    }
     function dirty(){edited({target:list});}
     function targetOptions(value) {
       target.replaceChildren();
@@ -235,8 +240,10 @@
           }
         });
       }
-      upload('Upload GLB model (up to 10 MiB)','.glb',src);
-      upload('Upload thumbnail (up to 10 MiB)','.png,.jpg,.jpeg,.webp',poster);
+      guide(row,'Choose a replacement file or edit its URL. A successful upload fills in the new path. Save the lesson to apply it. If a replacement model has a different shape or scale, import its matching annotations.');
+      upload(entry.src?'Replace GLB model (up to 10 MiB)':'Upload GLB model (up to 10 MiB)','.glb',src);
+      upload(entry.poster?'Replace thumbnail (up to 10 MiB)':'Upload thumbnail (up to 10 MiB)','.png,.jpg,.jpeg,.webp',poster);
+      row.appendChild(button('Remove thumbnail',function(){poster.value='';dirty();}));
       var status=node('p',notes.length+' annotations','fine'),input=node('input');input.type='file';input.accept='.json,.html,.txt';input.setAttribute('aria-label','Import model annotations');
       input.addEventListener('change',async function(){
         var file=input.files[0];if(!file)return;
@@ -257,7 +264,10 @@
         }catch(error){status.textContent=error.message;}
         input.value='';
       });
-      row.append(input,status,button('Clear annotations',function(){notes=[];status.textContent='0 annotations';dirty();}));
+      var annotationLabel=node('label','Import or replace annotations');
+      annotationLabel.appendChild(input);
+      guide(row,'Choose the model-viewer hotspot export (.html), annotation JSON, or a .txt file containing either format. A successful import replaces the current markers.');
+      row.append(annotationLabel,status,button('Clear annotations',function(){notes=[];status.textContent='0 annotations';dirty();}));
       var teaching=node('details'),summary=node('summary','Notes and fun fact for this model');
       teaching.appendChild(summary);
       var notesText=field(teaching,'Model notes',entry.notes,true),fact=field(teaching,'Fun fact',entry.fact,true);
@@ -268,7 +278,7 @@
         var moveQuiz=button('Move quiz to its own block',function(){
           if(list.children.length>=24){message('Remove a block before moving this quiz. The module supports up to 24 blocks.',true);return;}
           var viewerBlock=row.closest('.module-block-editor');
-          list.insertBefore(add({...legacyQuiz,type:'quiz'}),viewerBlock.nextElementSibling);
+          list.insertBefore(add({...legacyQuiz,type:'quiz'},true),viewerBlock.nextElementSibling);
           legacyQuiz=null;
           summary.textContent='Notes and fun fact for this model';
           moveQuiz.previousElementSibling.remove();moveQuiz.remove();dirty();
@@ -280,19 +290,41 @@
       row.readModuleModel=function(){return {title:title.value,sourceType:sourceType.value,src:src.value,poster:poster.value,credit:credit.value,annotations:sourceType.value==='sketchfab'?[]:notes,notes:notesText.value,fact:fact.value,quiz:legacyQuiz};};
       parent.appendChild(row);
     }
-    function add(block){
+    var draggedBlock;
+    function add(block, expanded){
+
       var labels={overview:'Overview','quick-facts':'Quick facts',concepts:'Key concepts',notes:'Detailed notes',research:'Research links',fact:'Fun fact',model:'Single viewer',comparison:'Side by side',grid:'Model grid',quiz:'Quiz question'};
-      var card=node('fieldset',undefined,'module-block-editor'),actions=node('div',undefined,'actions');
-      card.appendChild(node('legend',labels[block.type]));
-      var title=field(card,block.type==='quiz'?'Question':'Heading',block.title??(block.type==='quiz'?'':labels[block.type]));
+      var card=node('article',undefined,'module-block-editor'),actions=node('div',undefined,'module-stack-actions');
+      var header=node('div',undefined,'module-stack-header'),panel=node('div',undefined,'module-stack-panel');
+      var name=labels[block.type];
+      var toggle=button('',function(){panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});
+      panel.hidden=!expanded;toggle.setAttribute('aria-expanded',String(!!expanded));
+      toggle.classList.add('module-stack-toggle');
+      var grip=node('span','⋮⋮','module-stack-grip');grip.draggable=true;grip.title='Drag to reorder this block';grip.setAttribute('aria-hidden','true');
+      grip.addEventListener('dragstart',function(event){
+        draggedBlock=card;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',name);
+      });
+      grip.addEventListener('dragend',function(){draggedBlock=null;});
+      header.addEventListener('dragover',function(event){if(draggedBlock&&draggedBlock!==card)event.preventDefault();});
+      header.addEventListener('drop',function(event){
+        if(!draggedBlock||draggedBlock===card)return;
+        event.preventDefault();
+        var bounds=header.getBoundingClientRect();
+        list.insertBefore(draggedBlock,event.clientY<bounds.top+bounds.height/2?card:card.nextElementSibling);
+        draggedBlock=null;dirty();
+      });
+      header.append(grip,toggle,actions);card.append(header,panel);
+      var title=field(panel,block.type==='quiz'?'Question':'Heading',block.title??(block.type==='quiz'?'':labels[block.type]));
+      function updateTitle(){toggle.textContent=title.value.trim()&&title.value.trim()!==name?name+' · '+title.value.trim():name;}
+      updateTitle();title.addEventListener('input',updateTitle);
       if(['overview','notes','fact'].includes(block.type)){
-        var text=field(card,'Text',block.text,true);
+        var text=field(panel,'Text',block.text,true);
         card.readModuleBlock=function(){return {type:block.type,title:title.value,text:text.value};};
       }else if(block.type==='quick-facts'||block.type==='concepts'){
-        var items=field(card,'One item per line',(block.items||[]).join('\n'),true);
+        var items=field(panel,'One item per line',(block.items||[]).join('\n'),true);
         card.readModuleBlock=function(){return {type:block.type,title:title.value,items:items.value.split(/\r?\n/).map(function(value){return value.trim();}).filter(Boolean)};};
       }else if(block.type==='research'){
-        var links=node('div');card.appendChild(links);
+        var links=node('div');panel.appendChild(links);
         function addLink(entry){
           var row=node('fieldset');row.appendChild(node('legend','Research link'));
           var label=field(row,'Link label',entry.label),url=field(row,'HTTPS address',entry.url);
@@ -301,22 +333,22 @@
           row.appendChild(button('Remove link',function(){row.remove();dirty();}));links.appendChild(row);
         }
         (block.links||[{}]).forEach(addLink);
-        card.appendChild(button('Add research link',function(){if(links.children.length<12){addLink({});dirty();}}));
+        panel.appendChild(button('Add research link',function(){if(links.children.length<12){addLink({});dirty();}}));
         card.readModuleBlock=function(){return {type:'research',title:title.value,links:Array.from(links.children,function(row){return row.readModuleLink();})};};
       }else if(block.type==='quiz'){
-        var choices=field(card,'Choices, one per line',(block.choices||[]).join('\n'),true),answer=field(card,'Correct choice number',(block.answer??0)+1),explanation=field(card,'Answer explanation',block.explanation,true);
+        var choices=field(panel,'Choices, one per line',(block.choices||[]).join('\n'),true),answer=field(panel,'Correct choice number',(block.answer??0)+1),explanation=field(panel,'Answer explanation',block.explanation,true);
         answer.type='number';answer.min='1';answer.max='5';
         card.readModuleBlock=function(){return {type:'quiz',title:title.value,choices:choices.value.split(/\r?\n/).map(function(value){return value.trim();}).filter(Boolean),answer:Number(answer.value)-1,explanation:explanation.value};};
       }else{
-        var models=node('div');card.appendChild(models);
+        var models=node('div');panel.appendChild(models);
         (block.models||Array.from({length:block.type==='model'?1:2},function(){return {};})).forEach(function(entry){modelField(models,entry,block.type==='grid');});
-        if(block.type==='grid')card.appendChild(button('Add viewer',function(){if(models.children.length<6){modelField(models,{},true);dirty();}}));
+        if(block.type==='grid')panel.appendChild(button('Add viewer',function(){if(models.children.length<6){modelField(models,{},true);dirty();}}));
         card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();})};};
       }
       actions.append(button('Move up',function(){if(card.previousElementSibling){list.insertBefore(card,card.previousElementSibling);dirty();}}),button('Move down',function(){if(card.nextElementSibling){list.insertBefore(card.nextElementSibling,card);dirty();}}),button('Remove block',function(){card.remove();dirty();}));
-      card.appendChild(actions);list.appendChild(card);return card;
+      list.appendChild(card);return card;
     }
-    $('addModuleBlock').addEventListener('click',function(){if(list.children.length<24){add({type:$('moduleBlockType').value});dirty();}});
+    $('addModuleBlock').addEventListener('click',function(){if(list.children.length<24){var card=add({type:$('moduleBlockType').value},true);card.querySelector('input').focus();dirty();}});
     $('lessonPage').addEventListener('change',function(){targetOptions('');});
     var preview=$('modulePreview');
     $('previewModule').addEventListener('click',function(){
@@ -324,14 +356,14 @@
       if(!lesson){message('Save the module before opening its preview.',true);return;}
       var frame=node('iframe');
       frame.title='Saved module preview';
-      frame.src='../'+lesson.page+'?modulePreview='+encodeURIComponent(lesson.id)+'#'+encodeURIComponent(lesson.id);
+      frame.src='../'+lesson.page+'?modulePreview='+encodeURIComponent(lesson.id)+'&saved='+Date.now()+'#'+encodeURIComponent(lesson.id);
       var narrow=button('Phone width',function(){frame.classList.add('module-preview-narrow');});
       var wide=button('Full width',function(){frame.classList.remove('module-preview-narrow');});
       var close=button('Close preview',function(){preview.hidden=true;preview.replaceChildren();});
       preview.replaceChildren(narrow,wide,close,frame);preview.hidden=false;
     });
     return {
-      populate:function(lesson){originalEditor(lesson);preview.hidden=true;preview.replaceChildren();list.replaceChildren();(lesson.blocks||[]).forEach(add);placement.hidden=!lesson.id?.startsWith('custom-');targetOptions(lesson.placement?.target);position.value=lesson.placement?.mode||'after';},
+      populate:function(lesson){originalEditor(lesson);preview.hidden=true;preview.replaceChildren();list.replaceChildren();(lesson.blocks||[]).forEach(function(block){add(block,false);});placement.hidden=!lesson.id?.startsWith('custom-');targetOptions(lesson.placement?.target);position.value=lesson.placement?.mode||'after';},
       read:function(){return {originalEdits:originalEdits,originalOrder:originalOrder,blocks:Array.from(list.children,function(card){return card.readModuleBlock();}),placement:!placement.hidden&&target.value?{target:target.value,mode:position.value}:undefined};}
     };
   }

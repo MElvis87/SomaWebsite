@@ -143,3 +143,15 @@ body.soma-admin select option {
     padding-inline-end: .75rem;
   }
 }
+
+.module-stack-header { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.module-stack-grip { cursor:grab; color:var(--muted,inherit); padding:.35rem; user-select:none; }
+.module-stack-toggle { flex:1 1 13rem; min-width:0; text-align:left; }
+.module-stack-toggle::before { content:"▸"; margin-inline-end:.5rem; }
+.module-stack-toggle[aria-expanded="true"]::before { content:"▾"; }
+.module-stack-actions { display:flex; flex-wrap:wrap; gap:.35rem; }
+.module-stack-actions button { padding:.45rem .65rem; }
+.module-stack-panel { margin-top:1rem; }
+.module-field-guide { margin:.5rem 0; }
+.module-field-guide p { margin-block:.35rem; }
+.module-stack-panel[hidden] { display:none; }

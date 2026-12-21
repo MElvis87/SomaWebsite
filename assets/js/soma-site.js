@@ -22,7 +22,7 @@
         viewer.appendChild(hotspot);
       });
       container.appendChild(viewer);body.appendChild(container);
-      if(!customElements.get('soma-viewer')&&!document.querySelector('script[data-soma-viewer-loader]')){var script=element('script');script.src='assets/js/soma-viewer.js';script.dataset.somaViewerLoader='true';document.head.appendChild(script);}
+      if(!customElements.get('soma-viewer')&&!document.querySelector('script[data-soma-viewer-loader]')){var script=element('script');script.src='assets/js/soma-viewer.js?v=module-stack-1';script.dataset.somaViewerLoader='true';document.head.appendChild(script);}
     }
   }
   function renderQuiz(block,key) {
@@ -146,7 +146,14 @@
     var accordion=document.getElementById('topicsAccordion');if(!accordion)return;
     var collapse=document.getElementById(lesson.id);
     if(!collapse&&/^custom-[\w-]+$/.test(lesson.id)){
-      var item=element('div',undefined,'accordion-item soma-managed-topic');var heading=element('h2',undefined,'accordion-header'),button=element('button',lesson.title,'accordion-button collapsed');
+      var item=element('div',undefined,'accordion-item soma-managed-topic');var heading=element('h2',undefined,'accordion-header'),button=element('button',undefined,'accordion-button collapsed');
+      if(lesson.badge){
+        var badge=element('span',undefined,'subject-badge soma-topic-tag');
+        badge.setAttribute('aria-hidden','true');
+        badge.append(element('i',undefined,'fas fa-'+lesson.badge.icon),element('span',lesson.badge.label));
+        button.appendChild(badge);
+      }
+      button.appendChild(element('span',lesson.title,'soma-topic-title'));
       button.type='button';button.dataset.bsToggle='collapse';button.dataset.bsTarget='#'+lesson.id;button.setAttribute('aria-controls',lesson.id);button.setAttribute('aria-expanded','false');heading.appendChild(button);item.appendChild(heading);
       collapse=element('div',undefined,'accordion-collapse collapse');collapse.id=lesson.id;collapse.appendChild(element('div',undefined,'accordion-body'));item.appendChild(collapse);placeNewLesson(item,accordion,lesson.placement);
     }
@@ -154,12 +161,6 @@
     var item=collapse.closest('.accordion-item');if(!item)return;
     item.hidden=!lesson.published;item.classList.add('soma-managed-lesson');if(!lesson.published)return;
     var button=item.querySelector('.accordion-header .accordion-button');if(button){var title=button.querySelector('.soma-topic-title');if(title)title.textContent=lesson.title;else button.textContent=lesson.title;}
-    if(button&&lesson.badge&&item.classList.contains('soma-managed-topic')){
-      var badge=element('span',undefined,'subject-badge soma-topic-tag');
-      badge.setAttribute('aria-hidden','true');
-      badge.append(element('i',undefined,'fas fa-'+lesson.badge.icon),element('span',lesson.badge.label));
-      button.replaceChildren(badge,element('span',lesson.title,'soma-topic-title'));
-    }
     var body=Array.from(collapse.children).find(function(node){return node.classList.contains('accordion-body');});if(!body)return;
     if(lesson.originalEdits){applyOriginalEdits(lesson,body);if(lesson.blocks?.length)renderBlocks(lesson,body);return;}
     if(lesson.notes.length||!lesson.blocks?.length)body.querySelectorAll('.learn-block,.soma-note-card').forEach(function(node){node.hidden=true;node.classList.add('soma-site-overridden');});
