@@ -105,3 +105,41 @@ button.admin-delete-account{background:var(--soft);color:#b42318;border-color:#e
   #moduleBuilder button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
   #moduleBuilder .module-model-editor > details { padding-top: .65rem; }
 }
+
+/* Keep native select behavior and give dashboard controls a shared appearance. */
+body.soma-admin select {
+  min-block-size: 44px;
+  border-radius: 10px;
+  background-color: var(--soft);
+  color: var(--ink);
+}
+body.soma-admin select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-inline-end: 2.65rem;
+  background-image:
+    linear-gradient(45deg, transparent 49%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 51%);
+  background-position: right 1.3rem center, right .95rem center;
+  background-size: .35rem .35rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+body.soma-admin select:hover:not(:disabled),
+body.soma-admin select:focus-visible {
+  border-color: var(--accent);
+}
+body.soma-admin select:disabled {
+  opacity: .65;
+  cursor: default;
+}
+body.soma-admin select option {
+  background-color: var(--panel);
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  body.soma-admin select:not([multiple]):not([size]) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: .75rem;
+  }
+}

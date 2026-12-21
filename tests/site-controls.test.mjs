@@ -63,3 +63,13 @@ test('original field edits update the existing comparison without replacing it',
  assert.equal(comparison.querySelector('b'),null);
  assert.equal(p.document.querySelector('.learn-block').hidden,false);
 });
+
+test('saved child modules render under their custom topic even when returned first',async()=>{
+ const parent='custom-equipment', child='custom-tube';
+ const p=await site({settings:{analyticsEnabled:false},lessons:[
+   {id:child,published:true,title:'Test Tube',notes:['Study notes'],placement:{mode:'inside',target:parent}},
+   {id:parent,published:true,title:'Laboratory Equipment',notes:[],kind:'topic'}
+ ]},'/3dchem');
+ assert.ok(p.document.getElementById(parent).querySelector('#'+child));
+ assert.equal(p.calls[0].url,'/api/site/config?page=3dchem.html');
+});

@@ -59,3 +59,13 @@ body.soma-subject #topicsAccordion .accordion-body table {
 
 .soma-module-facts { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;padding:0;list-style:none; }
 .soma-module-facts li { padding:.75rem;border-radius:.65rem;background:var(--soma-panel,var(--card-bg));border:1px solid var(--soma-border, #8594a550); }
+
+body.soma-subject #topicsAccordion .soma-child-topics {
+  display: grid;
+  gap: .75rem;
+  margin-block: 1rem;
+  min-width: 0;
+}
+body.soma-subject #topicsAccordion .soma-managed-topic > .accordion-header {
+  margin: 0;
+}

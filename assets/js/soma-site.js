@@ -85,7 +85,11 @@
     if (!anchor || !accordion.contains(anchor)) { accordion.appendChild(item); return; }
     if(placement.mode==='inside'){
       var targetBody=Array.from(target.children).find(function(child){return child.classList.contains('accordion-body');});
-      if(targetBody){targetBody.appendChild(item);return;}
+      if(targetBody){
+        var list=Array.from(targetBody.children).find(function(child){return child.classList.contains('soma-child-topics');});
+        if(!list){list=element('div',undefined,'accordion soma-child-topics');targetBody.appendChild(list);}
+        list.appendChild(item);return;
+      }
     }
     anchor.parentNode.insertBefore(item,placement.mode==='before'?anchor:anchor.nextSibling);
   }
@@ -142,7 +146,7 @@
     var accordion=document.getElementById('topicsAccordion');if(!accordion)return;
     var collapse=document.getElementById(lesson.id);
     if(!collapse&&/^custom-[\w-]+$/.test(lesson.id)){
-      var item=element('div',undefined,'accordion-item');var heading=element('h2',undefined,'accordion-header'),button=element('button',lesson.title,'accordion-button collapsed');
+      var item=element('div',undefined,'accordion-item soma-managed-topic');var heading=element('h2',undefined,'accordion-header'),button=element('button',lesson.title,'accordion-button collapsed');
       button.type='button';button.dataset.bsToggle='collapse';button.dataset.bsTarget='#'+lesson.id;button.setAttribute('aria-controls',lesson.id);button.setAttribute('aria-expanded','false');heading.appendChild(button);item.appendChild(heading);
       collapse=element('div',undefined,'accordion-collapse collapse');collapse.id=lesson.id;collapse.appendChild(element('div',undefined,'accordion-body'));item.appendChild(collapse);placeNewLesson(item,accordion,lesson.placement);
     }
@@ -159,7 +163,16 @@
   function apply(data){
     settings=data.settings||{};window.SomaSiteSettings=settings;
     window.dispatchEvent(new CustomEvent('soma:site-settings',{detail:settings}));
-    (data.lessons||[]).forEach(applyLesson);window.dispatchEvent(new CustomEvent('soma:content-ready',{detail:{}}));
+    var lessons=new Map((data.lessons||[]).map(function(lesson){return [lesson.id,lesson];})), applied=new Set();
+    function insert(lesson, visiting){
+      if(applied.has(lesson.id)||visiting.has(lesson.id))return;
+      visiting.add(lesson.id);
+      var target=lessons.get(lesson.placement?.target);
+      if(target)insert(target,visiting);
+      applyLesson(lesson);
+      applied.add(lesson.id);
+    }
+    lessons.forEach(function(lesson){insert(lesson,new Set());});window.dispatchEvent(new CustomEvent('soma:content-ready',{detail:{}}));
     var signup=document.getElementById('signUpFormElement');
     if(signup&&settings.signupEnabled===false){signup.querySelector('[type=submit]').disabled=true;signup.prepend(element('p','New account registration is temporarily closed. Existing accounts can still sign in.','soma-registration-closed'));}
     if(settings.announcement){

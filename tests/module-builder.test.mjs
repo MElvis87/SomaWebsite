@@ -55,3 +55,11 @@ test('original content edits preserve layouts and validate Sketchfab source chan
  assert.equal(comparison.blocks[0].models.length,2);
  assert.equal(comparison.blocks[0].models[0].credit,'InfraTrace.ch');
 });
+
+test('a saved topic can contain another module and hidden topics hide their children from search',()=>{
+ const topic=validateLesson({...base,key:'3dchem.html#custom-equipment',title:'Laboratory Equipment',kind:'topic',placement:undefined});
+ const child=validateLesson({...base,key:'3dchem.html#custom-test-tube',title:'Laboratory Test Tube',notes:['An apparatus for holding samples.'],placement:{mode:'inside',target:topic.id}},[topic]);
+ assert.equal(child.placement.target,topic.id);
+ assert.throws(()=>validateLesson({...topic,placement:{mode:'inside',target:child.id}},[child]),/placement chain/);
+ assert.equal(searchLessons({q:'Laboratory Test Tube'},[{...topic,published:false},child]).results.some(item=>item.url.includes(child.id)),false);
+});
