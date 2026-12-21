@@ -20,8 +20,9 @@
       item.setAttribute('data-result',correct?'correct':'review');
       item.querySelector('.soma-quiz-feedback').hidden=false;
       var answer=item.querySelector('input[value="'+item.getAttribute('data-answer')+'"]');
-      item.querySelectorAll('.soma-quiz-option').forEach(function(option){option.removeAttribute('data-correct');});
+      item.querySelectorAll('.soma-quiz-option').forEach(function(option){option.removeAttribute('data-correct');option.removeAttribute('data-incorrect');});
       answer.closest('label').setAttribute('data-correct','true');
+      if (!correct) chosen.closest('label').setAttribute('data-incorrect','true');
     });
     result.textContent=score+' of '+items.length+' correct. '+(score===items.length?'Well done—use the application task to explain your reasoning.':'Review the highlighted answers and explanations, then try again.');
   });
@@ -36,7 +37,7 @@
     questions(form).forEach(function(item){
       item.removeAttribute('data-result');
       item.querySelector('.soma-quiz-feedback').hidden=true;
-      item.querySelectorAll('.soma-quiz-option').forEach(function(option){option.removeAttribute('data-correct');});
+      item.querySelectorAll('.soma-quiz-option').forEach(function(option){option.removeAttribute('data-correct');option.removeAttribute('data-incorrect');});
     });
     form.querySelector('.soma-quiz-result').textContent='';
   }

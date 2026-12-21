@@ -154,6 +154,12 @@
     var item=collapse.closest('.accordion-item');if(!item)return;
     item.hidden=!lesson.published;item.classList.add('soma-managed-lesson');if(!lesson.published)return;
     var button=item.querySelector('.accordion-header .accordion-button');if(button){var title=button.querySelector('.soma-topic-title');if(title)title.textContent=lesson.title;else button.textContent=lesson.title;}
+    if(button&&lesson.badge&&item.classList.contains('soma-managed-topic')){
+      var badge=element('span',undefined,'subject-badge soma-topic-tag');
+      badge.setAttribute('aria-hidden','true');
+      badge.append(element('i',undefined,'fas fa-'+lesson.badge.icon),element('span',lesson.badge.label));
+      button.replaceChildren(badge,element('span',lesson.title,'soma-topic-title'));
+    }
     var body=Array.from(collapse.children).find(function(node){return node.classList.contains('accordion-body');});if(!body)return;
     if(lesson.originalEdits){applyOriginalEdits(lesson,body);if(lesson.blocks?.length)renderBlocks(lesson,body);return;}
     if(lesson.notes.length||!lesson.blocks?.length)body.querySelectorAll('.learn-block,.soma-note-card').forEach(function(node){node.hidden=true;node.classList.add('soma-site-overridden');});

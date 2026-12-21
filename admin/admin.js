@@ -258,17 +258,26 @@
         input.value='';
       });
       row.append(input,status,button('Clear annotations',function(){notes=[];status.textContent='0 annotations';dirty();}));
-      var teaching=node('details'),summary=node('summary','Notes, fun fact and quiz for this model');
+      var teaching=node('details'),summary=node('summary','Notes and fun fact for this model');
       teaching.appendChild(summary);
       var notesText=field(teaching,'Model notes',entry.notes,true),fact=field(teaching,'Fun fact',entry.fact,true);
-      var question=field(teaching,'Quiz question (optional)',entry.quiz?.title);
-      var choices=field(teaching,'Quiz choices, one per line',(entry.quiz?.choices||[]).join('\n'),true);
-      var correct=field(teaching,'Correct choice number',(entry.quiz?.answer??0)+1);correct.type='number';correct.min='1';correct.max='5';
-      var explanation=field(teaching,'Answer explanation',entry.quiz?.explanation,true);
+      var legacyQuiz=entry.quiz||null;
+      if(legacyQuiz){
+        summary.textContent='Notes, fun fact and existing quiz for this model';
+        teaching.appendChild(node('p',legacyQuiz.title));
+        var moveQuiz=button('Move quiz to its own block',function(){
+          if(list.children.length>=24){message('Remove a block before moving this quiz. The module supports up to 24 blocks.',true);return;}
+          var viewerBlock=row.closest('.module-block-editor');
+          list.insertBefore(add({...legacyQuiz,type:'quiz'}),viewerBlock.nextElementSibling);
+          legacyQuiz=null;
+          summary.textContent='Notes and fun fact for this model';
+          moveQuiz.previousElementSibling.remove();moveQuiz.remove();dirty();
+        });
+        teaching.appendChild(moveQuiz);
+      }
       row.appendChild(teaching);
       if(removable)row.appendChild(button('Remove viewer',function(){if(parent.children.length>2){row.remove();dirty();}}));
-      row.readModuleModel=function(){return {title:title.value,sourceType:sourceType.value,src:src.value,poster:poster.value,credit:credit.value,annotations:sourceType.value==='sketchfab'?[]:notes,notes:notesText.value,fact:fact.value,
-        quiz:question.value.trim()?{title:question.value,choices:choices.value.split(/\r?\n/).map(function(value){return value.trim();}).filter(Boolean),answer:Number(correct.value)-1,explanation:explanation.value}:null};};
+      row.readModuleModel=function(){return {title:title.value,sourceType:sourceType.value,src:src.value,poster:poster.value,credit:credit.value,annotations:sourceType.value==='sketchfab'?[]:notes,notes:notesText.value,fact:fact.value,quiz:legacyQuiz};};
       parent.appendChild(row);
     }
     function add(block){
@@ -305,7 +314,7 @@
         card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();})};};
       }
       actions.append(button('Move up',function(){if(card.previousElementSibling){list.insertBefore(card,card.previousElementSibling);dirty();}}),button('Move down',function(){if(card.nextElementSibling){list.insertBefore(card.nextElementSibling,card);dirty();}}),button('Remove block',function(){card.remove();dirty();}));
-      card.appendChild(actions);list.appendChild(card);
+      card.appendChild(actions);list.appendChild(card);return card;
     }
     $('addModuleBlock').addEventListener('click',function(){if(list.children.length<24){add({type:$('moduleBlockType').value});dirty();}});
     $('lessonPage').addEventListener('change',function(){targetOptions('');});
@@ -329,6 +338,9 @@
   var moduleEditor=moduleControls();
   var selectedLessonKind;
   function populateLesson(lesson){
+    $('topicBadge').hidden=!lesson.id?.startsWith('custom-');
+    $('topicBadgeLabel').value=lesson.badge?.label||'';
+    $('topicBadgeIcon').value=lesson.badge?.icon||'flask';
     selectedLessonKind=lesson.kind;
     selectedKey=lesson.key;$('lessonPage').value=lesson.page;$('lessonPage').disabled=lessons.some(function(item){return item.key===lesson.key;});
     $('lessonTitle').value=lesson.title||'';$('lessonNotes').value=(lesson.notes||[]).join('\n\n');$('modelSrc').value=lesson.modelSrc||'';$('modelPoster').value=lesson.poster||'';$('lessonPublished').checked=lesson.published!==false;
@@ -349,7 +361,7 @@
   $('previousUsers').addEventListener('click',function(){userPage=Math.max(1,userPage-1);perform(loadUsers);});$('nextUsers').addEventListener('click',function(){userPage++;perform(loadUsers);});
   $('lessonChoice').addEventListener('change',function(){if(!discardChanges($('lessonForm'))){this.value=selectedKey;return;}populateLesson(lessons.find(function(lesson){return lesson.key===$('lessonChoice').value;}));});
   $('newLesson').addEventListener('click',function(){if(!discardChanges($('lessonForm')))return;var id='custom-'+crypto.randomUUID();populateLesson({key:$('lessonPage').value+'#'+id,id,page:$('lessonPage').value,notes:[],published:false,kind:'topic'});$('lessonTitle').focus();formState($('lessonForm'),'Unsaved changes',true);});
-  $('lessonForm').addEventListener('submit',function(event){event.preventDefault();perform(async function(){var id=selectedKey.split('#')[1],key=$('lessonPage').value+'#'+id;await api('content','PUT',{key,title:$('lessonTitle').value,notes:$('lessonNotes').value.split(/\n\s*\n/).filter(function(note){return note.trim();}),kind:selectedLessonKind,modelSrc:$('modelSrc').value,poster:$('modelPoster').value,published:$('lessonPublished').checked,...moduleEditor?.read()});await loadContent(key);message('Lesson saved. Open Preview lesson to review the public page.');},this.querySelector('[type=submit]'));});
+  $('lessonForm').addEventListener('submit',function(event){event.preventDefault();perform(async function(){var id=selectedKey.split('#')[1],key=$('lessonPage').value+'#'+id;await api('content','PUT',{key,title:$('lessonTitle').value,notes:$('lessonNotes').value.split(/\n\s*\n/).filter(function(note){return note.trim();}),kind:selectedLessonKind,badge:!$('topicBadge').hidden&&$('topicBadgeLabel').value.trim()?{label:$('topicBadgeLabel').value.trim(),icon:$('topicBadgeIcon').value}:undefined,modelSrc:$('modelSrc').value,poster:$('modelPoster').value,published:$('lessonPublished').checked,...moduleEditor?.read()});await loadContent(key);message('Lesson saved. Open Preview lesson to review the public page.');},this.querySelector('[type=submit]'));});
   $('resetLesson').addEventListener('click',function(){if(!confirm('Restore the project version? Dashboard edits will be removed. A dashboard-created lesson will be removed.'))return;perform(async function(){await api('content','DELETE',{key:selectedKey});selectedKey='';await loadContent();message('Project version restored.');},this);});
   $('settingsForm').addEventListener('submit',function(event){event.preventDefault();var input={announcement:$('announcement').value};for(var key of ['signupEnabled','assistantEnabled','miniGameEnabled','analyticsEnabled'])input[key]=$(key).checked;perform(async function(){await api('settings','PATCH',input);message('Site controls saved. Public pages pick them up on their next load.');},this.querySelector('[type=submit]'));});
   $('exportReport').addEventListener('click',function(){if(!report)return;var url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),link=node('a');link.href=url;link.download='soma-usage-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);});

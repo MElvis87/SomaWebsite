@@ -13,6 +13,8 @@ body.soma-site .soma-quiz-option { display: flex; align-items: flex-start; gap: 
 body.soma-site .soma-quiz-option input { flex: 0 0 auto; width: 16px; height: 16px; margin: .25em 0 0; accent-color: var(--primary); }
 body.soma-site .soma-quiz-option:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
 body.soma-site .soma-quiz-option[data-correct] { border-color: #15803d; background: rgba(34,197,94,.1); }
+body.soma-site .soma-quiz-option[data-incorrect] { border-color: #ef4444; background: rgba(239,68,68,.14); }
+body.soma-site .soma-quiz-option[data-incorrect]::after { content: '✗'; margin-left: auto; color: var(--text-color); }
 body.soma-site .soma-quiz-option[data-correct]::after { content: '✓'; margin-left: auto; color: var(--text-color); }
 body.soma-site .soma-quiz-feedback { font-size: .86rem; margin: 12px 0 0; color: var(--text-color); }
 body.soma-site .soma-quiz-feedback[hidden] { display: none; }
