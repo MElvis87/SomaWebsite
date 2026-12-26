@@ -82,6 +82,7 @@
     vr:    '<path d="M3 8h18a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5l-2-3h-4l-2 3H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>',
     help:  '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1 1-1.1 1.8"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    draw:'<path d="m4 16 11-11 4 4L8 20l-5 1zM13 7l4 4M4 16l4 4"/>',
     inspect:'<path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/><path d="m7 5 10 13"/>',
     anim:  '<path d="M2 12c2.2-6.5 4.2-6.5 6.4 0s4.2 6.5 6.4 0 4.2-6.5 7.2 0"/>'
   };
@@ -104,6 +105,7 @@
     ".sv-play{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);",
     "border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);transition:transform .2s ease,background .2s ease}",
     ".sv-inspect{position:absolute;right:12px;bottom:62px;z-index:12;width:min(300px,calc(100% - 24px));max-height:calc(100% - 84px);overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid var(--soma-border,#64748b80);border-radius:14px;background:var(--card-bg,#121c27);color:var(--text-color,#f3f7fb);box-shadow:0 12px 40px #0004;font-size:13px;line-height:1.5;box-sizing:border-box}",
+    ".sv-drawing-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.sv-drawing-active{cursor:crosshair}.sv-drawing-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}.sv-drawing-controls label{margin:0;min-width:0}.sv-drawing-controls>button:first-child,.sv-drawing-controls>button:last-child{grid-column:1/-1}.sv-drawing-controls input{width:100%;min-height:36px}",
     ".sv-inspect[hidden]{display:none}.sv-inspect-header{display:flex;align-items:center;justify-content:space-between;gap:10px}.sv-inspect h3{font-size:15px;margin:0;color:inherit}.sv-inspect p{font-size:12px;color:inherit;margin:10px 0;opacity:.85}",
     ".sv-inspect label{display:block;margin:10px 0 4px;color:inherit}.sv-inspect select{width:100%;min-height:36px;border:1px solid var(--soma-border,#64748b80);border-radius:8px;padding:6px;background:var(--input-bg,#1a2a35);color:inherit;font:inherit}.sv-inspect input{width:100%;accent-color:var(--primary,#709cff)}",
     ".sv-inspect button{min-height:36px;border:1px solid var(--soma-border,#64748b80);border-radius:8px;padding:5px 10px;background:var(--input-bg,#1a2a35);color:inherit;font:inherit;cursor:pointer}.sv-inspect :focus-visible{outline:2px solid var(--primary,#709cff);outline-offset:2px}",
@@ -382,6 +384,9 @@
       this._inspectBtn = mk("inspect", "Inspect model", function () { self._toggleInspection(); }, undefined, "inspect");
       this._inspectBtn.setAttribute("aria-expanded", "false");
       this._inspectBtn.setAttribute("aria-haspopup", "dialog");
+      this._drawBtn = mk("draw", "Draw on model view", function () { self._toggleDrawing(); }, undefined, "draw");
+      this._drawBtn.setAttribute("aria-expanded", "false");
+      this._drawBtn.setAttribute("aria-haspopup", "dialog");
       var clips = this._mv.availableAnimations || [];
       if (clips.length > 1) {
         console.warn("[soma-viewer] \"" + this._name + "\" has " + clips.length + " animation clips (" + clips.join(", ") +
@@ -423,12 +428,59 @@
       this.appendChild(this._hint);
       this.appendChild(tools);
 
-      this._onKey = function (e) { if (e.key === "Escape") { if (self._inspectPanel&&!self._inspectPanel.hidden) { self._closeInspection(); e.preventDefault(); } else if (self._help) self._toggleHelp(); else if (self._cur) self._closeNote(true); else if (self.classList.contains("sv-expanded")) self._fullscreen(); } };
+      this._onKey = function (e) { if (e.key === "Escape") { if (self._drawing?.drawing) { self._drawing.pause(); e.preventDefault(); } else if (self._drawPanel&&!self._drawPanel.hidden) { self._closeDrawing(); e.preventDefault(); } else if (self._inspectPanel&&!self._inspectPanel.hidden) { self._closeInspection(); e.preventDefault(); } else if (self._help) self._toggleHelp(); else if (self._cur) self._closeNote(true); else if (self.classList.contains("sv-expanded")) self._fullscreen(); } };
       document.addEventListener("keydown", this._onKey);
       this._onFs = function () { self._syncFs(); };
       document.addEventListener("fullscreenchange", this._onFs);
       this._startIdle();
       this.dispatchEvent(new CustomEvent("sv-ready", { bubbles: true }));
+    }
+
+    _closeDrawing() {
+      this._drawing?.pause();
+      if (this._drawPanel) this._drawPanel.hidden = true;
+      this._drawBtn?.setAttribute("aria-expanded", "false");
+    }
+
+    async _toggleDrawing() {
+      if (this._drawPanel) {
+        if (!this._drawPanel.hidden) { this._closeDrawing(); return; }
+        this._drawPanel.hidden = false;
+        this._drawBtn.setAttribute("aria-expanded", "true");
+        this._drawPanel.querySelector("button").focus({preventScroll:true}); return;
+      }
+      if (this._drawLoading) return;
+      this._drawLoading = true;
+      var viewer = this._mv, token = this._tok, button = this._drawBtn, self = this;
+      button.disabled = true;
+      try {
+        var module = await import(BASE + "soma-drawing.mjs");
+        if (token !== this._tok || viewer !== this._mv) return;
+        this._closeInspection();
+        var panel = document.createElement("div"), title = document.createElement("h3"), close = document.createElement("button");
+        panel.className = "sv-inspect sv-draw-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Draw on model view");
+        title.textContent = "Draw on model view"; close.type = "button"; close.textContent = "Close";
+        close.addEventListener("click", function () { self._closeDrawing(); button.focus({preventScroll:true}); });
+        panel.append(title, close);
+        this._drawing = module.createDrawing({host:this,viewer:viewer,panel:panel,
+          notify:function (text) { self._toast(text); },
+          syncPlayback:function (drawing) {
+            self._spinBtn.disabled = drawing;
+            button.setAttribute("aria-pressed", String(drawing));
+            if (drawing) { panel.hidden = true; button.setAttribute("aria-expanded", "false"); }
+            if (self._hint) {
+              if (!self._drawHint) self._drawHint = self._hint.textContent;
+              self._hint.textContent = drawing ? "Drawing · open Draw to change tools · Escape to rotate" : self._drawHint;
+            }
+            if (self._animBtn) self._animBtn.disabled = drawing;
+            self._syncSpin();
+            if (self._animBtn) self._animBtn.setAttribute("aria-pressed", String(!viewer.paused));
+          }});
+        this._drawPanel = panel; this.appendChild(panel); button.setAttribute("aria-expanded", "true");
+        panel.querySelector("button").focus({preventScroll:true});
+      } catch (error) {
+        if (viewer === this._mv) this._toast(error.message || "Drawing tools are unavailable.");
+      } finally { button.disabled = false; this._drawLoading = false; }
     }
 
     _closeInspection() {
@@ -437,6 +489,7 @@
     }
 
     async _toggleInspection() {
+      this._closeDrawing();
       if (this._inspectPanel) {
         this._inspectPanel.hidden = !this._inspectPanel.hidden;
         this._inspectBtn.setAttribute("aria-expanded", String(!this._inspectPanel.hidden));
@@ -744,6 +797,7 @@
       this._stopIdle();
       this._inVR = false;
       if (document.fullscreenElement === this && document.exitFullscreen) { try { document.exitFullscreen().catch(function () {}); } catch (e) {} }
+      this._drawing?.dispose(); this._drawing = null; this._drawPanel = null; this._drawBtn = null; this._drawHint = null;
       if (this._inspection) this._inspection.reset();
       this._inspection = null; this._inspectPanel = null; this._inspectBtn = null;
       if (this._mv) { this._mv.removeAttribute("src"); this._mv.remove(); }
