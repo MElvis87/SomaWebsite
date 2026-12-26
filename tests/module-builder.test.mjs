@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {validateLesson} from '../lib/soma-admin.mjs';
 import {storeModuleAsset,moduleAsset} from '../lib/soma-module-assets.mjs';
 import {searchLessons} from '../lib/soma-search.mjs';
+import catalog from '../lib/soma-admin-catalog.mjs';
 
 const base={key:'3dbio.html#custom-test-module',title:'Cell comparison',notes:[],published:true,placement:{mode:'inside',target:'collapseCell'}};
 const model={title:'Plant xylem',src:'assets/3dmodels/model.glb',annotations:[{title:'Cell wall',position:'0m 1m 0m',normal:'0 1 0'}],notes:'Plant tissue notes',fact:'Xylem carries water',quiz:{title:'Which tissue carries water?',choices:['Xylem','Phloem'],answer:0}};
@@ -72,3 +73,52 @@ test('single viewer placement persists independently of comparison and grid layo
  assert.throws(()=>validateLesson({...base,blocks:[{type:'model',title:'Viewer',models:[model],viewerPlacement:'invalid'}]}),/placement/);
  assert.throws(()=>validateLesson({...base,blocks:[{type:'comparison',title:'Compare',models:[model,model],viewerPlacement:'beside'}]}),/placement/);
 });
+
+
+// A content addition must remain reachable through the subject/topic block editor.
+for (const page of [...new Set(catalog.map(lesson=>lesson.page))]) {
+ test(page+' maps every authored lesson field to an editable topic',async()=>{
+   const html=await readFile(page,'utf8');
+   const topics=new Set(catalog.filter(lesson=>lesson.page===page).map(lesson=>lesson.id));
+   const voidTags=new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
+   const stack=[],keys=new Set(),missing=[];
+   const editableTypes=new Set(['text','link','image','model','sketchfab','annotation','answer','legacy-answer','explanation']);
+   let textCount=0,viewerCount=0;
+   const source=html.replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+   for (const token of source.matchAll(/<\/?[a-zA-Z][\w-]*\b(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g)) {
+     const value=token[0];
+     if(value.startsWith('</')){
+       const tag=value.match(/^<\/([\w-]+)/)[1].toLowerCase();
+       const index=stack.map(node=>node.tag).lastIndexOf(tag);
+       if(index>=0)stack.length=index;
+       continue;
+     }
+     if(value.startsWith('<')){
+       const tag=value.match(/^<([\w-]+)/)[1].toLowerCase();
+       const attrs=Object.fromEntries([...value.matchAll(/([\w-]+)=(?:"([^"]*)"|'([^']*)')/g)].map(match=>[match[1],match[2]??match[3]]));
+       const parent=stack.at(-1)||{};
+       const inside=parent.inside||attrs.id==='topicsAccordion';
+       const key=attrs['data-author-key'];
+       const skip=parent.skip||['svg','template'].includes(tag)||(attrs.class||'').split(/\s+/).includes('accordion-button');
+       if(inside&&key){
+         assert.ok(editableTypes.has(attrs['data-author-field']),'Missing editor for content type '+attrs['data-author-field']);
+         assert.ok(topics.has(attrs['data-author-topic']),'Unreachable field '+key);
+         assert.ok(!keys.has(key),'Duplicate field '+key);keys.add(key);
+       }
+       if(inside&&['soma-viewer','soma-note','iframe','img','video','audio','source','model-viewer'].includes(tag)){
+         viewerCount++;
+         if(!key)missing.push(tag+' has no editor field');
+       }
+       if(!voidTags.has(tag)&&!value.endsWith('/>'))stack.push({tag,inside,skip,editable:parent.editable||!!key});
+     }else{
+       const parent=stack.at(-1);
+       if(parent?.inside&&!parent.skip&&value.trim()){
+         textCount++;
+         if(!parent.editable)missing.push(value.trim().slice(0,80));
+       }
+     }
+   }
+   assert.ok(textCount>0&&viewerCount>0,'The subject audit must reach content and viewers.');
+   assert.deepEqual(missing,[],'Lesson content must have editable blocks.');
+ });
+}

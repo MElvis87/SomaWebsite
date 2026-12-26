@@ -164,17 +164,6 @@ body.soma-admin select option {
 #moduleBuilder .module-block-editor { position:relative; margin:0; }
 #originalContentFields > .module-block-editor { margin-top:.65rem; }
 #moduleBuilder .module-stack-panel > fieldset + fieldset { margin-top:.75rem; }
-.module-stack-drop-before::before,
-.module-stack-drop-after::after {
-  content:"";
-  position:absolute;
-  inset-inline:0;
-  height:3px;
-  background:var(--primary,#709cff);
-  border-radius:3px;
-}
-.module-stack-drop-before::before { top:-.4rem; }
-.module-stack-drop-after::after { bottom:-.4rem; }
 @media (max-width: 560px) {
   .lesson-picker { grid-template-columns:minmax(0,1fr); gap:.85rem; }
   #moduleBuilder .module-block-editor { padding:.65rem; }
@@ -209,3 +198,27 @@ body.soma-admin select option {
 #adminContentSearchResults[hidden] { display:none; }
 .admin-content-result { width:100%; text-align:left; overflow-wrap:anywhere; }
 .admin-content-result span { display:block; margin-top:.25rem; font-weight:400; }
+
+.module-stack-dragging { position:relative; z-index:5; box-shadow:0 12px 30px #0003; }
+.module-field-guide { margin:.25rem 0 .75rem; }
+.module-field-guide > summary {
+  display:inline-flex;
+  align-items:center; justify-content:center;
+  width:26px; height:26px;
+  border:1px solid var(--line,#8594a580); border-radius:50%;
+  color:inherit; font:600 .8rem/1 Georgia,serif;
+  list-style:none; cursor:pointer;
+}
+.module-field-guide > summary::-webkit-details-marker { display:none; }
+.module-field-guide > summary:focus-visible { outline:2px solid var(--primary,#709cff); outline-offset:3px; }
+.module-field-guide[open] > summary { background:var(--panel,#64748b18); }
+.module-field-guide > p {
+  max-width:65ch; padding:.65rem .8rem;
+  border-inline-start:2px solid var(--line,#8594a580);
+  line-height:1.6; overflow-wrap:anywhere;
+}
+.module-stack-header > .module-field-guide { margin:0; flex:0 0 28px; }
+.module-stack-header > .module-field-guide[open] { flex-basis:100%; }
+@media (prefers-reduced-motion:reduce) {
+  .module-stack-dragging { scroll-behavior:auto; }
+}

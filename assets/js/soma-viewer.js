@@ -82,6 +82,7 @@
     vr:    '<path d="M3 8h18a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-5l-2-3h-4l-2 3H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>',
     help:  '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1 1-1.1 1.8"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    inspect:'<path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/><path d="m7 5 10 13"/>',
     anim:  '<path d="M2 12c2.2-6.5 4.2-6.5 6.4 0s4.2 6.5 6.4 0 4.2-6.5 7.2 0"/>'
   };
   function icon(name, filled) {
@@ -102,6 +103,10 @@
     ".sv-start:focus-visible{outline:3px solid #1caad9;outline-offset:-6px}",
     ".sv-play{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);",
     "border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);transition:transform .2s ease,background .2s ease}",
+    ".sv-inspect{position:absolute;right:12px;bottom:62px;z-index:12;width:min(300px,calc(100% - 24px));max-height:calc(100% - 84px);overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid var(--soma-border,#64748b80);border-radius:14px;background:var(--card-bg,#121c27);color:var(--text-color,#f3f7fb);box-shadow:0 12px 40px #0004;font-size:13px;line-height:1.5;box-sizing:border-box}",
+    ".sv-inspect[hidden]{display:none}.sv-inspect-header{display:flex;align-items:center;justify-content:space-between;gap:10px}.sv-inspect h3{font-size:15px;margin:0;color:inherit}.sv-inspect p{font-size:12px;color:inherit;margin:10px 0;opacity:.85}",
+    ".sv-inspect label{display:block;margin:10px 0 4px;color:inherit}.sv-inspect select{width:100%;min-height:36px;border:1px solid var(--soma-border,#64748b80);border-radius:8px;padding:6px;background:var(--input-bg,#1a2a35);color:inherit;font:inherit}.sv-inspect input{width:100%;accent-color:var(--primary,#709cff)}",
+    ".sv-inspect button{min-height:36px;border:1px solid var(--soma-border,#64748b80);border-radius:8px;padding:5px 10px;background:var(--input-bg,#1a2a35);color:inherit;font:inherit;cursor:pointer}.sv-inspect :focus-visible{outline:2px solid var(--primary,#709cff);outline-offset:2px}",
     ".sv-start:hover .sv-play,.sv-start:focus-visible .sv-play{transform:scale(1.08);background:rgba(28,170,217,.55)}",
     ".sv-start strong{font-size:1.05rem}.sv-start small{opacity:.75;font-size:.8rem}",
     ".sv-title{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.45);font-size:12px;font-weight:600;pointer-events:none}",
@@ -374,6 +379,9 @@
         self._syncSpin();
       }, this._spin, "spin");
       this._syncSpin();
+      this._inspectBtn = mk("inspect", "Inspect model", function () { self._toggleInspection(); }, undefined, "inspect");
+      this._inspectBtn.setAttribute("aria-expanded", "false");
+      this._inspectBtn.setAttribute("aria-haspopup", "dialog");
       var clips = this._mv.availableAnimations || [];
       if (clips.length > 1) {
         console.warn("[soma-viewer] \"" + this._name + "\" has " + clips.length + " animation clips (" + clips.join(", ") +
@@ -415,12 +423,71 @@
       this.appendChild(this._hint);
       this.appendChild(tools);
 
-      this._onKey = function (e) { if (e.key === "Escape") { if (self._help) self._toggleHelp(); else if (self._cur) self._closeNote(true); else if (self.classList.contains("sv-expanded")) self._fullscreen(); } };
+      this._onKey = function (e) { if (e.key === "Escape") { if (self._inspectPanel&&!self._inspectPanel.hidden) { self._closeInspection(); e.preventDefault(); } else if (self._help) self._toggleHelp(); else if (self._cur) self._closeNote(true); else if (self.classList.contains("sv-expanded")) self._fullscreen(); } };
       document.addEventListener("keydown", this._onKey);
       this._onFs = function () { self._syncFs(); };
       document.addEventListener("fullscreenchange", this._onFs);
       this._startIdle();
       this.dispatchEvent(new CustomEvent("sv-ready", { bubbles: true }));
+    }
+
+    _closeInspection() {
+      if (this._inspectPanel) this._inspectPanel.hidden = true;
+      if (this._inspectBtn) { this._inspectBtn.setAttribute("aria-expanded", "false"); this._inspectBtn.focus({preventScroll:true}); }
+    }
+
+    async _toggleInspection() {
+      if (this._inspectPanel) {
+        this._inspectPanel.hidden = !this._inspectPanel.hidden;
+        this._inspectBtn.setAttribute("aria-expanded", String(!this._inspectPanel.hidden));
+        if (!this._inspectPanel.hidden) this._inspectPanel.querySelector("button").focus({preventScroll:true});
+        return;
+      }
+      if (this._inspectLoading) return;
+      this._inspectLoading = true;
+      var token = this._tok, viewer = this._mv, button = this._inspectBtn, self = this;
+      button.disabled = true;
+      try {
+        var module = await import(BASE + "soma-inspection.mjs");
+        if (token !== this._tok || viewer !== this._mv) return;
+        this._inspection = module.createInspection(viewer);
+        var panel = document.createElement("div"), header = document.createElement("div");
+        panel.className = "sv-inspect"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Inspect model");
+        header.className = "sv-inspect-header";
+        var title = document.createElement("h3"); title.textContent = "Inspect model";
+        var close = document.createElement("button"); close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "Close inspection tools");
+        close.addEventListener("click", function () { self._closeInspection(); });
+        header.append(title, close); panel.appendChild(header);
+        function select(label, options) {
+          var wrapper = document.createElement("label"), control = document.createElement("select");
+          wrapper.textContent = label;
+          options.forEach(function (pair) { var option = document.createElement("option"); option.value = pair.value; option.textContent = pair.label; control.appendChild(option); });
+          wrapper.appendChild(control); panel.appendChild(wrapper); return control;
+        }
+        var surfaces = select("Apply to", [{value:"all",label:"All surfaces"}].concat(this._inspection.surfaces));
+        var mode = select("View", [{value:"normal",label:"Original materials"},{value:"wireframe",label:"Wireframe"},{value:"xray",label:"X-ray"}]);
+        var wrapper = document.createElement("label"), slider = document.createElement("input"), amount = document.createElement("span");
+        wrapper.append("Transparency · ", amount); amount.textContent = "0%";
+        slider.type = "range"; slider.min = "0"; slider.max = "95"; slider.step = "5"; slider.value = "0";
+        slider.setAttribute("aria-label", "Transparency"); wrapper.appendChild(slider); panel.appendChild(wrapper);
+        function apply() {
+          amount.textContent = slider.value + "%";
+          self._inspection.apply({mode:mode.value,transparency:slider.value,target:surfaces.value});
+        }
+        surfaces.addEventListener("change", apply); mode.addEventListener("change", apply); slider.addEventListener("input", apply);
+        var help = document.createElement("p");
+        help.textContent = "Choose a surface to fade an outer layer. Internal parts must already exist in the model. X-ray is a visual aid.";
+        panel.appendChild(help);
+        var reset = document.createElement("button"); reset.type = "button"; reset.textContent = "Reset appearance";
+        reset.addEventListener("click", function () { self._inspection.reset(); surfaces.value = "all"; mode.value = "normal"; slider.value = "0"; amount.textContent = "0%"; });
+        panel.appendChild(reset);
+        this._inspectPanel = panel; this.appendChild(panel);
+        button.setAttribute("aria-expanded", "true"); close.focus({preventScroll:true});
+      } catch (error) {
+        if (viewer === this._mv) this._toast(error.message || "Inspection tools are unavailable for this model.");
+      } finally {
+        button.disabled = false; this._inspectLoading = false;
+      }
     }
 
     _syncSpin() {
@@ -677,6 +744,8 @@
       this._stopIdle();
       this._inVR = false;
       if (document.fullscreenElement === this && document.exitFullscreen) { try { document.exitFullscreen().catch(function () {}); } catch (e) {} }
+      if (this._inspection) this._inspection.reset();
+      this._inspection = null; this._inspectPanel = null; this._inspectBtn = null;
       if (this._mv) { this._mv.removeAttribute("src"); this._mv.remove(); }
       this._mv = null; this._cur = null; this._busy = false; this._hint = null; this._progress = null;
       if (this._vrPrepared) { try { this._vrPrepared.dispose(); } catch (e) {} this._vrPrepared = null; }

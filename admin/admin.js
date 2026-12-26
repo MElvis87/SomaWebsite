@@ -310,13 +310,50 @@
     }
     function field(parent,label,value,multiline) {
       var wrapper=node('label',label),control=node(multiline?'textarea':'input');
-      control.value=value??'';if(multiline)control.rows=3;wrapper.appendChild(control);parent.appendChild(wrapper);return control;
+      control.value=value??'';if(multiline)control.rows=3;wrapper.appendChild(control);parent.appendChild(wrapper);
+      var help={
+        'Heading':'This is the heading visitors see above the block. Click the block header to collapse it while arranging content.',
+        'Question':'Enter one question here. Add another Quiz question block for each extra question.',
+        'Correct choice number':'Count choices from 1 at the top. Enter the number of the correct answer.',
+        'Choices, one per line':'Put each answer on a separate line, with 2 to 5 choices.',
+        'Answer explanation':'Explain why the correct answer is right. This appears after the learner checks the question.',
+        'One item per line':'Each line becomes a separate fact or key concept.',
+        'Model title':'Use a short, descriptive name for this model.',
+        'Model path or Sketchfab embed URL':'Use a GLB/GLTF file path for local models or the URL from the src attribute in Sketchfab embed code. The viewer source must match.',
+        'Thumbnail URL or project path':'This image appears before a local model loads. You can upload a replacement below.',
+        'Creator credit (optional)':'Credit the model creator and follow the model licence.',
+        'HTTPS address':'Paste a research page address beginning with https://.',
+        'Model notes':'Notes added here stay with this viewer. Use a Detailed notes block to place longer notes independently.',
+        'Fun fact':'Add a short, relevant fact to accompany the model.',
+        'Correct option (1 yes, 0 no)':'Set the correct choice to 1 and every other choice to 0.',
+        'Correct choice index (0 is the first option)':'For this existing quiz, count choices from 0. The first choice is 0, the second is 1.',
+        'Position':'Keep the coordinates from your annotation export so the marker stays attached to the model.'
+      }[label];
+      if(help)guide(parent,help,label);
+      return control;
     }
-    function guide(parent,text){
+    function guide(parent,text,label){
       var tip=node('details',undefined,'module-field-guide');
-      tip.append(node('summary','Guide'),node('p',text,'fine'));
-      parent.appendChild(tip);
+      var summary=node('summary','i');
+      summary.title=text;
+      summary.setAttribute('aria-label',label?'Help with '+label:'Content setup help');
+      tip.append(summary,node('p',text,'fine'));
+      parent.appendChild(tip);return tip;
     }
+    [
+      ['moduleBlockType','Choose the content to add, then click Add block. Drag its handle to set its order. Overview introduces the topic, Detailed notes holds longer explanations, and Quiz question adds one question.'],
+      ['moduleTarget','Choose the topic this lesson belongs to, or End of subject for a separate top-level topic.'],
+      ['modulePosition','Inside topic places this lesson within the selected topic. Before topic and After topic place it alongside the selected topic.'],
+      ['topicBadgeLabel','Use a short label such as Lab. It appears in the small badge beside your topic title.'],
+      ['topicBadgeIcon','Choose the symbol shown beside the short badge label.'],
+      ['lessonTitle','This is the topic or lesson name shown to learners and in the administrator topic picker.']
+    ].forEach(function(pair){
+      var control=$(pair[0]);
+      if(control){
+        var tip=guide(control.parentElement,pair[1],control.previousElementSibling?.textContent||pair[0]);
+        if(control.after)control.after(tip);
+      }
+    });
     function dirty(){edited({target:list});}
     function targetOptions(value) {
       target.replaceChildren();
@@ -422,39 +459,72 @@
         grip.title='Drag to reorder or use the Up and Down arrow keys';
         grip.setAttribute('aria-label','Reorder '+name);
         grip.setAttribute('aria-describedby','moduleReorderHelp');
-        var pointer=null,dropBefore=null,marker=null;
+        var pointer=null,dragY=0,lastY=0,movingDown=true,grabOffset=0,wasOpen=false,frame=0;
+        var animations=new Map();
         function moveBefore(sibling){
           if(sibling===card||sibling===card.nextElementSibling)return;
+          var rows=Array.from(stack.children);
+          var before=new Map(rows.map(function(row){return [row,row.getBoundingClientRect().top];}));
+          animations.forEach(function(animation){animation.cancel();});animations.clear();
           stack.insertBefore(card,sibling);
+          if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+            rows.forEach(function(row){
+              if(row===card||!row.animate)return;
+              var delta=before.get(row)-row.getBoundingClientRect().top;
+              if(delta)animations.set(row,row.animate([{transform:'translateY('+delta+'px)'},{transform:'translateY(0)'}],{duration:180,easing:'ease-out'}));
+            });
+          }
           onReorder();
         }
-        function clearDrop(){
-          marker?.classList.remove('module-stack-drop-before','module-stack-drop-after');
-          marker=null;
+        function updateDrag(){
+          if(pointer===null)return;
+          if(dragY!==lastY)movingDown=dragY>lastY;
+          var sibling=movingDown?card.nextElementSibling:card.previousElementSibling;
+          if(sibling){
+            var rect=sibling.getBoundingClientRect();
+            if((movingDown&&dragY>rect.top+rect.height/2)||(!movingDown&&dragY<rect.top+rect.height/2)){
+              moveBefore(movingDown?sibling.nextElementSibling:sibling);
+            }
+          }
+          lastY=dragY;
+          card.style.transform='';
+          var top=card.getBoundingClientRect().top;
+          card.style.transform='translateY('+(dragY-grabOffset-top)+'px)';
+        }
+        function scrollDrag(){
+          if(pointer===null)return;
+          var edge=72,height=window.innerHeight;
+          var amount=dragY<edge?-Math.ceil((edge-dragY)/5):dragY>height-edge?Math.ceil((dragY-height+edge)/5):0;
+          if(amount){window.scrollBy(0,Math.max(-18,Math.min(18,amount)));updateDrag();}
+          frame=window.requestAnimationFrame(scrollDrag);
+        }
+        function finishDrag(event){
+          if(event.pointerId!==pointer)return;
+          var captured=pointer;pointer=null;
+          window.cancelAnimationFrame(frame);
+          card.style.transform='';card.classList.remove('module-stack-dragging');
+          panel.hidden=!wasOpen;toggle.setAttribute('aria-expanded',String(wasOpen));
+          if(stack.hasPointerCapture(captured))stack.releasePointerCapture(captured);
+          grip.focus();
         }
         grip.addEventListener('pointerdown',function(event){
           if(event.button!==0||pointer!==null)return;
-          pointer=event.pointerId;
-          dropBefore=card.nextElementSibling;
-          grip.setPointerCapture(pointer);
+          event.preventDefault();
+          pointer=event.pointerId;dragY=lastY=event.clientY;
+          grabOffset=event.clientY-card.getBoundingClientRect().top;
+          wasOpen=!panel.hidden;panel.hidden=true;toggle.setAttribute('aria-expanded','false');
+          // Capture on the stack so reparenting the dragged row cannot interrupt the drag.
+          stack.setPointerCapture(pointer);
           card.classList.add('module-stack-dragging');
+          frame=window.requestAnimationFrame(scrollDrag);
         });
-        grip.addEventListener('pointermove',function(event){
+        stack.addEventListener('pointermove',function(event){
           if(event.pointerId!==pointer)return;
-          var siblings=Array.from(stack.children).filter(function(row){return row!==card;});
-          if(!siblings.length)return;
-          dropBefore=siblings.find(function(row){
-            var bounds=row.getBoundingClientRect();
-            return event.clientY<bounds.top+bounds.height/2;
-          })||null;
-          clearDrop();
-          marker=dropBefore||siblings[siblings.length-1];
-          marker.classList.add(dropBefore?'module-stack-drop-before':'module-stack-drop-after');
+          dragY=event.clientY;updateDrag();
         });
-        grip.addEventListener('pointerup',function(event){
-          if(event.pointerId===pointer){moveBefore(dropBefore);grip.focus();}
-        });
-        grip.addEventListener('lostpointercapture',function(){pointer=null;clearDrop();card.classList.remove('module-stack-dragging');});
+        stack.addEventListener('pointerup',finishDrag);
+        stack.addEventListener('pointercancel',finishDrag);
+        stack.addEventListener('lostpointercapture',finishDrag);
         grip.addEventListener('keydown',function(event){
           if(event.key==='ArrowUp'&&card.previousElementSibling){
             event.preventDefault();moveBefore(card.previousElementSibling);
@@ -465,7 +535,9 @@
         });
         header.appendChild(grip);
       }
-      header.appendChild(toggle);card.append(header,panel);
+      header.appendChild(toggle);
+      guide(header,'Expand this block to edit. Drag its handle past another block to reorder it, or focus the handle and press the Up or Down arrow key. Save the lesson to apply changes.',name);
+      card.append(header,panel);
       return {header,panel,toggle};
     }
     function add(block, expanded){

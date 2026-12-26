@@ -12,7 +12,7 @@ async function dashboard({login=false,authenticated=true,confirmAnswer=true}={})
   state.ads=[{id:'legacy-1',title:'Original ad',type:'image/jpeg',src:'assets/ads/ad-1.jpg',alt:'Advertisement',href:'',pages:['3dbio.html'],active:true,archived:false}];state.adSettings={enabled:true,interval:20,duration:5};
   const timers=new Map(),windowEvents={};let timerId=0;
   const local={getItem:()=> 'dark',setItem(){}};
-  const context={document:dom.document,Node:dom.Element,localStorage:local,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{replace:url=>redirected=url},crypto,URL,Blob,setTimeout:(fn,ms)=>{var id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),window:{addEventListener:(name,fn)=>windowEvents[name]=fn},confirm:()=>confirmAnswer,
+  const context={document:dom.document,Node:dom.Element,localStorage:local,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{replace:url=>redirected=url},crypto,URL,Blob,setTimeout:(fn,ms)=>{var id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),window:{requestAnimationFrame:()=>1,cancelAnimationFrame(){},innerHeight:800,scrollBy(){},addEventListener:(name,fn)=>windowEvents[name]=fn},confirm:()=>confirmAnswer,
     fetch:async(url,options)=>{const path=new URL(url,'https://soma.test').pathname.replace('/api/admin/',''),input=typeof options.body==='string'?JSON.parse(options.body):null;calls.push({path,options,input});let response={};if(state.pending)await state.pending;if(state.failPath===path||(state.failReadPath===path&&options.method==='GET'))return new Response(JSON.stringify({error:'Save rejected. Please try again.'}),{status:503});
       if(!authenticated)return new Response(JSON.stringify({error:'Administrator access is required.'}),{status:401});
       if(path==='login')response={token:'b'.repeat(64),expiresAt:Date.now()+3600000};
@@ -159,4 +159,42 @@ test('content search finds saved blocks across subjects and respects unsaved edi
   assert.equal(clean.$('lessonTitle').value,'Simple machines');
   assert.equal(clean.$('moduleBlocks').querySelector('.module-stack-panel').hidden,false);
   assert.equal(clean.$('moduleBlocks').querySelector('textarea').value,'Pulley systems trade force for distance.');
+});
+
+test('dragging a block reorders it before release and saves the visible order',async()=>{
+ const page=await dashboard();
+ page.state.lessons=[{key:'3dbio.html#custom-drag',id:'custom-drag',page:'3dbio.html',title:'Drag lesson',notes:[],published:true,
+   blocks:['First','Second','Third'].map(title=>({type:'notes',title,text:title+' notes'}))}];
+ // Supply pointer capture, stable row bounds, and animation frame scheduling.
+ const stack=page.$('moduleBlocks');
+ let captured=null;
+ stack.setPointerCapture=id=>{captured=id;};
+ stack.hasPointerCapture=id=>captured===id;
+ stack.releasePointerCapture=()=>{captured=null;};
+ stack.insertBefore=(card,sibling)=>{
+   card.remove();
+   const index=sibling?stack.children.indexOf(sibling):stack.children.length;
+   stack.children.splice(index,0,card);card.parentElement=stack;
+ };
+ page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();
+ const rows=[...stack.children];
+ rows.forEach(row=>{
+   Object.defineProperty(row,'previousElementSibling',{get:()=>stack.children[stack.children.indexOf(row)-1]||null});
+   Object.defineProperty(row,'nextElementSibling',{get:()=>stack.children[stack.children.indexOf(row)+1]||null});
+   row.getBoundingClientRect=()=>({top:stack.children.indexOf(row)*100,height:80});
+   row.querySelector('.module-stack-header').getBoundingClientRect=row.getBoundingClientRect;
+ });
+ const grip=rows[2].querySelector('.module-stack-grip');
+ page.emit(grip,'pointerdown',{button:0,pointerId:7,clientY:210});
+ page.emit(stack,'pointermove',{pointerId:7,clientY:110});
+ assert.equal(stack.children[1],rows[2]);
+ page.emit(stack,'pointermove',{pointerId:7,clientY:10});
+ assert.equal(stack.children[0],rows[2]);
+ page.emit(stack,'pointerup',{pointerId:7});
+ assert.equal(captured,null);
+ assert.equal(rows[2].classList.contains('module-stack-dragging'),false);
+ page.emit(page.$('lessonForm'),'submit');await page.settle();
+ const saved=page.calls.find(call=>call.path==='content'&&call.options.method==='PUT');
+ assert.deepEqual(saved.input.blocks.map(block=>block.title),['Third','First','Second']);
+ assert.ok(page.$('moduleBuilder').querySelector('.module-field-guide summary').getAttribute('aria-label'));
 });

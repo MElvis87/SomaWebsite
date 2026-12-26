@@ -22,7 +22,7 @@
         viewer.appendChild(hotspot);
       });
       container.appendChild(viewer);body.appendChild(container);
-      if(!customElements.get('soma-viewer')&&!document.querySelector('script[data-soma-viewer-loader]')){var script=element('script');script.src='assets/js/soma-viewer.js?v=module-stack-1';script.dataset.somaViewerLoader='true';document.head.appendChild(script);}
+      if(!customElements.get('soma-viewer')&&!document.querySelector('script[data-soma-viewer-loader]')){var script=element('script');script.src='assets/js/soma-viewer.js?v=inspection-1';script.dataset.somaViewerLoader='true';document.head.appendChild(script);}
     }
   }
   function renderQuiz(block,key) {
