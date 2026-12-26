@@ -63,3 +63,12 @@ test('a saved topic can contain another module and hidden topics hide their chil
  assert.throws(()=>validateLesson({...topic,placement:{mode:'inside',target:child.id}},[child]),/placement chain/);
  assert.equal(searchLessons({q:'Laboratory Test Tube'},[{...topic,published:false},child]).results.some(item=>item.url.includes(child.id)),false);
 });
+
+test('single viewer placement persists independently of comparison and grid layouts',()=>{
+ for(const viewerPlacement of ['below','centered','beside','beside-left']){
+   const lesson=validateLesson({...base,blocks:[{type:'model',title:'Viewer',models:[model],viewerPlacement}]});
+   assert.equal(lesson.blocks[0].viewerPlacement,viewerPlacement);
+ }
+ assert.throws(()=>validateLesson({...base,blocks:[{type:'model',title:'Viewer',models:[model],viewerPlacement:'invalid'}]}),/placement/);
+ assert.throws(()=>validateLesson({...base,blocks:[{type:'comparison',title:'Compare',models:[model,model],viewerPlacement:'beside'}]}),/placement/);
+});

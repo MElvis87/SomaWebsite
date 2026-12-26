@@ -501,10 +501,21 @@
         answer.type='number';answer.min='1';answer.max='5';
         card.readModuleBlock=function(){return {type:'quiz',title:title.value,choices:choices.value.split(/\r?\n/).map(function(value){return value.trim();}).filter(Boolean),answer:Number(answer.value)-1,explanation:explanation.value};};
       }else{
+        var viewerPlacement;
+        if(block.type==='model'){
+          var placementLabel=node('label','Viewer placement');
+          viewerPlacement=node('select');
+          [['below','Below notes · full width'],['centered','Below notes · centered, medium width'],['beside','Beside notes · viewer on the right'],['beside-left','Beside notes · viewer on the left']].forEach(function(pair){
+            var option=node('option',pair[1]);option.value=pair[0];viewerPlacement.appendChild(option);
+          });
+          viewerPlacement.value=block.viewerPlacement||'below';
+          placementLabel.appendChild(viewerPlacement);panel.appendChild(placementLabel);
+          guide(panel,'For either Beside notes option, place this viewer block immediately after a Detailed notes or Overview block. On smaller screens the viewer stacks below the notes. With no preceding notes block, it uses the full width. Centered gives the viewer a medium width below the content.');
+        }
         var models=node('div');panel.appendChild(models);
         (block.models||Array.from({length:block.type==='model'?1:2},function(){return {};})).forEach(function(entry){modelField(models,entry,block.type==='grid');});
         if(block.type==='grid')panel.appendChild(button('Add viewer',function(){if(models.children.length<6){modelField(models,{},true);dirty();}}));
-        card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();}),replaceOriginal:block.replaceOriginal};};
+        card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();}),...(viewerPlacement?{viewerPlacement:viewerPlacement.value}:{}),replaceOriginal:block.replaceOriginal};};
       }
       list.appendChild(card);return card;
     }

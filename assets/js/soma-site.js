@@ -41,6 +41,7 @@
     form.setAttribute('aria-label',block.title);form.append(question,check,reset,status);return form;
   }
   function renderBlocks(lesson, body) {
+    var previousSection;
     lesson.blocks.forEach(function(block, index) {
       var section=element('section',undefined,'soma-note-card soma-module-block');
       section.id=lesson.id+'-section-'+index;
@@ -75,7 +76,17 @@
         });
         section.appendChild(grid);
       }
-      body.appendChild(section);
+      var previousBlock=lesson.blocks[index-1];
+      if(block.type==='model'&&['beside','beside-left'].includes(block.viewerPlacement)&&previousSection&&
+        ['notes','overview'].includes(previousBlock?.type)&&previousSection.parentElement===body){
+        var row=element('div',undefined,'soma-module-notes-viewer'+(block.viewerPlacement==='beside-left'?' soma-module-viewer-left':''));
+        previousSection.remove();
+        row.append(previousSection,section);body.appendChild(row);
+      }else{
+        if(block.type==='model'&&block.viewerPlacement==='centered')section.classList.add('soma-module-viewer-centered');
+        body.appendChild(section);
+      }
+      previousSection=section;
     });
   }
   function placeNewLesson(item, accordion, placement) {

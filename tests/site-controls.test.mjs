@@ -97,3 +97,23 @@ test('converted notes and viewer blocks replace their original content without d
   assert.equal(body.querySelector('soma-viewer').getAttribute('poster'),'assets/images/cell.webp');
   assert.match(body.querySelector('.soma-module-block').textContent,/Detailed notes.*Updated study notes/);
 });
+
+test('side placement groups the preceding notes and retains comparison viewers',async()=>{
+ const model={title:'Test model',src:'assets/3dmodels/Example.glb'};
+ const page=await site({settings:{},lessons:[{
+   id:'custom-layout',published:true,title:'Layout',notes:[],blocks:[
+     {type:'notes',title:'Detailed notes',text:'Model explanation.'},
+     {type:'model',title:'Explore',models:[model],viewerPlacement:'beside-left'},
+     {type:'comparison',title:'Compare',models:[model,model]},
+     {type:'model',title:'Centered',models:[model],viewerPlacement:'centered'}
+   ]
+ }]});
+ const body=page.document.getElementById('custom-layout').querySelector('.accordion-body');
+ const row=body.querySelector('.soma-module-notes-viewer');
+ assert.ok(row.classList.contains('soma-module-viewer-left'));
+ assert.equal(row.children.length,2);
+ assert.match(row.children[0].textContent,/Detailed notes/);
+ assert.ok(row.children[1].querySelector('soma-viewer'));
+ assert.equal(body.querySelector('.soma-module-comparison').children.length,2);
+ assert.ok(body.querySelector('.soma-module-viewer-centered'));
+});

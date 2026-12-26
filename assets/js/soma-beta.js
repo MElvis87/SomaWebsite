@@ -3,7 +3,37 @@
  function make(tag,text,cls){var n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
  function iconButton(button,label,path){button.textContent='';button.setAttribute('aria-label',label);button.title=label;button.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+path+'</svg>';}
  function read(key){try{return localStorage.getItem(key);}catch{return null;}}function save(key,value){try{localStorage.setItem(key,value);}catch{}}
- var banner=make('aside',undefined,'soma-beta-notice');banner.setAttribute('aria-label','Public beta');var copy=make('span','Public beta · Explore Soma and tell us what to improve. Payments are simulated.');var start=make('button','Take a tour'),dismiss=make('button','×');start.type=dismiss.type='button';dismiss.setAttribute('aria-label','Dismiss public beta notice');banner.append(copy,start,dismiss);banner.hidden=read('somaBetaNoticeV1')==='dismissed';document.body.prepend(banner);dismiss.addEventListener('click',function(){banner.hidden=true;save('somaBetaNoticeV1','dismissed');});
+ var banner=make('dialog',undefined,'soma-beta-notice');
+ var noticeTitle=make('h2','Welcome to Soma’s public beta');
+ noticeTitle.id='somaBetaNoticeTitle';
+ var copy=make('p','Explore 3D models, study notes and quizzes. Soma is still growing, and your feedback helps shape what comes next.');
+ copy.id='somaBetaNoticeDescription';
+ var paymentNote=make('p','Payments are currently simulated.','soma-beta-payment-note');
+ var start=make('button','Take a tour'),dismiss=make('button','×','soma-beta-notice-close'),continueButton=make('button','Start exploring');
+ start.type=dismiss.type=continueButton.type='button';
+ dismiss.setAttribute('aria-label','Dismiss public beta notice');
+ var noticeActions=make('div',undefined,'soma-beta-notice-actions');
+ noticeActions.append(continueButton,start);
+ banner.setAttribute('aria-labelledby',noticeTitle.id);
+ banner.setAttribute('aria-describedby',copy.id);
+ banner.append(dismiss,noticeTitle,copy,paymentNote,noticeActions);
+ banner.hidden=true;document.body.appendChild(banner);
+ var noticeOpener,noticeSeen=false;
+ function closeNotice(restoreFocus){
+  banner.close();banner.hidden=true;
+  if(restoreFocus&&noticeOpener?.isConnected)noticeOpener.focus();
+ }
+ dismiss.addEventListener('click',function(){closeNotice(true);});
+ continueButton.addEventListener('click',function(){closeNotice(true);});
+ banner.addEventListener('cancel',function(event){event.preventDefault();closeNotice(true);});
+ function firstEntryNotice(){
+  if(noticeSeen||read('somaBetaNoticeV2')==='seen'||read('somaBetaNoticeV1')==='dismissed')return;
+  if(document.querySelector('dialog[open]'))return;
+  noticeOpener=document.activeElement;
+  noticeSeen=true;banner.hidden=false;banner.showModal();
+  save('somaBetaNoticeV2','seen');save('somaBetaNoticeV1','dismissed');
+  continueButton.focus();
+ }
  async function revealTourAnchor(){
   var id=(location.hash||'').slice(1);if(!['heart-model','heart-quiz'].includes(id))return;
   var target=document.getElementById(id);if(!target||!window.bootstrap?.Collapse)return;
@@ -38,6 +68,8 @@
  document.addEventListener('keydown',function(event){if(event.key==='Escape'&&drawer.dataset.open==='true'){event.preventDefault();drawerOpen(false,true);}});
  var steps=[['Welcome to Soma','Explore complex ideas through 3D models, detailed notes and quizzes. You can browse subjects without an account.','index.html#explore-subjects','Browse subjects'],['Explore a subject','Open a topic accordion to reveal notes. Some topics have model placeholders while our library grows.','3dbio.html','Explore Biology'],['Try a 3D perspective','Start an available model, drag to rotate and scroll or pinch to zoom. Model controls and availability vary by viewer.','3dbio.html#heart-model','Explore the human heart in 3D'],['Check your understanding','Look for topic quizzes, try the mini-game, or ask Soma Guide a learning question. AI replies can be mistaken, so check important facts.','3dbio.html#heart-quiz','Try the heart quiz'],['Make Soma yours','Sign in to save account preferences, choose your theme and explore the temporary Premium experience. Use Feedback anytime to report a bug or share an idea. Payments are currently sandbox simulations.','signinup.html','Sign in or register']];
  function showStep(index,trigger){show('Your Soma tour · '+(index+1)+' of '+steps.length,trigger||opener);var step=steps[index];content.append(make('h3',step[0]),make('p',step[1]));if(step[2]){var link=make('a',step[3]);link.href=step[2];link.addEventListener('click',function(event){if(location.pathname.split('/').pop().replace(/\.html$/,'')==='3dbio'&&step[2].startsWith('3dbio.html#')){event.preventDefault();hide();var hash='#'+step[2].split('#')[1];if(location.hash===hash)revealTourAnchor();else location.hash=hash;}});content.appendChild(link);}if(index){var back=make('button','Back');back.type='button';back.addEventListener('click',function(){showStep(index-1);});footer.appendChild(back);}var next=make('button',index===steps.length-1?'Finish tour':'Next');next.type='button';next.addEventListener('click',function(){if(index===steps.length-1){save('somaWelcomeTourV1','complete');hide();}else showStep(index+1);});footer.appendChild(next);}
- start.addEventListener('click',function(){showStep(0,start);});tour.addEventListener('click',function(){showStep(0,tour);});
+ start.addEventListener('click',function(){closeNotice(false);showStep(0,drawerToggle);});tour.addEventListener('click',function(){showStep(0,tour);});
  launcher.addEventListener('click',function(){show('Help improve Soma',launcher);var form=make('form'),intro=make('p','Report a bug, suggest an idea or tell us about your experience. Avoid passwords and sensitive personal information.'),category=make('select'),message=make('textarea'),email=make('input'),status=make('p'),submit=make('button','Send feedback');category.id='somaFeedbackCategory';message.id='somaFeedbackMessage';email.id='somaFeedbackEmail';message.required=true;message.minLength=10;message.maxLength=3000;message.rows=5;email.type='email';email.maxLength=254;email.autocomplete='email';submit.type='submit';status.setAttribute('role','status');status.setAttribute('aria-live','polite');[['experience','My experience'],['bug','Report a bug'],['idea','Suggest an idea']].forEach(function(pair){var option=make('option',pair[1]);option.value=pair[0];category.appendChild(option);});function field(text,id,input){var label=make('label',text);label.htmlFor=id;form.append(label,input);}form.appendChild(intro);field('Category',category.id,category);field('Your feedback (10–3,000 characters)',message.id,message);field('Email (optional, if you would like a reply)',email.id,email);var privacy=make('a','How we handle your information');privacy.href='privacy.html';form.append(privacy,status,submit);content.appendChild(form);message.focus();form.addEventListener('submit',async function(event){event.preventDefault();if(submit.disabled)return;submit.disabled=true;status.textContent='Sending…';try{var page=location.pathname.split('/').pop()||'index';var response=await fetch('/api/site/feedback',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:category.value,message:message.value,email:email.value,page:page}),signal:AbortSignal.timeout(12000)});var result=await response.json().catch(function(){return {};});if(!response.ok)throw Error(result.error||'Could not send feedback. Please try again.');form.reset();status.textContent='Thank you! Your feedback has been saved for the Soma team.';}catch(error){status.textContent=error.name==='TimeoutError'?'The request timed out. Please try again later.':error.message;}finally{submit.disabled=false;}});});
+ if(document.readyState==='complete')firstEntryNotice();else window.addEventListener('load',firstEntryNotice,{once:true});
+ document.addEventListener('close',firstEntryNotice,true);
 }());
