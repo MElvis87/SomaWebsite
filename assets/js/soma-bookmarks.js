@@ -8,7 +8,7 @@
  var list=document.createElement('ul');panel.append(title,close,status,list);document.body.appendChild(panel);
  var launcher=document.createElement('button');launcher.type='button';launcher.className='soma-bookmarks-launch';launcher.hidden=true;launcher.title='My bookmarks';launcher.setAttribute('aria-label','Open my bookmarks');launcher.setAttribute('aria-haspopup','dialog');launcher.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
  var nav=document.querySelector('.navbar .theme-toggle');if(nav)nav.insertAdjacentElement('afterend',launcher);
- launcher.addEventListener('click',function(){if(userId&&!panel.open)panel.showModal();});
+ launcher.addEventListener('click',function(){if(userId&&!panel.open){if(typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('soma:floating-open',{detail:{panel:'bookmarks'}}));panel.showModal();}});
  panel.addEventListener('click',function(e){if(e.target===panel){var r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});
  panel.addEventListener('close',function(){if(!launcher.hidden)launcher.focus();});
  function render(){

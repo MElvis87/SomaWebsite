@@ -97,6 +97,7 @@
   }
 
   function showBar(focusInput) {
+    if(typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('soma:floating-open',{detail:{panel:'search'}}));
     if (!state.bar) return;
     var navbar=document.querySelector('.navbar');
     if(navbar&&!document.body.classList.contains('soma-finder-active')){
@@ -286,6 +287,7 @@
   }
 
   function clearSearch(keepOpen) {
+    window.clearTimeout(state.scrollTimer);
     window.clearTimeout(state.pendingTimer);
     clearHighlights();
     state.query = "";

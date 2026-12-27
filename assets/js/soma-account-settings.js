@@ -385,6 +385,7 @@
 
   function openModal(event) {
     if (event) event.preventDefault();
+    if(typeof CustomEvent!=='undefined')window.dispatchEvent(new CustomEvent('soma:floating-open',{detail:{panel:'account'}}));
     var dialog = createModal();
     var gameToggle = dialog.querySelector('#somaAccountMiniGame');
     if (gameToggle) gameToggle.checked = activeSettings().miniGameEnabled !== false;
