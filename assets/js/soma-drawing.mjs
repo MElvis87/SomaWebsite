@@ -73,10 +73,31 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   depthLabel.textContent='Plane depth - nearer / farther';
   depth.type='range';depth.min='-100';depth.max='100';depth.value='0';depth.setAttribute('aria-label','Drawing plane depth');
   depthLabel.appendChild(depth);controls.appendChild(depthLabel);depthLabel.hidden=true;depthLabel.style.gridColumn='1 / -1';
-  const planeHelp=document.createElement('p');planeHelp.textContent='Choose an angle, select 3D plane, then Draw. The dashed square shows the drawing plane. Adjust depth to place it nearer or farther. Strokes stay at their original depth when the slider changes.';
+  const depthGuide=document.createElement('div');depthGuide.className='sv-plane-depth-guide';depthGuide.hidden=true;
+  depthGuide.style.gridColumn='1 / -1';
+  const depthCaption=document.createElement('output');depthCaption.setAttribute('aria-live','polite');
+  const diagram=document.createElement('div');diagram.className='sv-depth-diagram';diagram.setAttribute('aria-hidden','true');
+  const modelZone=document.createElement('span');modelZone.className='sv-depth-model';modelZone.textContent='Model';
+  const marker=document.createElement('span');marker.className='sv-depth-marker';
+  diagram.append(modelZone,marker);
+  const legend=document.createElement('div');legend.className='sv-depth-legend';
+  for(const text of ['Near you','Side view','Farther away']){const span=document.createElement('span');span.textContent=text;legend.appendChild(span);}
+  const presets=document.createElement('div');presets.className='sv-depth-presets';
+  function showDepth(){
+    const value=Number(depth.value);
+    marker.style.left=(50-value*.45)+'%';
+    depthCaption.textContent=value===0?'Plane through model centre':Math.abs(value)+'% of model size '+(value>0?'toward you':'away from you');
+  }
+  for(const [value,text] of [[50,'Near'],[0,'Centre'],[-50,'Far']]){
+    const preset=document.createElement('button');preset.type='button';preset.textContent=text;
+    preset.addEventListener('click',()=>{depth.value=String(value);finish();makePlane();showDepth();redraw();});
+    presets.appendChild(preset);
+  }
+  depthGuide.append(depthCaption,diagram,legend,presets);controls.appendChild(depthGuide);showDepth();
+  const planeHelp=document.createElement('p');planeHelp.textContent='Choose an angle, select 3D plane, then Draw. The dashed square shows the drawing plane. The side-view indicator shows depth relative to the model centre; it is a schematic guide, not an exact cross-section. Adjust depth to place it nearer or farther. Strokes stay at their original depth when the slider changes.';
   planeHelp.hidden=true;panel.appendChild(planeHelp);
-  space.addEventListener('change',()=>{finish();depthLabel.hidden=planeHelp.hidden=space.value!=='plane';if(space.value==='plane')makePlane();redraw();});
-  depth.addEventListener('input',()=>{finish();makePlane();redraw();});
+  space.addEventListener('change',()=>{finish();depthGuide.hidden=depthLabel.hidden=planeHelp.hidden=space.value!=='plane';if(space.value==='plane')makePlane();redraw();});
+  depth.addEventListener('input',()=>{finish();makePlane();showDepth();redraw();});
   const tool=select('Tool',[['pen','Pen'],['eraser','Eraser']]);
   const color=select('Colour',[['#ef4444','Red'],['#facc15','Yellow'],['#22d3ee','Cyan'],['#4ade80','Green'],['#ffffff','White'],['#111827','Black']]);
   const widthLabel=document.createElement('label'),width=document.createElement('input');
@@ -157,9 +178,9 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
         return project([0,0,localPoint(world)]);
       });
       if(corners.every(Boolean)){
-        context.save();context.globalCompositeOperation='source-over';context.strokeStyle='#22d3ee';context.lineWidth=1.5;context.setLineDash([6,5]);context.beginPath();
+        context.save();context.globalCompositeOperation='source-over';context.strokeStyle='#22d3ee';context.fillStyle='rgba(34,211,238,0.08)';context.lineWidth=1.5;context.setLineDash([6,5]);context.beginPath();
         corners.forEach((p,i)=>{context[i?'lineTo':'moveTo'](p[0]*canvas.width,p[1]*canvas.height);});
-        context.closePath();context.stroke();context.restore();
+        context.closePath();context.fill();context.stroke();context.restore();
       }
     }
   }
