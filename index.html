@@ -2805,9 +2805,9 @@ model-viewer.hero-lottie-animation {
     box-shadow: 0 0 0 4px rgba(28, 170, 217, 0.4), 0 4px 14px rgba(0, 0, 0, 0.4);
     animation: none;
 }
-/* Facing away from the camera: fade out like Sketchfab */
-.Hotspot:not([data-visible]) { opacity: 0.3; pointer-events: none; animation: none; }
-.Hotspot:not([data-visible]) .Hotspot-tip { display: none; }
+/* Rear-facing markers remain interactive and brighten when selected. */
+.Hotspot:not([data-visible]) { opacity: .72; pointer-events: auto; animation: none; }
+.Hotspot:not([data-visible]):is(:hover,:focus-visible,.active) { opacity: 1; }
 
 /* Tooltip (shown when a marker is clicked) */
 .Hotspot-tip {
