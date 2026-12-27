@@ -15,20 +15,26 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   const sceneKey=Object.getOwnPropertySymbols(viewer).find(key=>key.description==='scene');
   const scene=sceneKey&&viewer[sceneKey];
   const surfaceSupported=!!(viewer.positionAndNormalFromPoint&&scene?.target?.localToWorld&&scene?.getCamera);
-  let surfaceFrame=0,lastFrame=0,lastSample=0;
+  let surfaceFrame=0,lastSample=0;
+  let previousView='';
+  const projectionVector=surfaceSupported?scene.target.position.clone():null;
   function project(point){
     if(!point[2])return point;
-    const v=scene.target.position.clone().set(...point[2]);
+    const v=projectionVector.set(...point[2]);
     scene.target.localToWorld(v);v.project(scene.getCamera());
     return v.z>1||v.z< -1?null:[(v.x+1)/2,(1-v.y)/2];
   }
   function animateSurface(time){
     if(disposed)return;
-    if(time-lastFrame>40&&strokes.some(stroke=>stroke.surface)){
+    scene?.target?.updateWorldMatrix?.(true,false);
+    const camera=scene?.getCamera?.();
+    camera?.updateMatrixWorld?.();
+    const view=surfaceSupported?[...(scene.target.matrixWorld?.elements||[]),...(camera?.matrixWorldInverse?.elements||[]),...(camera?.projectionMatrix?.elements||[])].join(','):'';
+    if((view!==previousView||active)&&strokes.some(stroke=>stroke.surface)){
       try{redraw();}catch{space.value='screen';
         for(const stroke of strokes){stroke.surface=false;for(const point of stroke.points||[])point.length=2;}
         surfaceFrame=0;notify('Surface rendering stopped safely. Marks are now screen overlays.');return;}
-      lastFrame=time;
+      previousView=view;
     }
     surfaceFrame=requestAnimationFrame(animateSurface);
   }
@@ -51,6 +57,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     wrapper.appendChild(input);controls.appendChild(wrapper);return input;
   }
   const space=select('Drawing space',[['screen','Screen overlay'],...(surfaceSupported?[['surface','3D surface · fixed strokes']]:[])]);
+  space.parentElement.style.gridColumn='1 / -1';
   space.addEventListener('change',()=>{finish();});
   const tool=select('Tool',[['pen','Pen'],['eraser','Eraser']]);
   const color=select('Colour',[['#ef4444','Red'],['#facc15','Yellow'],['#22d3ee','Cyan'],['#4ade80','Green'],['#ffffff','White'],['#111827','Black']]);
@@ -160,7 +167,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     event.preventDefault();canvas.setPointerCapture(event.pointerId);
     const stroke={erase:tool.value==='eraser',color:color.value,width:Number(width.value)*(tool.value==='eraser'?2:1)/canvas.getBoundingClientRect().width,surface:space.value==='surface',points:[first]};
     strokes.push(stroke);pointCount++;
-    if(stroke.surface&&!surfaceFrame)surfaceFrame=requestAnimationFrame(animateSurface);
+    if(stroke.surface&&!surfaceFrame){previousView='';surfaceFrame=requestAnimationFrame(animateSurface);}
     active={id:event.pointerId,stroke};drawStroke(stroke);update();
   });
   canvas.addEventListener('pointermove',event=>{
