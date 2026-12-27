@@ -67,3 +67,22 @@ h3{font-size:1.08rem;line-height:1.5;margin:26px 0 8px}
   .manual-header { display:none; }
   .manual-layout { padding:0; }
 }
+
+@media(max-width:800px) {
+  .manual-sidebar {
+    position:sticky;
+    top:96px;
+    z-index:8;
+    max-height:min(48dvh,360px);
+    overflow:auto;
+    padding:12px 16px;
+    box-shadow:var(--shadow);
+  }
+  .manual-sidebar > label { display:block; }
+  .manual-sidebar > input { position:relative; }
+  .manual-sidebar nav { max-height:160px;overflow:auto;overscroll-behavior:contain; }
+  html { scroll-padding-top:calc(96px + min(48dvh,360px) + 16px); }
+}
+@media print { .manual-sidebar { display:none; } }
+
+@media(max-width:800px){.manual-layout{display:block}.manual-sidebar{margin-bottom:16px}}
