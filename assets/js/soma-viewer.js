@@ -378,7 +378,7 @@
       t.textContent = this._name;
       this._hint = document.createElement("span");
       this._hint.className = "sv-hint";
-      this._hint.textContent = "Use Present beside a subject topic for classroom teaching; Escape exits presentation. Drag to rotate · scroll or pinch to zoom" + (this._notes.length ? " · tap the numbers" : "");
+      this._hint.textContent = "If loading fails, use Try again or Return to preview. Use Present beside a subject topic for classroom teaching; Escape exits presentation. Drag to rotate · scroll or pinch to zoom" + (this._notes.length ? " · tap the numbers" : "");
       var tools = document.createElement("div");
       tools.className = "sv-tools";
       var mk = function (name, label, onclick, pressed, key) {
@@ -810,6 +810,7 @@
       if (this._progress) this._progress.remove();
       this.querySelectorAll(".sv-error").forEach(function (n) { n.remove(); });
       var e = document.createElement("div");
+      window.SomaDiagnostics?.report("viewer_failure");
       e.className = "sv-error";
       e.innerHTML = "<span>Sorry, the 3D model could not be loaded.</span>";
       var r = document.createElement("button");
@@ -817,6 +818,7 @@
       r.textContent = "Try again";
       r.addEventListener("click", function () { self._release(); self._activate(); });
       e.appendChild(r);
+      var back=document.createElement("button");back.type="button";back.textContent="Return to preview";back.addEventListener("click",function(){self._release();});e.appendChild(back);
       this.appendChild(e);
     }
 

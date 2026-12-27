@@ -85,6 +85,9 @@
    if(section.dataset.authorSection&&!section.id)section.id='bookmark-'+section.dataset.authorSection;
    if(!section.id){var field=section.querySelector('[data-author-key]');if(field)section.id='bookmark-'+field.dataset.authorKey;}
    if(!section.id)return;
+   // Keep the wrapper anchor for previously saved links, but never insert a
+   // button as a grid/flex layout cell when its cards have their own controls.
+   if(section.matches('.learn-block')||section.querySelector('.lb-sec,.soma-module-block,.soma-source-card,.soma-source-study,.soma-source-reference'))return;
    var topic=section.closest('.accordion-item'),label=topic?.querySelector('.accordion-header .accordion-button');
    var name=(label?.textContent.trim()||'Topic')+' / '+(heading?.textContent.trim()||viewer?.getAttribute('title')||'Quiz');
    addBookmark(section,page+'.html#'+section.id,name.replace(/\s+/g,' '));

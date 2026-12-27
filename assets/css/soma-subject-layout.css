@@ -88,3 +88,10 @@ body.soma-subject #topicsAccordion .soma-managed-topic > .accordion-header {
   .soma-module-viewer-left > :first-child { grid-column:2; grid-row:1; }
   .soma-module-viewer-left > :last-child { grid-column:1; grid-row:1; }
 }
+
+/* Layout containers never allocate a grid cell to a saving control. */
+body.soma-subject #topicsAccordion :is(.learn-block,.soma-module-notes-viewer,.soma-module-model-grid,.soma-source-grid,.model-grid) { min-width:0; }
+body.soma-subject #topicsAccordion :is(.learn-block,.soma-module-notes-viewer,.soma-module-model-grid,.soma-source-grid,.model-grid)>* { min-width:0; max-width:100%; }
+body.soma-subject #topicsAccordion :is(.lb-sec,.soma-module-block,.soma-source-study,.soma-source-reference) { display:flow-root; overflow-wrap:anywhere; }
+body.soma-subject #topicsAccordion .learn-block { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:767.98px){body.soma-subject #topicsAccordion .learn-block{grid-template-columns:minmax(0,1fr)}}

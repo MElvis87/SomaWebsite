@@ -1,3 +1,4 @@
+import {responseSignal,diagnosticResponse,reportFailure} from '../../lib/soma-monitoring.mjs';
 import {uploadModuleAsset,moduleAsset} from '../../lib/soma-module-assets.mjs';
 import {readJsonBody as body} from '../../lib/soma-request-body.mjs';
 import {submitFeedback} from '../../lib/soma-feedback.mjs';
@@ -218,7 +219,7 @@ async function handleRequest(context) {
         authorization:request.headers.get('authorization')||'',store:await d1AdminStore(env.DB),secret:env.SESSION_SECRET,adStorageReady:!!env.AVATARS,
         verifySecondFactor:async(id,code)=>verifyAdminFactor(await securityStore(env.DB),id,code,env.MFA_ENCRYPTION_KEY||env.SESSION_SECRET),
         verifyPassword:async(account,password)=>equalValues(await passwordHash(password,account.password_salt),account.password_hash)}),200,{'cache-control':'no-store'});}
-      catch(error){if(!error.status)console.error('Soma administrator failure',path,error,context.requestId);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
+      catch(error){if(!error.status)reportFailure('backend_failure',context.requestId);return json({error:error.status?error.message:'The administrator service is unavailable.'},error.status||503,{'cache-control':'no-store'});}
     }
     if(path.startsWith('site/')){
       if(path.startsWith('site/module-assets/')&&['GET','HEAD'].includes(method))return moduleAsset(path.slice('site/module-assets/'.length),request,env.AVATARS);
@@ -228,7 +229,7 @@ async function handleRequest(context) {
         userId:reader?.id||null,user:reader,
         input:method==='GET'?Object.fromEntries(new URL(request.url).searchParams):await body(request),
         store:await d1AdminStore(env.DB),clientKey:await digest(env.SESSION_SECRET+'|usage|'+(request.headers.get('cf-connecting-ip')||'local'))}),200,{'cache-control':'no-store'});}
-      catch(error){if(!error.status)console.error('Soma site controls failure',path,error,context.requestId);return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
+      catch(error){if(!error.status)reportFailure('backend_failure',context.requestId);return json({error:error.status?error.message:'Site controls are unavailable.'},error.status||503);}
     }
     if (path === "health" && method === "GET") {
       await env.DB.prepare("SELECT 1").first();
@@ -512,13 +513,14 @@ async function handleRequest(context) {
 
     return json({ error: "API route not found." }, 404);
   } catch (error) {
-    if(!error.status)console.error("Soma API error",context.requestId,error);
+    if(!error.status)reportFailure('backend_failure',context.requestId);
     return json({ error: error.status?error.message:"The account service is temporarily unavailable." }, error.status||500);
   }
 }
 
 export async function onRequest(context){
  const requestId=crypto.randomUUID();
- try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!/^\/api\/site\/(?:ad-media|module-assets)\//.test(new URL(context.request.url).pathname))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}
- catch(error){if(error.status===413)return json({error:'Request is too large.',requestId},413,{'X-Request-ID':requestId,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});console.error('Soma unhandled request',requestId,error);return json({error:'The service is temporarily unavailable.',requestId},500,{'X-Request-ID':requestId,'Cache-Control':'no-store'});}
+ if(new URL(context.request.url).pathname==='/api/site/diagnostics')return diagnosticResponse(context.request);
+ try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});responseSignal(new URL(context.request.url).pathname,response.status,requestId);const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!/^\/api\/site\/(?:ad-media|module-assets)\//.test(new URL(context.request.url).pathname))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}
+ catch(error){if(error.status===413)reportFailure('security_rejection',requestId,413);if(error.status===413)return json({error:'Request is too large.',requestId},413,{'X-Request-ID':requestId,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});reportFailure('backend_failure',context.requestId);return json({error:'The service is temporarily unavailable.',requestId},500,{'X-Request-ID':requestId,'Cache-Control':'no-store'});}
 }

@@ -184,7 +184,7 @@ function authRequired(req, res, next) {
 }
 
 app.disable('x-powered-by');
-app.use((req,res,next)=>{const id=crypto.randomUUID();req.requestId=id;res.setHeader('X-Request-ID',id);next();});
+app.use((req,res,next)=>{const id=crypto.randomUUID();req.requestId=id;res.setHeader('X-Request-ID',id);res.on('finish',()=>{import('./lib/soma-monitoring.mjs').then(m=>m.responseSignal(req.path,res.statusCode,id)).catch(()=>{});});next();});
 app.use(corsForLocalDevelopment);
 app.use(['/api/admin/ads/upload','/api/admin/content/upload'],express.raw({type:()=>true,limit:'10mb'}));
 app.use(express.json({ limit: "2mb" }));
@@ -237,7 +237,7 @@ app.use('/api/admin',async(req,res)=>{
       verifyPassword:(account,password)=>checkPassword(password,account)}));
   }catch(error){res.status(error.status||503).json({error:error.status?error.message:'The administrator service is unavailable.'});}
 });
-app.post('/api/site/feedback',async(req,res)=>{try{requireConfig();const {submitFeedback}=await import('./lib/soma-feedback.mjs'),{mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');res.json(await submitFeedback({input:req.body,store:await adminStore(),limits:mongoSecurityStore(client().db(DB_NAME),ObjectId),ip:req.ip,secret:JWT_SECRET}));}catch(error){if(!error.status)console.error('Soma feedback failure',req.requestId,error);res.status(error.status||503).json({error:error.status?error.message:'Feedback could not be saved. Please try again.',requestId:req.requestId});}});
+app.post('/api/site/feedback',async(req,res)=>{try{requireConfig();const {submitFeedback}=await import('./lib/soma-feedback.mjs'),{mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs');res.json(await submitFeedback({input:req.body,store:await adminStore(),limits:mongoSecurityStore(client().db(DB_NAME),ObjectId),ip:req.ip,secret:JWT_SECRET}));}catch(error){if(!error.status)console.warn(JSON.stringify({service:'soma',event:'backend_failure',reference:req.requestId}));res.status(error.status||503).json({error:error.status?error.message:'Feedback could not be saved. Please try again.',requestId:req.requestId});}});
 app.use('/api/security',authOptional,async(req,res)=>{
  try{
  const {mongoSecurityStore}=await import('./lib/soma-security-mongo.mjs'),{identityRequest}=await import('./lib/soma-identity.mjs'),{mfaRequest}=await import('./lib/soma-mfa.mjs');
@@ -246,9 +246,10 @@ app.use('/api/security',authOptional,async(req,res)=>{
  const revokeAdmin=async id=>(await adminStore()).revokeUserSessions(id);
  if(route.startsWith('mfa/'))return res.json(await mfaRequest({path:route.slice(4),input,user,store,secret:process.env.MFA_ENCRYPTION_KEY||JWT_SECRET,revokeAdmin,checkPassword:async(id,password)=>{const row=await users.findOne({_id:new ObjectId(id),status:'active'});return !!row&&await checkPassword(password,row);}}));
  res.json(await identityRequest({path:route,input,user,store,env:process.env,defer:task=>task.catch(()=>{}),ip:req.ip,findUser:async email=>{const row=await users.findOne({email});return row?{id:String(row._id),email:row.email,status:row.status}:null;},revokeAdmin,setPassword:async(id,password)=>users.updateOne({_id:new ObjectId(id)},{$set:{passwordHash:await newPasswordHash(password),passwordScheme:"bcrypt-sha256-v1",updatedAt:new Date()}})}));
- }catch(error){if(!error.status)console.error('Soma account security failure',req.requestId,error);res.status(error.status||503).json({error:error.status?error.message:'Account security is temporarily unavailable.',requestId:req.requestId});}
+ }catch(error){if(!error.status)console.warn(JSON.stringify({service:'soma',event:'backend_failure',reference:req.requestId}));res.status(error.status||503).json({error:error.status?error.message:'Account security is temporarily unavailable.',requestId:req.requestId});}
 });
 
+app.post('/api/site/diagnostics',(req,res)=>{res.setHeader('Cache-Control','no-store');if(JSON.stringify(req.body||{}).length>512)return res.sendStatus(413);if(req.get('origin')!==req.protocol+'://'+req.get('host'))return res.sendStatus(403);if(!['viewer_failure','upload_failure','backend_failure','client_failure'].includes(req.body?.event))return res.sendStatus(400);import('./lib/soma-monitoring.mjs').then(m=>m.reportFailure(req.body.event)).catch(()=>{});res.sendStatus(204);});
 app.use('/api/site',authOptional,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   try{const {publicSiteRequest}=await import('./lib/soma-admin.mjs');
@@ -494,7 +495,7 @@ app.delete("/api/account", authOptional, authRequired, async (req, res) => {
 
 app.use((error, req, res, next) => {
   if(error.type==='entity.too.large')return res.status(413).json({error:'Upload exceeds the maximum file size.'});
-  console.error(error);
+  console.warn(JSON.stringify({service:'soma',event:'backend_failure',reference:req.requestId}));
   res.status(error.status||500).json({ error: error.status?error.message:"The service is temporarily unavailable.",requestId:req.requestId });
 });
 

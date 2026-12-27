@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {makeDOM} from './helpers/dom.mjs';
 test('bookmark controls are hidden for guests and signed-in changes save through the authenticated API',async()=>{
- const dom=makeDOM('<nav class="navbar"><div class="theme-toggle"></div></nav><main><div id="topicsAccordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button">Cell Biology</button></h2><div id="collapseCell" class="accordion-collapse"><div class="accordion-body"></div></div></div></div></main>');
+ const dom=makeDOM('<nav class="navbar"><div class="theme-toggle"></div></nav><main><div id="topicsAccordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button">Cell Biology</button></h2><div id="collapseCell" class="accordion-collapse"><div class="accordion-body"><div class="learn-block" data-author-section="wrapper"><div class="lb-sec" id="overview"><h5>Overview</h5><p>Topic overview</p></div><div class="lb-sec" id="concepts"><h5>Concepts</h5></div></div></div></div></div></div></main>');
  let user=null,items=[];const events={},calls=[];
  const auth={currentUser:()=>user,async request(path,options={}){
    calls.push({path,...options});
@@ -20,6 +20,7 @@ test('bookmark controls are hidden for guests and signed-in changes save through
    SomaAuth:auth,location:{pathname:'/3dbio'},MutationObserver:class{observe(){}}
  });
  const list=dom.document.querySelector('.soma-bookmarks'),button=dom.document.querySelector('[data-bookmark-key]');
+ const wrapper=dom.document.querySelector('.learn-block');assert.equal(wrapper.children.length,2);assert.equal(wrapper.children[0].className,'lb-sec');assert.equal(dom.document.querySelector('#overview').children[0].className,'soma-bookmark-button');
  assert.equal(list.tag,'dialog');assert.notEqual(list.open,true);assert.equal(button.hidden,true);assert.equal(calls.length,0);
  const launcher=dom.document.querySelector('.soma-bookmarks-launch');assert.equal(launcher.hidden,true);
  user={id:'learner-1'};await events['soma:settings-changed']();
