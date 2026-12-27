@@ -59,3 +59,58 @@
   #pricing>.row { scroll-behavior:auto; }
   #pricing .pricing-card { transition:none;transform:none!important; }
 }
+
+/* Accessible native plan picker with progressive dropdown styling. */
+#paymentPlan {
+  min-height:56px;
+  padding:14px 42px 14px 16px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background-color:var(--soft);
+  color:var(--ink);
+  font-weight:600;
+  font-size:.94rem;
+  line-height:1.5;
+  cursor:pointer;
+  box-shadow:0 2px 5px #0f172a05;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+#paymentPlan:hover { border-color:var(--blue); }
+#paymentPlan:focus-visible {
+  outline:2px solid var(--blue);
+  outline-offset:3px;
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 10%,transparent);
+}
+#paymentPlan:disabled { cursor:wait;opacity:.65; }
+#paymentPlan option { background:var(--panel);color:var(--ink);padding:12px; }
+@supports (appearance:base-select) {
+  #paymentPlan, #paymentPlan::picker(select) { appearance:base-select; }
+  #paymentPlan { display:flex;align-items:center;gap:12px;padding-right:16px; }
+  #paymentPlan::picker-icon { margin-left:auto;color:var(--muted);font-size:.85rem; }
+  #paymentPlan::picker(select) {
+    background:var(--panel);
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:6px;
+    box-shadow:0 14px 40px #0f172a24;
+    margin-block:8px;
+    max-height:min(320px,55dvh);
+    overflow:auto;
+  }
+  #paymentPlan option {
+    display:flex;align-items:center;gap:10px;
+    padding:12px 14px;min-height:46px;
+    border-radius:9px;font-size:.9rem;white-space:normal;
+  }
+  #paymentPlan option:hover,#paymentPlan option:focus {
+    background:var(--soft);outline:none;
+  }
+  #paymentPlan option:checked {
+    background:color-mix(in srgb,var(--blue) 12%,var(--panel));
+    color:var(--ink);font-weight:650;
+  }
+  #paymentPlan option::checkmark { color:var(--blue); }
+}
+@media(max-width:480px){#paymentPlan{font-size:.86rem;padding-inline:12px;min-height:52px}}
+@media(prefers-reduced-motion:reduce){#paymentPlan{transition:none}}
