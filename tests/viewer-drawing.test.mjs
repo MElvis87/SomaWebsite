@@ -34,7 +34,7 @@ test('temporary pen and eraser strokes support undo, clear recovery, and playbac
     const drawing=createDrawing({host,viewer,panel,notify:text=>notices.push(text),syncPlayback:value=>states.push(value)});
     const canvas=host.querySelector('canvas'),controls=panel.querySelector('.sv-drawing-controls');
     const [mode,rotate,undo,clear]=controls.querySelectorAll('button');
-    const [tool,color]=controls.querySelectorAll('select');
+    const [space,tool,color]=controls.querySelectorAll('select');space.value='screen';
     tool.value='pen';color.value='#ef4444';mode.click();
     assert.equal(viewer.autoRotate,false);assert.equal(viewer.paused,true);
     assert.equal(canvas.width,800);assert.equal(canvas.height,600);

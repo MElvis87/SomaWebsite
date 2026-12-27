@@ -6,13 +6,37 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   host.appendChild(canvas);
   const context=canvas.getContext('2d');
   if(!context){canvas.remove();throw Error('Drawing is unavailable on this device.');}
+  const cursor=document.createElement('div');
+  cursor.className='sv-eraser-cursor';cursor.hidden=true;cursor.setAttribute('aria-hidden','true');host.appendChild(cursor);
+  let cursorPoint=null;
   const strokes=[];
   let active=null,enabled=false,disposed=false,frame=0,playback=null,pointCount=0;
-  const limit=50000;
+  const limit=5000;
+  const sceneKey=Object.getOwnPropertySymbols(viewer).find(key=>key.description==='scene');
+  const scene=sceneKey&&viewer[sceneKey];
+  const surfaceSupported=!!(viewer.positionAndNormalFromPoint&&scene?.target?.localToWorld&&scene?.getCamera);
+  let surfaceFrame=0,lastFrame=0,lastSample=0;
+  function project(point){
+    if(!point[2])return point;
+    const v=scene.target.position.clone().set(...point[2]);
+    scene.target.localToWorld(v);v.project(scene.getCamera());
+    return v.z>1||v.z< -1?null:[(v.x+1)/2,(1-v.y)/2];
+  }
+  function animateSurface(time){
+    if(disposed)return;
+    if(time-lastFrame>40&&strokes.some(stroke=>stroke.surface)){
+      try{redraw();}catch{space.value='screen';
+        for(const stroke of strokes){stroke.surface=false;for(const point of stroke.points||[])point.length=2;}
+        surfaceFrame=0;notify('Surface rendering stopped safely. Marks are now screen overlays.');return;}
+      lastFrame=time;
+    }
+    surfaceFrame=requestAnimationFrame(animateSurface);
+  }
+
   const controls=document.createElement('div');
   controls.className='sv-drawing-controls';
   const guide=document.createElement('p');
-  guide.textContent='Draw over the current view with a mouse, touch or pen. Marks stay on screen when the model moves. Drawings are temporary.';
+  guide.textContent='Draw over the current view with a mouse, touch or pen. Screen marks stay on screen. Surface marks rotate with the model but do not follow animated bending. Drawings are temporary.';
   function button(text,action){
     const button=document.createElement('button');button.type='button';button.textContent=text;
     button.addEventListener('click',action);controls.appendChild(button);return button;
@@ -26,11 +50,25 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;input.appendChild(option);}
     wrapper.appendChild(input);controls.appendChild(wrapper);return input;
   }
+  const space=select('Drawing space',[['screen','Screen overlay'],...(surfaceSupported?[['surface','3D surface · fixed strokes']]:[])]);
+  space.addEventListener('change',()=>{finish();});
   const tool=select('Tool',[['pen','Pen'],['eraser','Eraser']]);
   const color=select('Colour',[['#ef4444','Red'],['#facc15','Yellow'],['#22d3ee','Cyan'],['#4ade80','Green'],['#ffffff','White'],['#111827','Black']]);
   const widthLabel=document.createElement('label'),width=document.createElement('input');
-  widthLabel.textContent='Thickness';width.type='range';width.min='2';width.max='24';width.value='4';width.setAttribute('aria-label','Pen or eraser thickness');
+  widthLabel.textContent='Thickness';width.type='range';width.min='2';width.max='64';width.value='4';width.setAttribute('aria-label','Pen or eraser thickness');
   widthLabel.appendChild(width);controls.appendChild(widthLabel);
+  function updateCursor(){
+    const erasing=enabled&&tool.value==='eraser';
+    cursor.hidden=!erasing||!cursorPoint;
+    canvas.style.cursor=erasing?'none':'crosshair';
+    widthLabel.firstChild && (widthLabel.firstChild.textContent=tool.value==='eraser'?'Eraser radius':'Pen thickness');
+    if(cursorPoint){
+      cursor.style.left=cursorPoint[0]+'px';cursor.style.top=cursorPoint[1]+'px';
+      cursor.style.width=cursor.style.height=(Number(width.value)*2)+'px';
+    }
+  }
+  tool.addEventListener('change',updateCursor);width.addEventListener('input',updateCursor);
+  canvas.addEventListener('pointerleave',()=>{cursorPoint=null;updateCursor();});
   const undo=button('Undo',()=>{
     finish();
     strokes.pop();pointCount=strokes.reduce((sum,stroke)=>sum+(stroke.points?.length||0),0);
@@ -61,7 +99,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
       if(playback.playing)viewer.play();
       playback=null;
     }
-    syncPlayback(value);
+    updateCursor();syncPlayback(value);
   }
   function drawStroke(stroke,length=stroke.points?.length){
     if(stroke.clear){context.clearRect(0,0,canvas.width,canvas.height);return;}
@@ -71,10 +109,12 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     context.lineWidth=stroke.width*scale;
     context.lineCap=context.lineJoin='round';
     const points=stroke.points;
+    const end=project(points[length-1]),previous=length>1?project(points[length-2]):null;
+    if(!end||(length>1&&!previous))return;
     if(length===1){
-      context.beginPath();context.arc(points[0][0]*canvas.width,points[0][1]*canvas.height,context.lineWidth/2,0,Math.PI*2);context.fill();
+      context.beginPath();context.arc(end[0]*canvas.width,end[1]*canvas.height,context.lineWidth/2,0,Math.PI*2);context.fill();
     }else{
-      const a=points[length-2],b=points[length-1];
+      const a=previous,b=end;
       context.beginPath();context.moveTo(a[0]*canvas.width,a[1]*canvas.height);context.lineTo(b[0]*canvas.width,b[1]*canvas.height);context.stroke();
     }
     context.globalCompositeOperation='source-over';
@@ -97,7 +137,13 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   observer.observe(host);resize();
   function point(event){
     const bounds=canvas.getBoundingClientRect();
-    return [(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height];
+    const screen=[(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height];
+    if(space.value==='surface'){
+      const hit=viewer.positionAndNormalFromPoint(event.clientX,event.clientY);
+      if(!hit)return null;
+      screen.push([hit.position.x,hit.position.y,hit.position.z]);
+    }
+    return screen;
   }
   function finish(){
     if(!active)return;
@@ -108,14 +154,24 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   canvas.addEventListener('pointerdown',event=>{
     if(!enabled||active||event.button!==0)return;
     if(strokes.length>=150||pointCount>=limit){notify('Drawing limit reached. Save the image, then use Undo to free space.');return;}
+    let first;
+    try{first=point(event);}catch{space.value='screen';notify('Surface picking is unavailable. Switched to screen drawing.');return;}
+    if(!first)return;
     event.preventDefault();canvas.setPointerCapture(event.pointerId);
-    const stroke={erase:tool.value==='eraser',color:color.value,width:Number(width.value)/canvas.getBoundingClientRect().width,points:[point(event)]};
+    const stroke={erase:tool.value==='eraser',color:color.value,width:Number(width.value)*(tool.value==='eraser'?2:1)/canvas.getBoundingClientRect().width,surface:space.value==='surface',points:[first]};
     strokes.push(stroke);pointCount++;
+    if(stroke.surface&&!surfaceFrame)surfaceFrame=requestAnimationFrame(animateSurface);
     active={id:event.pointerId,stroke};drawStroke(stroke);update();
   });
   canvas.addEventListener('pointermove',event=>{
+    const rect=host.getBoundingClientRect();
+    cursorPoint=[event.clientX-rect.left,event.clientY-rect.top];updateCursor();
     if(active?.id!==event.pointerId||pointCount>=limit)return;
-    const next=point(event),last=active.stroke.points.at(-1),bounds=canvas.getBoundingClientRect();
+    if(Date.now()-lastSample<20)return;lastSample=Date.now();
+    let next;
+    try{next=point(event);}catch{finish();notify('Stroke stopped safely. Try screen drawing.');return;}
+    if(!next){finish();return;}
+    const last=active.stroke.points.at(-1),bounds=canvas.getBoundingClientRect();
     if(Math.hypot((next[0]-last[0])*bounds.width,(next[1]-last[1])*bounds.height)<1.5)return;
     active.stroke.points.push(next);pointCount++;drawStroke(active.stroke);
   });
@@ -149,7 +205,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     get drawing(){return enabled;},
     dispose(){
       setEnabled(false);disposed=true;observer.disconnect();cancelAnimationFrame(frame);
-      canvas.remove();canvas.width=canvas.height=1;strokes.length=0;controls.remove();guide.remove();
+      cursor.remove();cancelAnimationFrame(surfaceFrame);canvas.remove();canvas.width=canvas.height=1;strokes.length=0;controls.remove();guide.remove();
     }
   };
 }

@@ -106,6 +106,8 @@
     "border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);transition:transform .2s ease,background .2s ease}",
     ".sv-inspect{position:absolute;right:12px;bottom:62px;z-index:12;width:min(300px,calc(100% - 24px));max-height:calc(100% - 84px);overflow:auto;overscroll-behavior:contain;padding:14px;border:1px solid var(--soma-border,#64748b80);border-radius:14px;background:var(--card-bg,#121c27);color:var(--text-color,#f3f7fb);box-shadow:0 12px 40px #0004;font-size:13px;line-height:1.5;box-sizing:border-box}",
     ".sv-drawing-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}.sv-drawing-active{cursor:crosshair}.sv-drawing-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}.sv-drawing-controls label{margin:0;min-width:0}.sv-drawing-controls>button:first-child,.sv-drawing-controls>button:last-child{grid-column:1/-1}.sv-drawing-controls input{width:100%;min-height:36px}",
+    ".sv-inspect button{background:color-mix(in srgb,var(--soma-account-accent,var(--primary,#4361ee)) 38%,#101827);color:#fff;border-color:color-mix(in srgb,var(--soma-account-accent,var(--primary,#4361ee)) 45%,#64748b)}.sv-inspect button:hover{filter:brightness(1.15)}.sv-inspect button:disabled{opacity:.55;cursor:default}.sv-inspect select{background:var(--card-bg,#121c27);color:var(--text-color,#f3f7fb)}",
+    ".sv-eraser-cursor{position:absolute;z-index:4;border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #111827,0 0 3px #111827;pointer-events:none;transform:translate(-50%,-50%)}.sv-eraser-cursor[hidden]{display:none}",
     ".sv-inspect[hidden]{display:none}.sv-inspect-header{display:flex;align-items:center;justify-content:space-between;gap:10px}.sv-inspect h3{font-size:15px;margin:0;color:inherit}.sv-inspect p{font-size:12px;color:inherit;margin:10px 0;opacity:.85}",
     ".sv-inspect label{display:block;margin:10px 0 4px;color:inherit}.sv-inspect select{width:100%;min-height:36px;border:1px solid var(--soma-border,#64748b80);border-radius:8px;padding:6px;background:var(--input-bg,#1a2a35);color:inherit;font:inherit}.sv-inspect input{width:100%;accent-color:var(--primary,#709cff)}",
     ".sv-inspect button{min-height:36px;border:1px solid var(--soma-border,#64748b80);border-radius:8px;padding:5px 10px;background:var(--input-bg,#1a2a35);color:inherit;font:inherit;cursor:pointer}.sv-inspect :focus-visible{outline:2px solid var(--primary,#709cff);outline-offset:2px}",
@@ -454,7 +456,7 @@
       var viewer = this._mv, token = this._tok, button = this._drawBtn, self = this;
       button.disabled = true;
       try {
-        var module = await import(BASE + "soma-drawing.mjs");
+        var module = await import(BASE + "soma-drawing.mjs?v=3");
         if (token !== this._tok || viewer !== this._mv) return;
         this._closeInspection();
         var panel = document.createElement("div"), title = document.createElement("h3"), close = document.createElement("button");
@@ -639,6 +641,8 @@
       var rows = [
         ["spin", "play", "Auto-rotate", "Starts or stops the slow spin."],
         ["anim", "anim", "Animation", "Plays or pauses the model's built-in animation."],
+        ["draw", "draw", "Draw", "Pen colours, thickness and a circular eraser. Draw pauses motion. Undo also recovers a cleared drawing. Choose Screen or 3D surface. Surface strokes stay fixed in model space while animated meshes move beneath them. Save annotated image downloads a PNG."],
+        ["inspect", "inspect", "Inspect", "Fade selected surfaces, show wireframe or X-ray, and reset the original appearance. Internal parts must exist in the model."],
         ["notes", "pin", "Notes", "Shows or hides the numbered markers."],
         ["reset", "reset", "Reset view", "Returns the camera to the starting view."],
         ["ar", "ar", "AR", "Places the model in your room using your phone camera."],
