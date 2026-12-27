@@ -20,3 +20,42 @@
 .checkout-card{border-radius:22px}
 .comparison-wrap{overflow:auto}
 @media(max-width:767px){#pricing .pricing-card{padding:24px}#pricing .row>div{max-width:520px;width:100%;margin-inline:auto}.soma-billing-toggle{margin-bottom:24px}.soma-billing-toggle button{padding:9px 18px}}
+
+/* Three plans on desktop; one shared scroll track on smaller screens. */
+#pricing>.row {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:24px;
+  margin:0;
+}
+#pricing>.row>div {
+  width:auto!important;max-width:none!important;
+  padding:0;margin:0!important;min-width:0;
+}
+#pricing .pricing-card { transition:transform .25s ease,box-shadow .25s ease; }
+@media(hover:hover) {
+  #pricing .pricing-card:hover { transform:translateY(-5px);box-shadow:0 20px 45px #10244918; }
+}
+.soma-pricing-controls{display:none;justify-content:center;align-items:center;gap:16px;margin-top:20px}
+.soma-pricing-controls button{width:44px;height:44px;border:1px solid var(--soma-border,#64748b55);border-radius:50%;background:var(--card-bg,var(--panel,#fff));color:var(--text-color,var(--ink,#0f172a));font-size:22px;cursor:pointer}
+.soma-pricing-controls button:disabled{opacity:.4;cursor:default}
+.soma-pricing-controls span{font-size:.85rem;color:var(--text-color,var(--ink,#0f172a))}
+@media(max-width:991px) {
+  #pricing>.row {
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    scroll-behavior:smooth;
+    overscroll-behavior-x:contain;
+    padding:10px 2px 20px;
+    gap:18px;
+    scrollbar-width:thin;
+  }
+  #pricing>.row>div { flex:0 0 min(84vw,410px);scroll-snap-align:center; }
+  .soma-pricing-controls { display:flex; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #pricing>.row { scroll-behavior:auto; }
+  #pricing .pricing-card { transition:none;transform:none!important; }
+}
