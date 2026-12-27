@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
-import { createCheckout, verifyCheckout, paymentConfig, createQuote, PREMIUM } from "../lib/flutterwave.mjs";
+import { createCheckout, verifyCheckout, paymentConfig, createQuote, PREMIUM, PLANS } from "../lib/flutterwave.mjs";
 import { createRateService, roundedAmount } from "../lib/exchange-rates.mjs";
 
 const env = { FLW_SECRET_KEY: "FLWSECK_TEST-unit-test-only", APP_BASE_URL: "http://localhost:3000" };
@@ -31,7 +31,7 @@ test("missing keys, live keys and unsafe callback URLs disable checkout", async 
 test("server fixes the price and currency and signs a unique order", async () => {
   const first = await checkout();
   const second = await checkout();
-  assert.equal(first.payload.amount, 2.99);
+  assert.equal(first.payload.amount, 1.50);
   assert.equal(first.payload.currency, "USD");
   assert.equal(Object.hasOwn(first.payload, "payment_options"), false);
   assert.deepEqual(first.payload.configuration, { session_duration: 30, max_retry_attempt: 3 });
@@ -78,8 +78,8 @@ test("gateway authentication and validation errors remain distinguishable withou
 });
 
 // Exercise the actual browser script without making network requests or storing user data.
-async function paymentPage(query, api, quoteApi = async currency => ({ token: "ui-quote-token", amount: 2.99, currency: "USD",
-  displayAmount: 2.99, displayCurrency: currency, source: "base", rate: 1, expires: Date.now() + 900000 }), savedTheme = "light") {
+async function paymentPage(query, api, quoteApi = async currency => ({ token: "ui-quote-token", amount: 1.50, currency: "USD",
+  displayAmount: 1.50, displayCurrency: currency, source: "base", rate: 1, expires: Date.now() + 900000 }), savedTheme = "light") {
   const elements = new Map();
   const storage = new Map([["theme", savedTheme]]);
   const element = id => {
@@ -87,6 +87,7 @@ async function paymentPage(query, api, quoteApi = async currency => ({ token: "u
       disabled: id === "payButton", dataset: {}, events: {}, textContent: "", value: "",
       setAttribute(name, value) { this[name] = value; },
       appendChild(child) { (this.children ||= []).push(child); },
+      replaceChildren(...children) { this.children=children; },
       addEventListener(name, action) { this.events[name] = action; } });
     return elements.get(id);
   };
@@ -99,7 +100,7 @@ async function paymentPage(query, api, quoteApi = async currency => ({ token: "u
     localStorage: { getItem(key) { return storage.get(key) || null; }, setItem(key, value) { storage.set(key, value); } }, URL, URLSearchParams, AbortSignal,
     setTimeout(fn, ms) { const timer = setTimeout(fn, ms); timer.unref(); return timer; }, clearTimeout,
     fetch: async (url, options) => {
-      const result = url.endsWith("/quote") ? await quoteApi(JSON.parse(options.body).currency) : await api(url, options);
+      const result = url.endsWith("/quote") ? await quoteApi(JSON.parse(options.body).currency,JSON.parse(options.body)) : await api(url, options);
       return result instanceof Response ? result : new Response(JSON.stringify(result), { headers: { "Content-Type": "application/json" } });
     }
   };
@@ -168,7 +169,7 @@ test("a successful redirect parameter alone never shows a verified payment", asy
 test("a verified sandbox response shows the result and account continuation", async () => {
   const page = await paymentPage("?order=test&transaction_id=12345", async url => url.endsWith("config")
     ? { ready: true, sandbox: true, plan: PREMIUM }
-    : { verified: true, sandbox: true, reference: "soma-test-reference", payment: { amount: 2.99, currency: "USD" } });
+    : { verified: true, sandbox: true, reference: "soma-test-reference", payment: { amount: 1.50, currency: "USD" } });
   assert.equal(page.element("paymentStatus").dataset.state, "success");
   assert.equal(page.element("accountNext").hidden, false);
   assert.equal(page.element("paymentForm").hidden, true);
@@ -180,18 +181,18 @@ test("successful verification checks Flutterwave and remains sandbox only, inclu
   const fetcher = async url => {
     assert.equal(url, "https://api.flutterwave.com/v3/transactions/12345/verify");
     return response({ id: 12345, status: "successful", tx_ref: order.result.reference,
-      amount: 2.99, currency: "USD", customer: { email: customer.email } });
+      amount: 1.50, currency: "USD", customer: { email: customer.email } });
   };
   const input = { transactionId: "12345", order: order.order };
   const result = await verifyCheckout(input, env, fetcher);
-  assert.deepEqual(result, { verified: true, sandbox: true, reference: order.result.reference, plan: PREMIUM, payment: { amount: 2.99, currency: "USD" } });
+  assert.deepEqual(result, { verified: true, sandbox: true, reference: order.result.reference, plan: PREMIUM, payment: { amount: 1.50, currency: "USD" } });
   assert.deepEqual(await verifyCheckout(input, env, fetcher), result);
 });
 
 test("failed, pending, underpaid, mismatched and cross-customer transactions cannot be verified", async t => {
   const order = await checkout();
   const valid = { id: 12345, status: "successful", tx_ref: order.result.reference,
-    amount: 2.99, currency: "USD", customer: { email: customer.email } };
+    amount: 1.50, currency: "USD", customer: { email: customer.email } };
   for (const changes of [{ status: "failed" }, { status: "pending" }, { amount: 0.01 }, { amount: "bad" },
     { currency: "UGX" }, { tx_ref: "different" }, { id: 9876 }, { customer: { email: "other@example.com" } }]) {
     await t.test(JSON.stringify(changes), async () => {
@@ -228,17 +229,17 @@ const fixedRates = { async rate(currency) {
 
 test("UGX quotes round to whole shillings, EUR to cents, and unsupported charge currencies use USD", async () => {
   const ugx = await createQuote({ currency: "UGX" }, env, fixedRates);
-  assert.equal(ugx.amount, 11362);
+  assert.equal(ugx.amount, 5700);
   assert.equal(ugx.currency, "UGX");
-  assert.equal(ugx.displayAmount, 11362);
+  assert.equal(ugx.displayAmount, 5700);
   assert.ok(ugx.expires > Date.now());
   assert.ok(ugx.expires <= Date.now() + 900000);
   const eur = await createQuote({ currency: "EUR" }, env, fixedRates);
-  assert.equal(eur.amount, 2.75);
+  assert.equal(eur.amount, 1.38);
   const jpy = await createQuote({ currency: "JPY" }, env, fixedRates);
-  assert.equal(jpy.displayAmount, 449);
+  assert.equal(jpy.displayAmount, 225);
   assert.equal(jpy.displayCurrency, "JPY");
-  assert.equal(jpy.amount, 2.99);
+  assert.equal(jpy.amount, 1.50);
   assert.equal(jpy.currency, "USD");
   assert.equal(roundedAmount(123.789, "UGX"), 124);
 });
@@ -267,8 +268,8 @@ test("converted checkout locks the signed price and verifies UGX without re-fetc
   const order = new URL(payload.redirect_url).searchParams.get("order");
   const paid = { id: 123, tx_ref: checkout.reference, amount: quote.amount, currency: "UGX", status: "successful", customer: { email: customer.email } };
   const result = await verifyCheckout({ transactionId: "123", order }, env, async () => response(paid));
-  assert.deepEqual(result.payment, { amount: 11362, currency: "UGX" });
-  for (const changes of [{ currency: "USD" }, { amount: 11361 }]) {
+  assert.deepEqual(result.payment, { amount: 5700, currency: "UGX" });
+  for (const changes of [{ currency: "USD" }, { amount: 5699 }]) {
     await assert.rejects(verifyCheckout({ transactionId: "123", order }, env, async () => response({ ...paid, ...changes })), { status: 409 });
   }
   await assert.rejects(verifyCheckout({ transactionId: "123", order: quote.token }, env), { status: 400 });
@@ -331,10 +332,10 @@ test("local-currency UI shows the quoted amount and submits its token", async ()
   const page = await paymentPage("", async (url, options) => url.endsWith("config")
     ? { ready: true, sandbox: true, plan: PREMIUM, suggestedCurrency: "UGX", currencies: [{ code: "USD", chargeable: true }, { code: "UGX", chargeable: true }] }
     : (submitted = JSON.parse(options.body), { link: "https://checkout-v2.dev-flutterwave.com/v3/hosted/pay/test" }),
-    async currency => ({ token: "signed-ugx-quote", amount: 11362, currency, displayAmount: 11362, displayCurrency: currency,
+    async currency => ({ token: "signed-ugx-quote", amount: 5700, currency, displayAmount: 5700, displayCurrency: currency,
       source: "automatic", rate: 3800, updatedAt: Date.now(), expires: Date.now() + 900000 }));
   assert.match(page.element("orderTotal").textContent, /UGX/);
-  assert.match(page.element("orderTotal").textContent, /11,362/);
+  assert.match(page.element("orderTotal").textContent, /5,700/);
   page.element("customerName").value = customer.name;
   page.element("customerEmail").value = customer.email;
   await page.element("paymentForm").events.submit({ preventDefault() {} });
@@ -352,20 +353,20 @@ test("failed exchange rate lookup blocks payment and offers an explicit USD fall
 
 test("USD fallback estimates and verified local-currency payments are labeled correctly", async () => {
   const page = await paymentPage("", async () => ({ ready: true, sandbox: true, plan: PREMIUM, suggestedCurrency: "JPY", currencies: [{ code: "JPY", chargeable: false }] }),
-    async () => ({ token: "signed-estimate", amount: 2.99, currency: "USD", displayAmount: 449, displayCurrency: "JPY", source: "automatic", rate: 150, updatedAt: Date.now(), expires: Date.now() + 900000 }));
+    async () => ({ token: "signed-estimate", amount: 1.50, currency: "USD", displayAmount: 225, displayCurrency: "JPY", source: "automatic", rate: 150, updatedAt: Date.now(), expires: Date.now() + 900000 }));
   assert.match(page.element("quoteStatus").textContent, /Checkout is in USD/);
   assert.match(page.element("orderTotal").textContent, /USD/);
   const verified = await paymentPage("?order=token&transaction_id=123", async url => url.endsWith("config")
     ? { ready: true, sandbox: true, plan: PREMIUM }
-    : { verified: true, sandbox: true, reference: "ugx-order", payment: { amount: 11362, currency: "UGX" } });
+    : { verified: true, sandbox: true, reference: "ugx-order", payment: { amount: 5700, currency: "UGX" } });
   assert.match(verified.element("paymentStatus").textContent, /UGX/);
-  assert.doesNotMatch(verified.element("paymentStatus").textContent, /2.99/);
+  assert.doesNotMatch(verified.element("paymentStatus").textContent, /1.50/);
 });
 
 test("a slower quote response cannot overwrite a newer currency selection", async () => {
   let finishUgx;
-  const makeQuote = currency => ({ token: currency + "-quote", amount: currency === "EUR" ? 2.75 : 2.99,
-    currency, displayCurrency: currency, displayAmount: 2.99, source: "base", rate: 1, expires: Date.now() + 900000 });
+  const makeQuote = currency => ({ token: currency + "-quote", amount: currency === "EUR" ? 1.38 : 1.50,
+    currency, displayCurrency: currency, displayAmount: 1.50, source: "base", rate: 1, expires: Date.now() + 900000 });
   const page = await paymentPage("", async () => ({ ready: true, sandbox: true, plan: PREMIUM }), currency =>
     currency === "UGX" ? new Promise(resolve => { finishUgx = resolve; }) : Promise.resolve(makeQuote(currency)));
   page.element("paymentCurrency").value = "UGX";
@@ -399,4 +400,38 @@ test('Pages checkout rejects cross-origin and oversized requests before contacti
   assert.equal(oversized.status, 413);
   assert.equal(oversized.headers.get('cache-control'), 'no-store');
   assert.equal((await submit('{')).status, 400);
+});
+
+
+test('individual and school monthly/yearly prices are signed and verified for the selected plan',async()=>{
+ const prices={'individual-monthly':1.5,'individual-yearly':15,'school-monthly':8,'school-yearly':80};
+ for(const [plan,amount] of Object.entries(prices)){
+  const quote=await createQuote({currency:'USD',plan},env,fixedRates);
+  assert.equal(quote.amount,amount);
+  let payload;
+  const checkout=await createCheckout({...customer,quote:quote.token},env,async(url,options)=>{
+   payload=JSON.parse(options.body);return response({link:'https://checkout.flutterwave.com/test'});
+  });
+  assert.equal(payload.amount,amount);
+  const token=new URL(payload.redirect_url).searchParams.get('order');
+  const result=await verifyCheckout({order:token,transactionId:'123'},env,async()=>response({
+   id:123,status:'successful',tx_ref:checkout.reference,amount,currency:'USD',customer:{email:customer.email}
+  }));
+  assert.equal(result.plan.id,plan);assert.equal(result.plan.amount,amount);
+  if(plan.startsWith('school'))assert.equal(result.plan.teachers,20);
+ }
+ await assert.rejects(createQuote({currency:'USD',plan:'cheap-plan'},env,fixedRates),{status:400});
+});
+
+test('school plan link selects the annual price before requesting checkout',async()=>{
+ const requests=[];
+ const page=await paymentPage('?plan=school-yearly',async()=>({ready:true,sandbox:true,plan:PREMIUM,plans:Object.values(PLANS)}),
+   async(currency,input)=>{
+    requests.push(input);
+    return {token:'school-quote',amount:80,currency,displayAmount:80,displayCurrency:currency,source:'base',expires:Date.now()+900000};
+   });
+ assert.equal(requests[0].plan,'school-yearly');
+ assert.equal(page.element('paymentPlan').value,'school-yearly');
+ assert.match(page.element('planPrice').textContent,/80/);
+ assert.equal(page.element('planPeriod').textContent,'per year');
 });

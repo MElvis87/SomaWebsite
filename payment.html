@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="assets/css/soma-payment.css">
     <link rel="stylesheet" href="assets/css/soma-ui.css?v=search-alignment-1">
     <link rel="stylesheet" href="assets/css/soma-guide.css">
-    <script src="assets/js/soma-payment.js?v=history-1" defer></script>
+    <script src="assets/js/soma-payment.js?v=school-plans-1" defer></script>
     <link rel="stylesheet" href="assets/css/soma-motion.css">
     <script src="assets/js/soma-motion.js" defer></script>
     <link rel="stylesheet" href="assets/css/soma-mini-game.css">
@@ -46,37 +46,34 @@
         <div class="payment-layout">
             <section class="benefits-card" aria-labelledby="benefitsTitle">
                 <div class="plan-label"><span aria-hidden="true">★</span> SOMA PREMIUM</div>
-                <h2 id="benefitsTitle">Your curiosity, without limits.</h2>
-                <p class="muted">Everything in Free, plus the extras in our homepage Premium plan.</p>
+                <h2 id="benefitsTitle">Learning for you and your school.</h2>
+                <p class="muted">Choose Individual for a personal account, or School for an institution with up to 20 teachers.</p>
                 <div class="benefit-grid">
                     <div><span class="benefit-icon" aria-hidden="true">◎</span><h3>Your own space</h3><p>Account setup and personalisation to make Soma feel like you.</p></div>
                     <div><span class="benefit-icon" aria-hidden="true">◇</span><h3>Explore every subject</h3><p>All subjects and access to all 3D models, in one place.</p></div>
-                    <div><span class="benefit-icon" aria-hidden="true">↧</span><h3>Take models with you</h3><p>Model downloads included in the Premium plan.</p></div>
-                    <div><span class="benefit-icon" aria-hidden="true">✦</span><h3>Stay in your flow</h3><p>No ads, plus priority support and community support.</p></div>
+                    <div><span class="benefit-icon" aria-hidden="true">↧</span><h3>Keep your learning</h3><p>Save bookmarks and illustrated model images using supported tools.</p></div>
+                    <div><span class="benefit-icon" aria-hidden="true">✦</span><h3>Stay in your flow</h3><p>An ad-free account experience and a feedback channel for suggestions and support.</p></div>
                 </div>
                 <div class="comparison-wrap">
                     <table>
                         <caption>What changes when you upgrade?</caption>
-                        <thead><tr><th scope="col">Included</th><th scope="col">Free</th><th scope="col">Premium</th></tr></thead>
-                        <tbody>
-                            <tr><th scope="row">Access to all 3D models</th><td>Yes</td><td>Yes</td></tr>
-                            <tr><th scope="row">Community support</th><td>Yes</td><td>Yes</td></tr>
-                            <tr><th scope="row">Personal account &amp; personalisation</th><td>No</td><td>Yes</td></tr>
-                            <tr><th scope="row">All subjects</th><td>No</td><td>Yes</td></tr>
-                            <tr><th scope="row">Model downloads</th><td>No</td><td>Yes</td></tr>
-                            <tr><th scope="row">Ad-free learning</th><td>No</td><td>Yes</td></tr>
-                            <tr><th scope="row">Priority support</th><td>No</td><td>Yes</td></tr>
-                        </tbody>
+                        <thead><tr><th scope="col">Included</th><th scope="col">Free</th><th scope="col">Individual</th><th scope="col">School</th></tr></thead>
+<tbody><tr><th scope="row">Subjects, notes, models &amp; quizzes</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><th scope="row">Personal bookmarks &amp; preferences</th><td>Guest browsing</td><td>One account</td><td>20 teacher accounts planned</td></tr>
+<tr><th scope="row">Advertisements</th><td>May appear</td><td>Ad-free</td><td>Ad-free</td></tr>
+<tr><th scope="row">Monthly introductory price</th><td>$0</td><td>$1.50</td><td>$8</td></tr>
+<tr><th scope="row">Yearly introductory price</th><td>$0</td><td>$15</td><td>$80</td></tr>
+<tr><th scope="row">Subscription activation</th><td>Browse now</td><td>Sandbox only</td><td>Sandbox only</td></tr></tbody>
                     </table>
                 </div>
             </section>
 
             <aside class="checkout-card" aria-labelledby="checkoutTitle">
                 <div class="sandbox-badge"><span aria-hidden="true">●</span> Test mode</div>
-                <h2 id="checkoutTitle">Your Premium plan</h2>
-                <div class="price"><strong id="planPrice">$2.99</strong><span>USD / month</span></div>
-                <p class="muted">The same Premium price as our homepage.</p>
-                <div class="order-summary"><span>One month of Premium</span><strong id="orderTotal">$2.99 USD</strong></div>
+                <h2 id="checkoutTitle">Choose your plan</h2>
+                <label for="paymentPlan">Plan and billing period</label><select id="paymentPlan"><option value="individual-monthly">Premium Individual · USD 1.50 / month</option><option value="individual-yearly">Premium Individual · USD 15 / year</option><option value="school-monthly">School / Institution · USD 8 / month</option><option value="school-yearly">School / Institution · USD 80 / year</option></select><div class="price"><strong id="planPrice">$1.50</strong><span id="planPeriod">per month</span></div>
+                <p class="muted">Introductory pricing. School covers up to 20 named teacher accounts. Separate teacher invitations and classroom codes are planned; this sandbox checkout does not activate them.</p>
+                <div class="order-summary"><span id="orderLabel">Premium Individual · 1 month</span><strong id="orderTotal">$1.50 USD</strong></div>
                 <p class="sandbox-note">Try a mock payment with Flutterwave. No real money moves and no subscription is activated. This test checkout does not renew automatically.</p>
 
                 <div id="paymentStatus" class="payment-status" role="status" aria-live="polite" hidden></div>
@@ -99,7 +96,7 @@
                     <label for="customerEmail">Email address</label>
                     <input id="customerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
                     <p class="field-note">Use the email you want associated with your Soma account.</p>
-                    <button id="payButton" class="primary-button" type="submit" disabled>Pay $2.99 · Test payment →</button>
+                    <button id="payButton" class="primary-button" type="submit" disabled>Pay $1.50 · Test payment →</button>
                     <p class="secure-note">Payment details are entered securely on Flutterwave.</p>
                 </form>
                 <p class="signin-note">Already have an account? <a href="signinup.html?next=payment.html">Sign in</a></p>

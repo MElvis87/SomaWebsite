@@ -14,6 +14,8 @@
   var quoteStatus = document.getElementById("quoteStatus");
   var refreshQuote = document.getElementById("refreshQuote");
   var useUsd = document.getElementById("useUsd");
+  var planSelect=document.getElementById("paymentPlan");
+  var plans=[];
   var quote = null;
   var quoteVersion = 0;
   var quoteTimer;
@@ -23,6 +25,7 @@
     return new Intl.NumberFormat(undefined, { style: "currency", currency: currency, currencyDisplay: "code" }).format(amount);
   }
   function updatePay() {
+    if(planSelect)planSelect.disabled=busy;
     pay.disabled = !ready || busy || !quote || quote.expires <= Date.now();
     refreshQuote.disabled = useUsd.disabled = busy;
     if (!busy) pay.textContent = quote ? "Pay " + money(quote.amount, quote.currency) + " · Test payment →" : "Select a payment currency";
@@ -41,7 +44,7 @@
     useUsd.hidden = true;
     quoteStatus.textContent = "Getting your price…";
     try {
-      var result = await request("quote", { currency: currencySelect.value });
+      var result = await request("quote", { currency: currencySelect.value,...(planSelect?{plan:planSelect.value}:{}) });
       if (version !== quoteVersion) return;
       if (!result.token || !Number.isFinite(result.amount) || result.amount <= 0 || !Number.isFinite(result.expires) ||
           result.expires <= Date.now() || result.displayCurrency !== currencySelect.value) throw new Error("Please refresh your price before paying.");
@@ -73,6 +76,14 @@
     }
     updatePay();
   }
+  function updatePlan(){
+    var plan=plans.find(function(item){return item.id===planSelect.value;});
+    if(!plan)return;
+    document.getElementById('planPrice').textContent=money(plan.amount,plan.currency);
+    document.getElementById('planPeriod').textContent=plan.months===12?'per year':'per month';
+    document.getElementById('orderLabel').textContent=plan.name+(plan.teachers?' · up to 20 teachers':'')+' · '+plan.months+' month(s)';
+  }
+  planSelect?.addEventListener('change',function(){updatePlan();loadQuote();});
   currencySelect.addEventListener("change", loadQuote);
   refreshQuote.addEventListener("click", loadQuote);
   useUsd.addEventListener("click", function () { currencySelect.value = "USD"; loadQuote(); });
@@ -132,7 +143,7 @@
       if (!result.verified || !result.sandbox) throw new Error("The test payment could not be confirmed.");
       var payment = result.payment || result.plan;
       showTotal(payment);
-      message("Test payment verified! Your " + money(payment.amount, payment.currency) + " mock payment for one month of Premium was successful. No real money was charged and no subscription was activated. Reference: " + result.reference, "success");
+      message("Test payment verified! Your " + money(payment.amount, payment.currency) + " mock payment for the selected plan was successful. No real money was charged and no subscription was activated. Reference: " + result.reference, "success");
       account.hidden = false;
     } catch (error) {
       message(error.message, "error");
@@ -194,7 +205,17 @@
     if (callback) form.hidden = true;
     try {
       var config = await request("config");
-      ready = config.ready && config.sandbox && config.plan.amount === 2.99 && config.plan.currency === "USD";
+      ready = config.ready && config.sandbox && config.plan.amount === 1.5 && config.plan.currency === "USD";
+      if(planSelect&&config.plans){
+        plans=config.plans;planSelect.replaceChildren();
+        plans.forEach(function(plan){
+          var option=document.createElement('option');option.value=plan.id;
+          option.textContent=plan.name+' · '+money(plan.amount,plan.currency)+(plan.months===12?' / year':' / month');
+          planSelect.appendChild(option);
+        });
+        planSelect.value=plans.some(function(plan){return plan.id===params.get('plan');})?params.get('plan'):'individual-monthly';
+        updatePlan();
+      }
       var currencies = config.currencies || [{ code: "USD", chargeable: true }];
       var names = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(undefined, { type: "currency" }) : null;
       currencySelect.textContent = "";
