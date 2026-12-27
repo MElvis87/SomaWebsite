@@ -1,0 +1,31 @@
+
+/* Shared contained footer surface for public pages. */
+body footer.soma-contained-footer {
+  box-sizing:border-box;
+  width:min(1180px,calc(100% - 40px));
+  margin:32px auto max(28px,env(safe-area-inset-bottom));
+  padding:32px!important;
+  border:1px solid var(--soma-border,var(--line,#64748b40));
+  border-radius:22px;
+  background:var(--soma-panel,var(--panel,var(--card-bg,#fff)));
+  box-shadow:var(--soma-ui-shadow,var(--shadow,0 14px 40px #0f172a0a));
+  overflow-wrap:anywhere;
+}
+body footer.soma-contained-footer{color:var(--soma-ink,var(--ink,var(--text-color,#0f172a)))}
+body footer.soma-contained-footer :is(h2,h3,h4,h5,h6,p,li,small){color:inherit}
+body footer.soma-contained-footer a{color:inherit}
+body footer.soma-contained-footer a:hover{color:var(--soma-blue,var(--blue,var(--primary,#1d4ed8)))}
+body footer.soma-contained-footer>.container{width:100%;max-width:none;padding-inline:0!important}
+body footer.soma-contained-footer input{max-width:100%;min-width:0;background:var(--soma-panel-2,var(--soft,#eef2f6));color:inherit;border-color:var(--soma-border,var(--line,#64748b40))}
+body footer.soma-contained-footer .input-group{flex-wrap:nowrap;min-width:0}
+body footer.soma-contained-footer .input-group button{background:#17356b;color:#fff;white-space:nowrap}
+body footer.soma-contained-footer>.container>.row:first-child{display:grid;grid-template-columns:1.5fr .8fr .9fr 1.5fr;gap:28px;margin-inline:0}
+body footer.soma-contained-footer>.container>.row:first-child>div{width:auto;min-width:0;padding-inline:0}
+@media(max-width:991px){body footer.soma-contained-footer>.container>.row:first-child{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+@media(max-width:575px){
+ body footer.soma-contained-footer{width:calc(100% - 24px);padding:24px 20px!important;border-radius:18px;margin-top:24px}
+ body footer.soma-contained-footer>.container>.row:first-child{grid-template-columns:minmax(0,1fr);gap:18px}
+ body footer.soma-contained-footer .input-group{flex-wrap:wrap;gap:8px}
+ body footer.soma-contained-footer .input-group>:is(input,button){flex:1 1 100%;width:100%;border-radius:9px!important}
+}
+@media print{body footer.soma-contained-footer{box-shadow:none;margin:16px 0;width:100%}}
