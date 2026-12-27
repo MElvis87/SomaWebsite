@@ -300,8 +300,45 @@
     status.id = "somaAccountStatus";
     status.setAttribute("aria-live", "polite");
 
+    var workspace=document.createElement('div');workspace.className='soma-account-workspace';
+    var tabs=document.createElement('div');tabs.className='soma-account-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Account settings');
+    var sections=[];
+    [
+      ['profile','Profile',[avatarRow,nameField]],
+      ['appearance','Appearance',[colorField,gameOption]],
+      ['billing','Payment history',[paymentSection]],
+      ['security','Security',[security,deactivate]]
+    ].forEach(function(entry,index){
+      var tab=document.createElement('button'),section=document.createElement('section');
+      tab.type='button';tab.id='account-tab-'+entry[0];tab.textContent=entry[1];
+      tab.setAttribute('role','tab');tab.setAttribute('aria-controls','account-pane-'+entry[0]);
+      section.id='account-pane-'+entry[0];section.className='soma-account-tabpanel';
+      section.setAttribute('role','tabpanel');section.setAttribute('aria-labelledby',tab.id);
+      entry[2].forEach(function(node){section.appendChild(node);});
+      function activate(focus){
+        sections.forEach(function(item){
+          var active=item.tab===tab;
+          item.section.hidden=!active;item.tab.setAttribute('aria-selected',String(active));item.tab.tabIndex=active?0:-1;
+        });
+        if(focus)tab.focus();
+      }
+      tab.addEventListener('click',function(){activate(false);});
+      tab.addEventListener('keydown',function(event){
+        var next=index;
+        if(event.key==='ArrowRight')next=(index+1)%sections.length;
+        else if(event.key==='ArrowLeft')next=(index+sections.length-1)%sections.length;
+        else if(event.key==='Home')next=0;
+        else if(event.key==='End')next=sections.length-1;
+        else return;
+        event.preventDefault();sections[next].activate(true);
+      });
+      sections.push({tab:tab,section:section,activate:activate});
+      tabs.appendChild(tab);body.appendChild(section);
+    });
+    sections[0].activate(false);
+    workspace.append(tabs,body);
     panel.appendChild(header);
-    panel.appendChild(body);
+    panel.appendChild(workspace);
     panel.appendChild(actions);
     panel.appendChild(status);
     modal.appendChild(backdrop);

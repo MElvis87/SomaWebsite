@@ -1,0 +1,13 @@
+
+body.soma-site .soma-account-panel{width:min(880px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--card-bg,var(--panel,#fff));color:var(--text-color,var(--ink,#0f172a))}
+.soma-account-workspace{display:grid;grid-template-columns:185px minmax(0,1fr);border-block:1px solid var(--soma-border,#64748b33)}
+.soma-account-tabs{display:flex;flex-direction:column;gap:6px;padding:20px 12px;background:var(--soft,#64748b0a);border-right:1px solid var(--soma-border,#64748b33)}
+.soma-account-tabs button{padding:12px 14px;min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:inherit;text-align:left;font-family:inherit;font-weight:600;font-size:.87rem;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+.soma-account-tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--primary,#4361ee) 10%,var(--card-bg,#fff));border-color:color-mix(in srgb,var(--primary,#4361ee) 35%,transparent);color:var(--text-color,var(--ink,#0f172a))}
+.soma-account-tabs button:focus-visible{outline:3px solid var(--primary,#709cff);outline-offset:1px}
+.soma-account-tabpanel{display:grid;gap:22px;min-width:0;align-content:start}
+.soma-account-tabpanel[hidden]{display:none!important}
+body.soma-site .soma-account-body{min-width:0;display:block;padding:28px!important}
+.soma-account-tabpanel .soma-account-security{margin:0}
+.soma-account-tabpanel .soma-account-deactivate{justify-self:start;margin-top:8px}
+@media(max-width:640px){.soma-account-workspace{grid-template-columns:minmax(0,1fr)}.soma-account-tabs{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--soma-border,#64748b33);padding:10px;gap:4px}.soma-account-tabs button{flex:0 0 auto;white-space:nowrap;padding:10px;font-size:.8rem}body.soma-site .soma-account-body{padding:20px!important}.soma-account-tabpanel{gap:18px}.soma-account-actions{flex-wrap:wrap}}
