@@ -407,6 +407,12 @@ app.all('/api/account/payment-history',authOptional,authRequired,async(req,res)=
 
 app.post('/api/account/logout-all',authOptional,authRequired,async(req,res)=>{await (await usersCollection()).updateOne({_id:req.user._id},{$inc:{sessionVersion:1}});if(req.user.role==='admin')await (await adminStore()).revokeUserSessions(String(req.user._id));res.clearCookie('SomaSession',{path:'/'});res.json({ok:true});});
 
+app.all('/api/account/schools',authOptional,authRequired,async(req,res)=>{
+ try{const {schoolStore,schoolRequest,schoolLessons}=await import('./lib/soma-schools.mjs');
+ res.set('Cache-Control','no-store').json(await schoolRequest({store:await schoolStore(client().db(DB_NAME),true),user:{id:String(req.user._id),email:req.user.email,name:req.user.settings?.displayName},method:req.method,input:req.body,lessons:schoolLessons(await (await adminStore()).content())}));}
+ catch(error){res.status(error.status||503).json({error:error.status?error.message:'School workspaces are temporarily unavailable.'});}
+});
+
 app.all('/api/account/bookmarks',authOptional,authRequired,async(req,res)=>{
  try{const {bookmarkRequest}=await import('./lib/soma-bookmarks.mjs');res.json(await bookmarkRequest({db:client().db(DB_NAME),userId:req.user._id,method:req.method,input:req.body,mongo:true}));}
  catch(error){res.status(error.status||503).json({error:error.status?error.message:'Bookmarks are temporarily unavailable.'});}

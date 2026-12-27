@@ -349,3 +349,22 @@ test('saved lesson revisions are admin-only and restores create new versions',as
   assert.equal((await f.api('admin/content/restore','POST',{key:lesson.key,revision:'missing'},token)).status,404);
  }finally{f.sqlite.close();}
 });
+
+test('school endpoints keep memberships private and admit only the invited teacher account',async()=>{
+ const f=await fixture();try{
+  assert.equal((await f.api('account/schools')).status,401);
+  const created=await f.api('account/schools','POST',{action:'create',name:'Classroom School'},f.owner.token);
+  assert.equal(created.status,200);
+  const school=created.data.school.id;
+  const invitation=await f.api('account/schools','POST',{action:'invite',school,email:f.learner.user.email},f.owner.token);
+  assert.equal(invitation.status,200);
+  assert.equal((await f.api('account/schools','GET',null,f.learner.token)).data.schools.length,0);
+  assert.equal((await f.api('account/schools','POST',{action:'accept',code:invitation.data.code},f.learner.token)).status,200);
+  const teacher=(await f.api('account/schools','GET',null,f.learner.token)).data.schools[0];
+  assert.equal(teacher.isOwner,false);assert.equal(teacher.teachers.length,2);
+  const classroom=await f.api('account/schools','POST',{action:'create-class',school,name:'Cell lesson',hours:1,limit:1,lessons:['3dbio.html#collapseCell']},f.learner.token);
+  assert.equal(classroom.status,200);
+  await f.api('account/schools','POST',{action:'remove-teacher',school,teacher:f.learner.user.id},f.owner.token);
+  assert.equal((await f.api('account/schools','POST',{action:'redeem',code:classroom.data.code},f.learner.token)).status,404);
+ }finally{f.sqlite.close();}
+});

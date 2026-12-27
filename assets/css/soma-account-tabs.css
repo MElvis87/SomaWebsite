@@ -11,3 +11,5 @@ body.soma-site .soma-account-body{min-width:0;display:block;padding:28px!importa
 .soma-account-tabpanel .soma-account-security{margin:0}
 .soma-account-tabpanel .soma-account-deactivate{justify-self:start;margin-top:8px}
 @media(max-width:640px){.soma-account-workspace{grid-template-columns:minmax(0,1fr)}.soma-account-tabs{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--soma-border,#64748b33);padding:10px;gap:4px}.soma-account-tabs button{flex:0 0 auto;white-space:nowrap;padding:10px;font-size:.8rem}body.soma-site .soma-account-body{padding:20px!important}.soma-account-tabpanel{gap:18px}.soma-account-actions{flex-wrap:wrap}}
+
+.soma-account-school-link{display:block;padding:12px 14px;font-size:.87rem;color:var(--blue,var(--primary,#1d4ed8));text-decoration:underline;text-underline-offset:3px;white-space:nowrap}

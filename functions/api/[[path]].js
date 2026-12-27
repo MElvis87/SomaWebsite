@@ -318,6 +318,11 @@ async function handleRequest(context) {
     const user = await currentUser(request, env);
     if (!user) return json({ error: "Please sign in to continue." }, 401);
 
+    if(path==='account/schools'){
+      const {schoolStore,schoolRequest,schoolLessons}=await import('../../lib/soma-schools.mjs');
+      try{return json(await schoolRequest({store:await schoolStore(env.DB),user,method,input:method==='GET'?{}:await body(request),lessons:schoolLessons(await (await d1AdminStore(env.DB)).content())}));}
+      catch(error){return json({error:error.status?error.message:'School workspaces are temporarily unavailable.'},error.status||503);}
+    }
     if(path==='account/payment-history'){
       const {paymentHistoryRequest,d1PaymentHistory}=await import('../../lib/payment-history.mjs');
       return json(await paymentHistoryRequest({method,input:method==='POST'?await body(request):{},user,env,store:await d1PaymentHistory(env.DB)}));

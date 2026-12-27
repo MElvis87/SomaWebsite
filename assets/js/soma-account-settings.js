@@ -335,6 +335,7 @@
       sections.push({tab:tab,section:section,activate:activate});
       tabs.appendChild(tab);body.appendChild(section);
     });
+    var schoolLink=document.createElement('a');schoolLink.href='school.html';schoolLink.textContent='School workspace';schoolLink.className='soma-account-school-link';tabs.appendChild(schoolLink);
     sections[0].activate(false);
     workspace.append(tabs,body);
     panel.appendChild(header);

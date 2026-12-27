@@ -184,7 +184,7 @@
   function redirectAfterAuth() {
     var params = new URLSearchParams(window.location.search);
     var next = params.get("next") || "index.html";
-    var allowed = ['index.html','signinup.html','payment.html','3dbio.html','3dchem.html','3dphysics.html','3dgeo.html','3dcomp.html','3dculture.html'];
+    var allowed = ['school.html','index.html','signinup.html','payment.html','3dbio.html','3dchem.html','3dphysics.html','3dgeo.html','3dcomp.html','3dculture.html'];
     try { var target = new URL(next, window.location.href);
       var page = target.pathname.split('/').pop() || 'index.html';
       window.location.href = target.origin === window.location.origin && allowed.includes(page) && target.pathname === '/' + page ? target.pathname + target.search + target.hash : 'index.html';
