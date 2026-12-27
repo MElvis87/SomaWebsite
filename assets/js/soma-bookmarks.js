@@ -1,17 +1,21 @@
 (function(){
  'use strict';
  var items=[],version=0,userId='',busy=new Set();
- var panel=document.createElement('details');panel.className='soma-bookmarks';panel.hidden=true;
- var title=document.createElement('summary');title.textContent='My bookmarks';
+ var panel=document.createElement('dialog');panel.className='soma-bookmarks';
+ var title=document.createElement('h2');title.textContent='My bookmarks';title.id='bookmarkDialogTitle';panel.setAttribute('aria-labelledby',title.id);
+ var close=document.createElement('button');close.type='button';close.textContent='×';close.className='soma-bookmarks-close';close.setAttribute('aria-label','Close bookmarks');close.addEventListener('click',function(){panel.close();});
  var status=document.createElement('p');status.setAttribute('role','status');
- var list=document.createElement('ul');panel.append(title,status,list);
- var main=document.querySelector('main')||document.getElementById('topicsAccordion')||document.body;
- main.prepend(panel);
+ var list=document.createElement('ul');panel.append(title,close,status,list);document.body.appendChild(panel);
+ var launcher=document.createElement('button');launcher.type='button';launcher.className='soma-bookmarks-launch';launcher.hidden=true;launcher.title='My bookmarks';launcher.setAttribute('aria-label','Open my bookmarks');launcher.setAttribute('aria-haspopup','dialog');launcher.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+ var nav=document.querySelector('.navbar .theme-toggle');if(nav)nav.insertAdjacentElement('afterend',launcher);
+ launcher.addEventListener('click',function(){if(userId&&!panel.open)panel.showModal();});
+ panel.addEventListener('click',function(e){if(e.target===panel){var r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});
+ panel.addEventListener('close',function(){if(!launcher.hidden)launcher.focus();});
  function render(){
   list.replaceChildren();
   items.forEach(function(item){
    var row=document.createElement('li'),link=document.createElement('a'),remove=document.createElement('button');
-   link.href=item.key;link.textContent=item.title;remove.type='button';remove.textContent='Remove';
+   link.href=item.key;link.textContent=item.title;remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove bookmark: '+item.title);remove.title='Remove bookmark';
    remove.addEventListener('click',function(){change(item.key,item.title,true);});
    row.append(link,remove);list.appendChild(row);
   });
@@ -91,7 +95,7 @@
  async function sync(){
   var user=window.SomaAuth?.currentUser(),id=user?.id||user?._id||user?.email||'';
   if(id===userId){buttons();return;}
-  userId=id;version++;items=[];busy.clear();panel.hidden=!id;buttons();
+  userId=id;version++;items=[];busy.clear();launcher.hidden=!id;if(panel.open)panel.close();buttons();
   if(!id)return;
   var token=version;status.textContent='Loading bookmarks…';
   try{var result=await SomaAuth.request('/api/account/bookmarks');if(token===version){items=result.bookmarks;render();}}
@@ -104,6 +108,6 @@
   observer.observe(accordion,{childList:true,subtree:true});
  }
  window.addEventListener('hashchange',reveal);
- document.addEventListener('click',function(event){var link=event.target.closest?.('.soma-bookmarks a');if(link&&new URL(link.href,location.href).hash===location.hash)reveal();});
+ document.addEventListener('click',function(event){var link=event.target.closest?.('.soma-bookmarks a');if(link)panel.close();if(link&&new URL(link.href,location.href).hash===location.hash)reveal();});
  sync();
 }());

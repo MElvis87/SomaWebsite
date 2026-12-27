@@ -378,7 +378,7 @@
       t.textContent = this._name;
       this._hint = document.createElement("span");
       this._hint.className = "sv-hint";
-      this._hint.textContent = "Drag to rotate · scroll or pinch to zoom" + (this._notes.length ? " · tap the numbers" : "");
+      this._hint.textContent = "Use Present beside a subject topic for classroom teaching; Escape exits presentation. Drag to rotate · scroll or pinch to zoom" + (this._notes.length ? " · tap the numbers" : "");
       var tools = document.createElement("div");
       tools.className = "sv-tools";
       var mk = function (name, label, onclick, pressed, key) {
