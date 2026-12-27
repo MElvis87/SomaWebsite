@@ -387,6 +387,11 @@ async function handleRequest(context) {
   return json({ user: await currentUser(request, env) });
 }
 
+    if(path==='account/bookmarks'){
+      const {bookmarkRequest}=await import('../../lib/soma-bookmarks.mjs');
+      return json(await bookmarkRequest({db:env.DB,userId:user.id,method,input:method==='GET'?{}:await body(request)}));
+    }
+
     if (path === "account/settings" && method === "PATCH") {
       const input = await body(request);
       const settings = input.settings || input;

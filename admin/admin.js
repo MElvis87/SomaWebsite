@@ -617,6 +617,7 @@
     $('topicBadge').hidden=!lesson.id?.startsWith('custom-');
     $('topicBadgeLabel').value=lesson.badge?.label||'';
     $('topicBadgeIcon').value=lesson.badge?.icon||'flask';
+    $('lessonRevisions')?.replaceChildren();
     selectedLessonKind=lesson.kind;
     selectedKey=lesson.key;$('lessonPage').value=lesson.page;$('lessonPage').disabled=lessons.some(function(item){return item.key===lesson.key;});
     if($('lessonDestination'))$('lessonDestination').hidden=$('lessonPage').disabled;
@@ -767,6 +768,40 @@
   $('lessonChoice').addEventListener('change',function(){if(!discardChanges($('lessonForm'))){this.value=selectedKey;return;}populateLesson(lessons.find(function(lesson){return lesson.key===$('lessonChoice').value;}));});
   $('newLesson').addEventListener('click',function(){if(!discardChanges($('lessonForm')))return;var id='custom-'+crypto.randomUUID(),page=lessonSubject?.value||$('lessonPage').value;$('lessonForm').hidden=false;populateLesson({key:page+'#'+id,id,page,notes:[],published:false,kind:'topic'});$('lessonTitle').focus();formState($('lessonForm'),'Unsaved changes',true);});
   $('lessonForm').addEventListener('submit',function(event){event.preventDefault();perform(async function(){var id=selectedKey.split('#')[1],key=$('lessonPage').value+'#'+id;await api('content','PUT',{key,title:$('lessonTitle').value,notes:[],kind:selectedLessonKind,badge:!$('topicBadge').hidden&&$('topicBadgeLabel').value.trim()?{label:$('topicBadgeLabel').value.trim(),icon:$('topicBadgeIcon').value}:undefined,published:$('lessonPublished').checked,...moduleEditor?.read()});await loadContent(key);message('Lesson saved. Open Preview lesson to review the public page.');},this.querySelector('[type=submit]'));});
+  $('loadRevisions').addEventListener('click',function(){
+    var button=this,key=selectedKey,holder=$('lessonRevisions');
+    perform(async function(){
+      var data=await api('content/revisions','POST',{key:key});
+      if(selectedKey!==key)return;
+      holder.replaceChildren();
+      data.revisions.forEach(function(revision){
+        var row=node('details'),summary=node('summary',new Date(revision.createdAt).toLocaleString()+' · '+revision.lesson.title);
+        var preview=node('div',undefined,'revision-preview');
+        preview.append(node('p',revision.lesson.published?'Published version':'Hidden version'));
+        function describe(value,label){
+          if(value===null||value===undefined||value==='')return;
+          if(typeof value==='string'||typeof value==='number'||typeof value==='boolean'){
+            preview.append(node('strong',label),node('p',String(value)));return;
+          }
+          Object.entries(value).forEach(function(pair){describe(pair[1],Array.isArray(value)?label+' '+(Number(pair[0])+1):pair[0]);});
+        }
+        describe(revision.lesson.notes,'Study notes');
+        describe(revision.lesson.blocks,'Block');
+        describe(revision.lesson.originalEdits,'Original field');
+        if(revision.lesson.modelSrc)describe(revision.lesson.modelSrc,'Model');
+        var restore=node('button','Restore this version');restore.type='button';
+        restore.addEventListener('click',function(){
+          if(!discardChanges($('lessonForm'))||!confirm('Restore this saved version? Its saved publication state will also be restored.'))return;
+          perform(async function(){
+            await api('content/restore','POST',{key:key,revision:revision.id});
+            await loadContent(key);holder.replaceChildren();message('Saved version restored as a new revision.');
+          },restore);
+        });
+        row.append(summary,preview,restore);holder.appendChild(row);
+      });
+      if(!data.revisions.length)holder.appendChild(node('p','No saved revisions yet.'));
+    },button);
+  });
   $('resetLesson').addEventListener('click',function(){if(!confirm('Restore the project version? Dashboard edits will be removed. A dashboard-created lesson will be removed.'))return;perform(async function(){await api('content','DELETE',{key:selectedKey});selectedKey='';await loadContent();message('Project version restored.');},this);});
   $('settingsForm').addEventListener('submit',function(event){event.preventDefault();var input={announcement:$('announcement').value};for(var key of ['signupEnabled','assistantEnabled','miniGameEnabled','analyticsEnabled'])input[key]=$(key).checked;perform(async function(){await api('settings','PATCH',input);message('Site controls saved. Public pages pick them up on their next load.');},this.querySelector('[type=submit]'));});
   $('exportReport').addEventListener('click',function(){if(!report)return;var url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),link=node('a');link.href=url;link.download='soma-usage-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);});

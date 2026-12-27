@@ -222,3 +222,5 @@ body.soma-admin select option {
 @media (prefers-reduced-motion:reduce) {
   .module-stack-dragging { scroll-behavior:auto; }
 }
+
+.admin-revisions{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.admin-revisions summary{cursor:pointer;font-weight:650}.revision-preview{max-height:350px;overflow:auto;overflow-wrap:anywhere;padding:12px;margin:12px 0;background:var(--soft);border-radius:8px}.revision-preview p{white-space:pre-wrap;margin:4px 0 12px}

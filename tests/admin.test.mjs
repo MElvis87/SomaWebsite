@@ -321,3 +321,31 @@ test('ad library schema failures identify the failing component without disablin
  assert.equal((await f.api('admin/overview','GET',null,login.data.token)).status,200);
  }finally{console.error=original;f.sqlite.close();}
 });
+
+test('bookmarks require sign-in and remain private to the account',async()=>{
+ const f=await fixture();try{
+  const item={key:'3dbio.html#collapseCell',title:'Cell Biology'};
+  assert.equal((await f.api('account/bookmarks')).status,401);
+  assert.equal((await f.api('account/bookmarks','PUT',item,f.learner.token)).status,200);
+  assert.equal((await f.api('account/bookmarks','PUT',item,f.learner.token)).data.bookmarks.length,1);
+  assert.equal((await f.api('account/bookmarks','GET',null,f.owner.token)).data.bookmarks.length,0);
+  assert.equal((await f.api('account/bookmarks','PUT',{key:'javascript:alert(1)',title:'Invalid'},f.learner.token)).status,400);
+  assert.equal((await f.api('account/bookmarks','DELETE',item,f.learner.token)).data.bookmarks.length,0);
+ }finally{f.sqlite.close();}
+});
+test('saved lesson revisions are admin-only and restores create new versions',async()=>{
+ const f=await fixture();try{
+  f.promote();const login=await f.login(),token=login.data.token;
+  const lesson={key:'3dbio.html#custom-revisions',title:'First title',notes:['First notes'],published:false,kind:'topic'};
+  assert.equal((await f.api('admin/content','PUT',lesson,token)).status,200);
+  assert.equal((await f.api('admin/content','PUT',{...lesson,title:'Second title'},token)).status,200);
+  assert.equal((await f.api('admin/content/revisions','POST',{key:lesson.key},f.learner.token)).status,401);
+  const history=(await f.api('admin/content/revisions','POST',{key:lesson.key},token)).data.revisions;
+  assert.equal(history.length,2);assert.equal(history[0].lesson.title,'Second title');
+  const first=history.find(item=>item.lesson.title==='First title');
+  const restore=await f.api('admin/content/restore','POST',{key:lesson.key,revision:first.id},token);
+  assert.equal(restore.status,200);assert.equal(restore.data.lesson.title,'First title');
+  assert.equal((await f.api('admin/content/revisions','POST',{key:lesson.key},token)).data.revisions.length,3);
+  assert.equal((await f.api('admin/content/restore','POST',{key:lesson.key,revision:'missing'},token)).status,404);
+ }finally{f.sqlite.close();}
+});

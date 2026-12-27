@@ -54,14 +54,11 @@
     var el = m && m.ModelViewerElement;
     if (!el) return;
     el.dracoDecoderLocation = DRACO_URL;
-    var probe = function (url, apply) {
-      return fetch(url, { method: "HEAD" }).then(function (r) { if (r.ok) apply(); }, function () {});
-    };
-    return Promise.all([
-      checkDecoderScript(MESHOPT_URL).then(function (ok) { if (ok) el.meshoptDecoderLocation = MESHOPT_URL; }),
-      // KTX2 textures: use our own copy of the transcoder instead of the default one on Google's servers
-      probe(BASIS_URL + "basis_transcoder.wasm", function () { el.ktx2TranscoderLocation = BASIS_URL; })
-    ]);
+    // Bundled decoder files are published with the viewer; avoid serial HEAD probes.
+    el.ktx2TranscoderLocation = BASIS_URL;
+    return checkDecoderScript(MESHOPT_URL).then(function (ok) {
+      if (ok) el.meshoptDecoderLocation = MESHOPT_URL;
+    });
   }
 
   function loadLib() {
@@ -245,6 +242,11 @@
       b.addEventListener("click", this._activate.bind(this));
       this.appendChild(b);
       this._start = b;
+      if (!lowData) {
+        var warm = function () { SomaViewer.loadLib().catch(function () { libPromise = null; }); };
+        b.addEventListener("pointerenter", warm, {once:true});
+        b.addEventListener("focus", warm, {once:true});
+      }
     }
 
     _activate() {
@@ -256,6 +258,10 @@
       this._start.disabled = true;
       this._start.querySelector("strong").textContent = "Loadingâ€¦";
       var self = this, tok = this._tok = (this._tok || 0) + 1;   // lets a close tap cancel a load that is still in flight
+      this._loadTimer = window.setTimeout(function () { if (self._tok === tok && self._busy) self._fail(); }, 60000);
+      this._slowTimer = window.setTimeout(function () {
+        if (self._tok === tok && self._busy && self._start) self._start.querySelector("strong").textContent = "Still loading… slower connections may take longer";
+      }, 12000);
       SomaViewer.loadLib().then(function () { if (self._tok === tok && self._busy) self._mount(); })
                           .catch(function () { if (self._tok === tok) self._fail(); });
     }
@@ -273,7 +279,7 @@
       mv.setAttribute("environment-image", this._attr("environment-image", "neutral"));
       mv.setAttribute("tone-mapping", "neutral");
       mv.setAttribute("exposure", this._attr("exposure", "1.05"));
-      mv.setAttribute("shadow-intensity", this._attr("shadow-intensity", "0.8"));
+      mv.setAttribute("shadow-intensity", this._attr("shadow-intensity", lowData ? "0" : "0.8"));
       mv.setAttribute("interpolation-decay", "120");
       mv.setAttribute("loading", "eager");
       mv.setAttribute("reveal", "auto");
@@ -315,10 +321,12 @@
 
       mv.addEventListener("progress", function (e) {
         var p = Math.round(((e.detail && e.detail.totalProgress) || 0) * 100);
+        if (self._mv !== mv) return;
         if (self._bar) self._bar.style.width = p + "%";
+        if (self._start) self._start.querySelector("strong").textContent = p < 100 ? "Loading… " + p + "%" : "Preparing 3D view…";
       });
-      mv.addEventListener("load", function () { self._ready(); }, { once: true });
-      mv.addEventListener("error", function () { self._fail(); }, { once: true });
+      mv.addEventListener("load", function () { if (self._mv === mv) self._ready(); }, { once: true });
+      mv.addEventListener("error", function () { if (self._mv === mv) self._fail(); }, { once: true });
       mv.addEventListener("camera-change", function (e) {
         if (e.detail && e.detail.source === "user-interaction") { self._bump(); if (self._hint) self._hint.classList.add("sv-gone"); }
         if (self._cur) self._place(self._cur);
@@ -353,7 +361,12 @@
       this.appendChild(x);
     }
 
+    _clearLoadTimers() {
+      window.clearTimeout(this._loadTimer); window.clearTimeout(this._slowTimer);
+    }
+
     _ready() {
+      this._clearLoadTimers();
       var self = this;
       this._busy = false;
       this._placeNotes();
@@ -788,6 +801,8 @@
     }
 
     _fail() {
+      this._clearLoadTimers();
+      this._tok = (this._tok || 0) + 1;
       this._busy = false;
       libPromise = null;
       var self = this;
@@ -808,6 +823,7 @@
     // Frees the 3D scene (GPU memory) and shows the start screen again.
     _release() {
       if (!this._init) return;
+      this._clearLoadTimers();
       this._tok = (this._tok || 0) + 1;
       this._stopIdle();
       this._inVR = false;

@@ -407,6 +407,11 @@ app.all('/api/account/payment-history',authOptional,authRequired,async(req,res)=
 
 app.post('/api/account/logout-all',authOptional,authRequired,async(req,res)=>{await (await usersCollection()).updateOne({_id:req.user._id},{$inc:{sessionVersion:1}});if(req.user.role==='admin')await (await adminStore()).revokeUserSessions(String(req.user._id));res.clearCookie('SomaSession',{path:'/'});res.json({ok:true});});
 
+app.all('/api/account/bookmarks',authOptional,authRequired,async(req,res)=>{
+ try{const {bookmarkRequest}=await import('./lib/soma-bookmarks.mjs');res.json(await bookmarkRequest({db:client().db(DB_NAME),userId:req.user._id,method:req.method,input:req.body,mongo:true}));}
+ catch(error){res.status(error.status||503).json({error:error.status?error.message:'Bookmarks are temporarily unavailable.'});}
+});
+
 app.patch("/api/account/settings", authOptional, authRequired, async (req, res) => {
   const settings = sanitizeSettings(req.body.settings || req.body || {});
   if (!Object.keys(settings).length) {

@@ -1,0 +1,11 @@
+
+.soma-bookmarks{margin:16px auto;padding:16px;max-width:1200px;background:var(--card-bg,var(--panel,#fff));color:var(--text-color,var(--ink,#0f172a));border:1px solid var(--soma-border,#64748b55);border-radius:14px}
+.soma-bookmarks[hidden],.soma-bookmark-button[hidden]{display:none}
+.soma-bookmarks summary{cursor:pointer;font-weight:650}
+.soma-bookmarks ul{list-style:none;padding:0;margin:12px 0}
+.soma-bookmarks li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #64748b33}
+.soma-bookmarks a{color:var(--blue,var(--primary,#1d4ed8));overflow-wrap:anywhere}
+.soma-bookmarks button,.soma-bookmark-button{background:#18356b;color:#fff;border:1px solid #64748b55;border-radius:9px;padding:8px 12px;min-height:40px;cursor:pointer}
+.soma-bookmark-button{margin:0 0 16px}
+.soma-bookmarks button:focus-visible,.soma-bookmark-button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.soma-bookmarks button:disabled,.soma-bookmark-button:disabled{opacity:.6;cursor:wait}
