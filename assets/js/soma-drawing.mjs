@@ -16,7 +16,18 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   const scene=sceneKey&&viewer[sceneKey];
   const surfaceSupported=!!(viewer.positionAndNormalFromPoint&&scene?.target?.localToWorld&&scene?.getCamera);
   let surfaceFrame=0,lastSample=0;
-  let previousView='';
+  let previousView='',plane=null;
+  function makePlane(){
+    const camera=scene.getCamera(),center=viewer.getBoundingBoxCenter(),dimensions=viewer.getDimensions();
+    const size=Math.max(dimensions.x,dimensions.y,dimensions.z)||1;
+    const origin=scene.target.position.clone().set(center.x,center.y,center.z);
+    scene.target.localToWorld(origin);
+    const normal=origin.clone();camera.getWorldDirection(normal);
+    origin.addScaledVector(normal,-Number(depth.value)*size/100);
+    plane={origin,normal,size,right:normal.clone().set(1,0,0).transformDirection(camera.matrixWorld),up:normal.clone().set(0,1,0).transformDirection(camera.matrixWorld)};
+  }
+  function localPoint(world){const p=scene.target.worldToLocal(world.clone());return [p.x,p.y,p.z];}
+
   const projectionVector=surfaceSupported?scene.target.position.clone():null;
   function project(point){
     if(!point[2])return point;
@@ -56,9 +67,16 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     for(const [value,text] of options){const option=document.createElement('option');option.value=value;option.textContent=text;input.appendChild(option);}
     wrapper.appendChild(input);controls.appendChild(wrapper);return input;
   }
-  const space=select('Drawing space',[['screen','Screen overlay'],...(surfaceSupported?[['surface','3D surface · fixed strokes']]:[])]);
+  const space=select('Drawing space',[['screen','Screen overlay'],...(surfaceSupported?[['surface','3D surface - fixed strokes'],['plane','3D plane - draw in empty space']]:[])]);
   space.parentElement.style.gridColumn='1 / -1';
-  space.addEventListener('change',()=>{finish();});
+  const depthLabel=document.createElement('label'),depth=document.createElement('input');
+  depthLabel.textContent='Plane depth - nearer / farther';
+  depth.type='range';depth.min='-100';depth.max='100';depth.value='0';depth.setAttribute('aria-label','Drawing plane depth');
+  depthLabel.appendChild(depth);controls.appendChild(depthLabel);depthLabel.hidden=true;depthLabel.style.gridColumn='1 / -1';
+  const planeHelp=document.createElement('p');planeHelp.textContent='Choose an angle, select 3D plane, then Draw. The dashed square shows the drawing plane. Adjust depth to place it nearer or farther. Strokes stay at their original depth when the slider changes.';
+  planeHelp.hidden=true;panel.appendChild(planeHelp);
+  space.addEventListener('change',()=>{finish();depthLabel.hidden=planeHelp.hidden=space.value!=='plane';if(space.value==='plane')makePlane();redraw();});
+  depth.addEventListener('input',()=>{finish();makePlane();redraw();});
   const tool=select('Tool',[['pen','Pen'],['eraser','Eraser']]);
   const color=select('Colour',[['#ef4444','Red'],['#facc15','Yellow'],['#22d3ee','Cyan'],['#4ade80','Green'],['#ffffff','White'],['#111827','Black']]);
   const widthLabel=document.createElement('label'),width=document.createElement('input');
@@ -93,6 +111,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     finish();
     if(value===enabled){if(value)syncPlayback(true);return;}
     enabled=value;
+    if(value&&space.value==='plane')makePlane();
     canvas.style.pointerEvents=value?'auto':'none';
     canvas.style.touchAction=value?'none':'auto';
     canvas.classList.toggle('sv-drawing-active',value);
@@ -106,7 +125,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
       if(playback.playing)viewer.play();
       playback=null;
     }
-    updateCursor();syncPlayback(value);
+    updateCursor();syncPlayback(value);redraw();
   }
   function drawStroke(stroke,length=stroke.points?.length){
     if(stroke.clear){context.clearRect(0,0,canvas.width,canvas.height);return;}
@@ -126,11 +145,22 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     }
     context.globalCompositeOperation='source-over';
   }
-  function redraw(){
+  function redraw(preview=true){
     context.clearRect(0,0,canvas.width,canvas.height);
     for(const stroke of strokes){
       if(stroke.clear){drawStroke(stroke);continue;}
       for(let i=1;i<=stroke.points.length;i++)drawStroke(stroke,i);
+    }
+    if(preview&&enabled&&space.value==='plane'&&plane){
+      const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>{
+        const world=plane.origin.clone().addScaledVector(plane.right,x*plane.size*.6).addScaledVector(plane.up,y*plane.size*.6);
+        return project([0,0,localPoint(world)]);
+      });
+      if(corners.every(Boolean)){
+        context.save();context.globalCompositeOperation='source-over';context.strokeStyle='#22d3ee';context.lineWidth=1.5;context.setLineDash([6,5]);context.beginPath();
+        corners.forEach((p,i)=>{context[i?'lineTo':'moveTo'](p[0]*canvas.width,p[1]*canvas.height);});
+        context.closePath();context.stroke();context.restore();
+      }
     }
   }
   function resize(){
@@ -145,6 +175,17 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
   function point(event){
     const bounds=canvas.getBoundingClientRect();
     const screen=[(event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height];
+    if(space.value==='plane'){
+      if(!plane)makePlane();
+      const camera=scene.getCamera();
+      const near=projectionVector.clone().set(screen[0]*2-1,1-screen[1]*2,-1).unproject(camera);
+      const far=near.clone().set(screen[0]*2-1,1-screen[1]*2,1).unproject(camera);
+      const direction=far.sub(near).normalize(),denominator=direction.dot(plane.normal);
+      if(Math.abs(denominator)<0.0001)return null;
+      const distance=plane.origin.clone().sub(near).dot(plane.normal)/denominator;
+      if(distance<0||!Number.isFinite(distance))return null;
+      screen.push(localPoint(near.addScaledVector(direction,distance)));
+    }
     if(space.value==='surface'){
       const hit=viewer.positionAndNormalFromPoint(event.clientX,event.clientY);
       if(!hit)return null;
@@ -165,7 +206,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     try{first=point(event);}catch{space.value='screen';notify('Surface picking is unavailable. Switched to screen drawing.');return;}
     if(!first)return;
     event.preventDefault();canvas.setPointerCapture(event.pointerId);
-    const stroke={erase:tool.value==='eraser',color:color.value,width:Number(width.value)*(tool.value==='eraser'?2:1)/canvas.getBoundingClientRect().width,surface:space.value==='surface',points:[first]};
+    const stroke={erase:tool.value==='eraser',color:color.value,width:Number(width.value)*(tool.value==='eraser'?2:1)/canvas.getBoundingClientRect().width,surface:space.value!=='screen',points:[first]};
     strokes.push(stroke);pointCount++;
     if(stroke.surface&&!surfaceFrame){previousView='';surfaceFrame=requestAnimationFrame(animateSurface);}
     active={id:event.pointerId,stroke};drawStroke(stroke);update();
@@ -196,7 +237,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
       output.width=Math.round(bitmap.width*scale);output.height=Math.round(bitmap.height*scale);
       const ctx=output.getContext('2d');
       ctx.drawImage(bitmap,0,0,output.width,output.height);bitmap.close();
-      ctx.drawImage(canvas,0,0,output.width,output.height);
+      redraw(false);ctx.drawImage(canvas,0,0,output.width,output.height);redraw();
       const image=await new Promise(resolve=>output.toBlob(resolve,'image/png'));
       output.width=output.height=1;
       if(!image||disposed)throw Error('Could not save this image.');
@@ -212,7 +253,7 @@ export function createDrawing({host, viewer, panel, notify, syncPlayback}) {
     get drawing(){return enabled;},
     dispose(){
       setEnabled(false);disposed=true;observer.disconnect();cancelAnimationFrame(frame);
-      cursor.remove();cancelAnimationFrame(surfaceFrame);canvas.remove();canvas.width=canvas.height=1;strokes.length=0;controls.remove();guide.remove();
+      cursor.remove();cancelAnimationFrame(surfaceFrame);canvas.remove();canvas.width=canvas.height=1;strokes.length=0;controls.remove();guide.remove();planeHelp.remove();
     }
   };
 }

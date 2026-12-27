@@ -121,6 +121,7 @@
     ".sv-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12);transition:opacity .4s ease}",
     ".sv-progress i{display:block;height:100%;width:0;background:#1caad9;transition:width .15s linear}",
     ".sv-progress.sv-done{opacity:0}",
+    "soma-viewer{container-type:inline-size}.sv-tools-toggle{display:none!important;position:absolute;bottom:10px;right:10px;z-index:6}@container(max-width:600px){soma-viewer>.sv-tools-toggle{display:inline-flex!important}soma-viewer>.sv-tools{display:none;bottom:54px;max-width:min(250px,calc(100% - 20px));padding:8px;border-radius:14px;background:#142131;border:1px solid #64748b80}soma-viewer.sv-tools-open>.sv-tools{display:flex}soma-viewer>.sv-inspect{bottom:108px}}",
     ".sv-tools{position:absolute;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100% - 20px);z-index:5}",
     ".sv-btn{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;cursor:pointer;",
     "background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(8px);transition:background .2s ease}",
@@ -430,7 +431,14 @@
       this._helpBtn = mk("help", "Help: what do the buttons do?", function () { self._toggleHelp(); }, false, "help");
       this.appendChild(t);
       this.appendChild(this._hint);
-      this.appendChild(tools);
+      var drawer = document.createElement("button");
+      drawer.type = "button"; drawer.className = "sv-btn sv-tools-toggle";
+      drawer.innerHTML = icon("inspect"); drawer.setAttribute("aria-label", "Viewer tools"); drawer.setAttribute("aria-expanded", "false");
+      drawer.addEventListener("click", function () {
+        var open = self.classList.toggle("sv-tools-open");
+        drawer.setAttribute("aria-expanded", String(open));
+      });
+      this.appendChild(tools); this.appendChild(drawer);
 
       this._onKey = function (e) { if (e.key === "Escape") { if (self._drawing?.drawing) { self._drawing.pause(); e.preventDefault(); } else if (self._drawPanel&&!self._drawPanel.hidden) { self._closeDrawing(); e.preventDefault(); } else if (self._inspectPanel&&!self._inspectPanel.hidden) { self._closeInspection(); e.preventDefault(); } else if (self._help) self._toggleHelp(); else if (self._cur) self._closeNote(true); else if (self.classList.contains("sv-expanded")) self._fullscreen(); } };
       document.addEventListener("keydown", this._onKey);
@@ -458,7 +466,7 @@
       var viewer = this._mv, token = this._tok, button = this._drawBtn, self = this;
       button.disabled = true;
       try {
-        var module = await import(BASE + "soma-drawing.mjs?v=4");
+        var module = await import(BASE + "soma-drawing.mjs?v=5");
         if (token !== this._tok || viewer !== this._mv) return;
         this._closeInspection();
         var panel = document.createElement("div"), title = document.createElement("h3"), close = document.createElement("button");
@@ -643,7 +651,7 @@
       var rows = [
         ["spin", "play", "Auto-rotate", "Starts or stops the slow spin."],
         ["anim", "anim", "Animation", "Plays or pauses the model's built-in animation."],
-        ["draw", "draw", "Draw", "Pen colours, thickness and a circular eraser. Draw pauses motion. Undo also recovers a cleared drawing. Choose Screen or 3D surface. Surface strokes stay fixed in model space while animated meshes move beneath them. Save annotated image downloads a PNG."],
+        ["draw", "draw", "Draw", "Pen colours, thickness and a circular eraser. Draw pauses motion. Undo also recovers a cleared drawing. Choose Screen, 3D surface, or 3D plane. Plane mode supports drawing in empty space with adjustable depth. Surface strokes stay fixed in model space while animated meshes move beneath them. Save annotated image downloads a PNG."],
         ["inspect", "inspect", "Inspect", "Fade selected surfaces, show wireframe or X-ray, and reset the original appearance. Internal parts must exist in the model."],
         ["notes", "pin", "Notes", "Shows or hides the numbered markers."],
         ["reset", "reset", "Reset view", "Returns the camera to the starting view."],
@@ -812,7 +820,7 @@
       this._help = null; this._toastEl = null;
       if (this._onKey) document.removeEventListener("keydown", this._onKey);
       if (this._onFs) document.removeEventListener("fullscreenchange", this._onFs);
-      this.classList.remove("sv-expanded", "sv-notes-off");
+      this.classList.remove("sv-expanded", "sv-notes-off", "sv-tools-open");
       if (SomaViewer.active === this) SomaViewer.active = null;
       this._buildStart();
     }
