@@ -44,7 +44,8 @@
     var previousSection;
     lesson.blocks.forEach(function(block, index) {
       var section=element('section',undefined,'soma-note-card soma-module-block');
-      section.id=lesson.id+'-section-'+index;
+      section.id=block.id||lesson.id+'-section-'+index;
+      section.dataset.bookmarkable=String(block.bookmarkable!==false);
       if(block.type!=='quiz')section.appendChild(element('h3',block.title));
       if(['overview','notes','fact'].includes(block.type)) {
         block.text.split(/\n\s*\n/).forEach(function(text){section.appendChild(element('p',text));});

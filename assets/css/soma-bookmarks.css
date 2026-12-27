@@ -9,3 +9,7 @@
 .soma-bookmark-button{margin:0 0 16px}
 .soma-bookmarks button:focus-visible,.soma-bookmark-button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 .soma-bookmarks button:disabled,.soma-bookmark-button:disabled{opacity:.6;cursor:wait}
+
+.soma-bookmark-button{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:9px;border-radius:10px}.soma-bookmark-button svg{display:block;pointer-events:none}.soma-bookmark-button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--primary,#60a5fa)}
+
+:is(.soma-module-block,.lb-sec,.soma-source-card,.soma-source-study,.soma-source-reference,[data-author-section])>.soma-bookmark-button{float:right;margin:0 0 10px 12px} 

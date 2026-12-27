@@ -122,3 +122,12 @@ for (const page of [...new Set(catalog.map(lesson=>lesson.page))]) {
    assert.deepEqual(missing,[],'Lesson content must have editable blocks.');
  });
 }
+
+test('block bookmarks keep stable identifiers and the administrator visibility choice',()=>{
+ const block={type:'notes',id:'block-stable',title:'Detailed notes',text:'Example',bookmarkable:false};
+ const lesson=validateLesson({...base,blocks:[block]});
+ assert.equal(lesson.blocks[0].id,'block-stable');
+ assert.equal(lesson.blocks[0].bookmarkable,false);
+ assert.equal(validateLesson({...base,blocks:[{...block,bookmarkable:true}]}).blocks[0].bookmarkable,true);
+ assert.throws(()=>validateLesson({...base,blocks:[{...block,id:'bad#id'}]}),/identifier/);
+});

@@ -18,7 +18,10 @@
   status.textContent=items.length?'':'Save a topic using its Bookmark button.';
   document.querySelectorAll('[data-bookmark-key]').forEach(function(button){
    var saved=items.some(function(item){return item.key===button.dataset.bookmarkKey;});
-   button.textContent=saved?'Bookmarked':'Bookmark';button.setAttribute('aria-pressed',String(saved));
+   button.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="'+(saved?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+   var label=(saved?'Remove bookmark for ':'Bookmark ')+(button.dataset.bookmarkTitle||'this topic');
+   button.setAttribute('aria-label',label);button.title=label;
+   button.setAttribute('aria-pressed',String(saved));
    button.hidden=!userId;button.disabled=busy.has(button.dataset.bookmarkKey);
   });
  }
@@ -31,6 +34,35 @@
   }catch(error){failure=error.message||'Could not update bookmarks.';}
   finally{if(token===version){busy.delete(key);render();if(failure)status.textContent=failure;}}
  }
+ var opening=false;
+ async function reveal(){
+  if(opening||!location.hash)return;
+  var id;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
+  var target=document.getElementById(id);
+  if(!target||!target.closest('#topicsAccordion')||!window.bootstrap?.Collapse)return;
+  opening=true;
+  try{
+   var chain=[],node=target;
+   while(node){if(node.classList.contains('accordion-collapse'))chain.unshift(node);node=node.parentElement;}
+   for(var collapse of chain){
+    if(collapse.classList.contains('show'))continue;
+    await new Promise(function(resolve){
+     var timer=setTimeout(resolve,1500);
+     collapse.addEventListener('shown.bs.collapse',function(){clearTimeout(timer);resolve();},{once:true});
+     bootstrap.Collapse.getOrCreateInstance(collapse,{toggle:false}).show();
+    });
+   }
+   target.style.scrollMarginTop='180px';target.scrollIntoView({block:'start',behavior:'instant'});
+   target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
+  }finally{opening=false;}
+ }
+ function addBookmark(target,key,name){
+  if(Array.from(target.children).some(function(node){return node.dataset.bookmarkKey===key;}))return;
+  var button=document.createElement('button');button.type='button';button.className='soma-bookmark-button';
+  button.setAttribute('data-bookmark-key',key);button.dataset.bookmarkTitle=name;button.hidden=!userId;
+  button.addEventListener('click',function(){change(key,name,items.some(function(item){return item.key===key;}));});
+  target.prepend(button);
+ }
  function buttons(){
   var page=location.pathname.split('/').pop().replace(/\.html$/,'');
   if(!/^3d(bio|chem|physics|geo|comp|culture)$/.test(page))return;
@@ -38,12 +70,22 @@
    var body=Array.from(topic.children).find(function(node){return node.classList.contains('accordion-body');});
    var label=topic.closest('.accordion-item')?.querySelector('.accordion-header .accordion-button');
    if(!body||!label||Array.from(body.children).some(function(node){return node.dataset.bookmarkKey;}))return;
-   var button=document.createElement('button');button.type='button';button.className='soma-bookmark-button';
    var key=page+'.html#'+topic.id,name=label.textContent.trim().replace(/\s+/g,' ');
-   button.setAttribute('data-bookmark-key',key);button.hidden=!userId;
-   button.addEventListener('click',function(){change(key,name,items.some(function(item){return item.key===key;}));});
-   body.prepend(button);
+   addBookmark(body,key,name);
   });
+  document.querySelectorAll('#topicsAccordion [data-author-section],#topicsAccordion .soma-module-block,#topicsAccordion .lb-sec,#topicsAccordion .soma-source-card,#topicsAccordion .soma-source-study,#topicsAccordion .soma-source-reference').forEach(function(section){
+   if(section.dataset.bookmarkable==='false')return;
+   var heading=section.querySelector('h2,h3,h4,h5,summary,.comparison-title');
+   var viewer=section.querySelector('soma-viewer,iframe');
+   if(!heading&&!viewer&&!section.matches('.quiz,.soma-lesson-quiz'))return;
+   if(section.dataset.authorSection&&!section.id)section.id='bookmark-'+section.dataset.authorSection;
+   if(!section.id){var field=section.querySelector('[data-author-key]');if(field)section.id='bookmark-'+field.dataset.authorKey;}
+   if(!section.id)return;
+   var topic=section.closest('.accordion-item'),label=topic?.querySelector('.accordion-header .accordion-button');
+   var name=(label?.textContent.trim()||'Topic')+' / '+(heading?.textContent.trim()||viewer?.getAttribute('title')||'Quiz');
+   addBookmark(section,page+'.html#'+section.id,name.replace(/\s+/g,' '));
+  });
+  reveal();
   render();
  }
  async function sync(){
@@ -57,6 +99,11 @@
  }
  window.addEventListener('soma:settings-changed',sync);
  var accordion=document.getElementById('topicsAccordion');
- if(accordion)new MutationObserver(function(){buttons();}).observe(accordion,{childList:true});
+ if(accordion){
+  var observer=new MutationObserver(function(){observer.disconnect();buttons();observer.observe(accordion,{childList:true,subtree:true});});
+  observer.observe(accordion,{childList:true,subtree:true});
+ }
+ window.addEventListener('hashchange',reveal);
+ document.addEventListener('click',function(event){var link=event.target.closest?.('.soma-bookmarks a');if(link&&new URL(link.href,location.href).hash===location.hash)reveal();});
  sync();
 }());

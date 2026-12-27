@@ -541,6 +541,7 @@
       return {header,panel,toggle};
     }
     function add(block, expanded){
+      block.id=block.id||'block-'+crypto.randomUUID();
       var labels={overview:'Overview','quick-facts':'Quick facts',concepts:'Key concepts',notes:'Detailed notes',research:'Research links',fact:'Fun fact',model:'Single viewer',comparison:'Side by side',grid:'Model grid',quiz:'Quiz question'};
       var card=node('article',undefined,'module-block-editor');
       var name=labels[block.type],row=makeStackRow(card,list,name,expanded,dirty);
@@ -589,6 +590,12 @@
         if(block.type==='grid')panel.appendChild(button('Add viewer',function(){if(models.children.length<6){modelField(models,{},true);dirty();}}));
         card.readModuleBlock=function(){return {type:block.type,title:title.value,models:Array.from(models.children,function(row){return row.readModuleModel();}),...(viewerPlacement?{viewerPlacement:viewerPlacement.value}:{}),replaceOriginal:block.replaceOriginal};};
       }
+      var bookmarkLabel=node('label',undefined,'check'),bookmark=node('input');
+      bookmark.type='checkbox';bookmark.checked=block.bookmarkable!==false;
+      bookmarkLabel.append(bookmark,node('span','Allow bookmarking this block'));panel.appendChild(bookmarkLabel);
+      guide(panel,'Signed-in learners can save a direct link to this block when enabled. Its link remains attached when you reorder it.','Block bookmarks');
+      var read=card.readModuleBlock;
+      card.readModuleBlock=function(){return {...read(),id:block.id,bookmarkable:bookmark.checked};};
       list.appendChild(card);return card;
     }
     $('addModuleBlock').addEventListener('click',function(){if(list.children.length<24){var card=add({type:$('moduleBlockType').value},true);card.querySelector('input').focus();dirty();}});
@@ -606,7 +613,7 @@
       preview.replaceChildren(narrow,wide,close,frame);preview.hidden=false;
     });
     return {
-      populate:function(lesson){originalEditor(lesson);preview.hidden=true;preview.replaceChildren();list.replaceChildren();savedBlockRows=editableBlocks(lesson).map(function(block){return add(block,false);});placement.hidden=!lesson.id?.startsWith('custom-');targetOptions(lesson.placement?.target);position.value=lesson.placement?.mode||'after';},
+      populate:function(lesson){originalEditor(lesson);preview.hidden=true;preview.replaceChildren();list.replaceChildren();savedBlockRows=editableBlocks(lesson).map(function(block,index){return add({...block,id:block.id||lesson.id+'-section-'+index},false);});placement.hidden=!lesson.id?.startsWith('custom-');targetOptions(lesson.placement?.target);position.value=lesson.placement?.mode||'after';},
       searchOriginalPage:searchOriginalPage,revealSearchResult:revealSearchResult,
       read:function(){return {originalEdits:originalEdits,originalOrder:originalOrder,blocks:Array.from(list.children,function(card){return card.readModuleBlock();}),placement:!placement.hidden&&target.value?{target:target.value,mode:position.value}:undefined};}
     };
