@@ -8,7 +8,7 @@ const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));await n
 async function dashboard({login=false,authenticated=true,confirmAnswer=true,originalHTML}={}){
   const dom=makeDOM(await readFile('admin/'+(login?'login':'index')+'.html','utf8')),calls=[],storage=new Map();let redirected;
   if(!login)storage.set('somaAdminSession',JSON.stringify({token:'a'.repeat(64),expiresAt:Date.now()+60000}));
-  if(originalHTML){const create=dom.document.createElement;dom.document.createElement=function(tag){const n=create(tag);if(tag==='template')Object.defineProperty(n,'innerHTML',{set(){n.content=makeDOM(originalHTML).document.body;}});return n;};}
+  if(originalHTML){const create=dom.document.createElement;dom.document.createElement=function(tag){const n=create(tag);if(tag==='template')Object.defineProperty(n,'innerHTML',{set(){n.content=makeDOM(originalHTML).document.body;function tags(el){el.tagName=el.tag.toUpperCase();el.children.forEach(tags);}tags(n.content);}});return n;};}
   const state={settings:{signupEnabled:true,assistantEnabled:true,miniGameEnabled:true,analyticsEnabled:true,announcement:''},lessons:[{key:'3dgeo.html#collapseOne',id:'collapseOne',page:'3dgeo.html',subject:'Geography',title:'Mountains',notes:['Original note'],published:true}],users:[{id:'learner',name:'<img onerror=bad>',email:'learner@example.test',role:'premium',status:'active',createdAt:'2026-01-01T00:00:00Z'}]};
   state.ads=[{id:'legacy-1',title:'Original ad',type:'image/jpeg',src:'assets/ads/ad-1.jpg',alt:'Advertisement',href:'',pages:['3dbio.html'],active:true,archived:false}];state.adSettings={enabled:true,interval:20,duration:5};
   const timers=new Map(),windowEvents={};let timerId=0;
@@ -218,3 +218,15 @@ test('existing lesson fields populate their draggable section instead of an orph
  const page=await dashboard({originalHTML});page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();await page.settle();
  const stack=page.$('originalContentFields').querySelector('.module-original-stack');assert.ok(stack);assert.equal(stack.children.length,1);assert.equal(stack.children[0].dataset.sectionKey,'notes-section');assert.equal(stack.children[0].querySelectorAll('input,textarea').length,2);assert.equal(page.$('originalContentFields').children.length,1);
 });
+
+for(const subject of ['3dbio','3dchem','3dphysics','3dgeo','3dcomp','3dculture']){
+ test(subject+' existing content opens in populated draggable blocks',async()=>{
+  const source=await readFile(subject+'.html','utf8');
+  const topic=source.match(/data-author-section-topic="([^"]+)"/)[1];
+  const originalHTML=source.replaceAll('"'+topic+'"','"collapseOne"');
+  const page=await dashboard({originalHTML});page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();await page.settle();
+  const stack=page.$('originalContentFields').querySelector('.module-original-stack');assert.ok(stack,'Original block stack loads');assert.ok(stack.children.length>0);
+  for(const row of stack.children)assert.ok(row.querySelectorAll('input,textarea').length>0,'Every draggable row must contain editable controls: '+row.dataset.sectionKey);
+  assert.equal(page.$('originalContentFields').children.length,1,'No disconnected Other topic content group');
+ });
+}
