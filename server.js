@@ -183,6 +183,7 @@ function authRequired(req, res, next) {
   next();
 }
 
+import('./lib/soma-monitoring.mjs').then(m=>m.configureMonitoring(process.env));
 app.disable('x-powered-by');
 app.use((req,res,next)=>{const id=crypto.randomUUID();req.requestId=id;res.setHeader('X-Request-ID',id);res.on('finish',()=>{import('./lib/soma-monitoring.mjs').then(m=>m.responseSignal(req.path,res.statusCode,id)).catch(()=>{});});next();});
 app.use(corsForLocalDevelopment);
@@ -249,7 +250,7 @@ app.use('/api/security',authOptional,async(req,res)=>{
  }catch(error){if(!error.status)console.warn(JSON.stringify({service:'soma',event:'backend_failure',reference:req.requestId}));res.status(error.status||503).json({error:error.status?error.message:'Account security is temporarily unavailable.',requestId:req.requestId});}
 });
 
-app.post('/api/site/diagnostics',(req,res)=>{res.setHeader('Cache-Control','no-store');if(JSON.stringify(req.body||{}).length>512)return res.sendStatus(413);if(req.get('origin')!==req.protocol+'://'+req.get('host'))return res.sendStatus(403);if(!['viewer_failure','upload_failure','backend_failure','client_failure'].includes(req.body?.event))return res.sendStatus(400);import('./lib/soma-monitoring.mjs').then(m=>m.reportFailure(req.body.event)).catch(()=>{});res.sendStatus(204);});
+app.post('/api/site/diagnostics',(req,res)=>{res.setHeader('Cache-Control','no-store');if(JSON.stringify(req.body||{}).length>512)return res.sendStatus(413);if(req.get('origin')!==req.protocol+'://'+req.get('host'))return res.sendStatus(403);if(!['viewer_failure','upload_failure','backend_failure','client_failure'].includes(req.body?.event))return res.sendStatus(400);import('./lib/soma-monitoring.mjs').then(m=>m.reportFailure(req.body.event,'',0,false)).catch(()=>{});res.sendStatus(204);});
 app.use('/api/site',authOptional,async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   try{const {publicSiteRequest}=await import('./lib/soma-admin.mjs');

@@ -258,9 +258,10 @@
       this._start.disabled = true;
       this._start.querySelector("strong").textContent = "Loadingâ€¦";
       var self = this, tok = this._tok = (this._tok || 0) + 1;   // lets a close tap cancel a load that is still in flight
+      var cancel=document.createElement("button");cancel.type="button";cancel.className="sv-btn sv-close";cancel.textContent="Cancel";cancel.setAttribute("aria-label","Cancel model loading");cancel.addEventListener("click",function(){self._release();self._start?.focus();});this._loadCancel=cancel;this.appendChild(cancel);
       this._loadTimer = window.setTimeout(function () { if (self._tok === tok && self._busy) self._fail(); }, 60000);
       this._slowTimer = window.setTimeout(function () {
-        if (self._tok === tok && self._busy && self._start) self._start.querySelector("strong").textContent = "Still loading… slower connections may take longer";
+        if (self._tok === tok && self._busy && self._start) self._start.querySelector("strong").textContent = "Still loading... slower connections may take longer";
       }, 12000);
       SomaViewer.loadLib().then(function () { if (self._tok === tok && self._busy) self._mount(); })
                           .catch(function () { if (self._tok === tok) self._fail(); });
@@ -322,8 +323,9 @@
       mv.addEventListener("progress", function (e) {
         var p = Math.round(((e.detail && e.detail.totalProgress) || 0) * 100);
         if (self._mv !== mv) return;
+        p=Math.max(0,Math.min(100,p));if(self._progress)self._progress.setAttribute("aria-valuenow",String(p));
         if (self._bar) self._bar.style.width = p + "%";
-        if (self._start) self._start.querySelector("strong").textContent = p < 100 ? "Loading… " + p + "%" : "Preparing 3D view…";
+        if (self._start) self._start.querySelector("strong").textContent = p < 100 ? "Loading... " + p + "%" : "Preparing 3D view...";
       });
       mv.addEventListener("load", function () { if (self._mv === mv) self._ready(); }, { once: true });
       mv.addEventListener("error", function () { if (self._mv === mv) self._fail(); }, { once: true });
@@ -341,7 +343,7 @@
 
       this.appendChild(mv);
       this._progress = document.createElement("div");
-      this._progress.className = "sv-progress";
+      this._progress.className = "sv-progress";this._progress.setAttribute("role","progressbar");this._progress.setAttribute("aria-label","Model loading progress");this._progress.setAttribute("aria-valuemin","0");this._progress.setAttribute("aria-valuemax","100");
       this._progress.innerHTML = "<i></i>";
       this._bar = this._progress.firstChild;
       this.appendChild(this._progress);
@@ -366,11 +368,13 @@
     }
 
     _ready() {
+      if(this._loadCancel){this._loadCancel.remove();this._loadCancel=null;}
       this._clearLoadTimers();
       var self = this;
       this._busy = false;
       this._placeNotes();
       if (this._start) { this._start.remove(); this._start = null; }
+      if(this._loadCancel){this._loadCancel.remove();this._loadCancel=null;}
       if (this._progress) this._progress.classList.add("sv-done");
 
       var t = document.createElement("span");
@@ -378,7 +382,7 @@
       t.textContent = this._name;
       this._hint = document.createElement("span");
       this._hint.className = "sv-hint";
-      this._hint.textContent = "If loading fails, use Try again or Return to preview. Use Present beside a subject topic for classroom teaching; Escape exits presentation. Drag to rotate Â· scroll or pinch to zoom" + (this._notes.length ? " Â· tap the numbers" : "");
+      this._hint.textContent = "Cancel stops an in-progress load and returns to preview. If loading fails, use Try again or Return to preview. Use Present beside a subject topic for classroom teaching; Escape exits presentation. Drag to rotate Â· scroll or pinch to zoom" + (this._notes.length ? " Â· tap the numbers" : "");
       var tools = document.createElement("div");
       tools.className = "sv-tools";
       var mk = function (name, label, onclick, pressed, key) {
@@ -801,6 +805,7 @@
     }
 
     _fail() {
+      if(this._loadCancel){this._loadCancel.remove();this._loadCancel=null;}
       this._clearLoadTimers();
       this._tok = (this._tok || 0) + 1;
       this._busy = false;
@@ -825,6 +830,7 @@
     // Frees the 3D scene (GPU memory) and shows the start screen again.
     _release() {
       if (!this._init) return;
+      if(this._loadCancel){this._loadCancel.remove();this._loadCancel=null;}
       this._clearLoadTimers();
       this._tok = (this._tok || 0) + 1;
       this._stopIdle();

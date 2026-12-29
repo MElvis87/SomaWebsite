@@ -483,6 +483,7 @@
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") closeModal();
+      if(event.key==='Tab'&&modal&&!modal.hidden){var controls=Array.from(modal.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"]')).filter(function(n){return !n.disabled&&!n.hidden&&n.getClientRects().length;});if(controls.length){var first=controls[0],last=controls[controls.length-1];if(event.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){event.preventDefault();last.focus();}else if(!event.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){event.preventDefault();first.focus();}}}
     });
   });
 }());

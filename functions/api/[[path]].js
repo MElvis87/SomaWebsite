@@ -1,4 +1,4 @@
-import {responseSignal,diagnosticResponse,reportFailure} from '../../lib/soma-monitoring.mjs';
+import {configureMonitoring,responseSignal,diagnosticResponse,reportFailure} from '../../lib/soma-monitoring.mjs';
 import {uploadModuleAsset,moduleAsset} from '../../lib/soma-module-assets.mjs';
 import {readJsonBody as body} from '../../lib/soma-request-body.mjs';
 import {submitFeedback} from '../../lib/soma-feedback.mjs';
@@ -519,6 +519,7 @@ async function handleRequest(context) {
 }
 
 export async function onRequest(context){
+ configureMonitoring(context.env,context.waitUntil?.bind(context));
  const requestId=crypto.randomUUID();
  if(new URL(context.request.url).pathname==='/api/site/diagnostics')return diagnosticResponse(context.request);
  try{const response=await handleRequest({...context,requestId,...(context.waitUntil?{waitUntil:context.waitUntil.bind(context)}:{})});responseSignal(new URL(context.request.url).pathname,response.status,requestId);const headers=new Headers(response.headers);headers.set('X-Request-ID',requestId);headers.set('X-Content-Type-Options','nosniff');if(new URL(context.request.url).pathname.startsWith('/api/')&&!/^\/api\/site\/(?:ad-media|module-assets)\//.test(new URL(context.request.url).pathname))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,headers});}

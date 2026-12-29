@@ -224,3 +224,5 @@ body.soma-admin select option {
 }
 
 .admin-revisions{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:12px}.admin-revisions summary{cursor:pointer;font-weight:650}.revision-preview{max-height:350px;overflow:auto;overflow-wrap:anywhere;padding:12px;margin:12px 0;background:var(--soft);border-radius:8px}.revision-preview p{white-space:pre-wrap;margin:4px 0 12px}
+
+.admin-draft-tools{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;padding:16px;border:1px solid var(--line,#8291a655);border-radius:12px}.admin-draft-tools [role=status]{flex-basis:100%}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #5894ff;outline-offset:3px}button{min-height:40px}

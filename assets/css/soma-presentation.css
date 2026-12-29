@@ -8,3 +8,5 @@
 
 /* Floating interfaces may be nested in the selected topic or use display!important. */
 body.soma-presenting #searchNavigation,body.soma-presenting .soma-search-home-launch,body.soma-presenting .soma-game,body.soma-presenting .soma-guide,body.soma-presenting .soma-tools-drawer{display:none!important}
+
+.soma-present-bar button:not(.soma-present-theme){background:#10285f;background:color-mix(in srgb,var(--primary-color,#204a9f) 40%,#07182e);color:#fff}

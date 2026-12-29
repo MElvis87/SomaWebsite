@@ -13,3 +13,8 @@ test('monitoring emits only fixed fields and never raw sensitive strings',async(
  assert.equal((await diagnosticResponse(request('{"event":"arbitrary"}'))).status,400);
  }finally{console.warn=old;}
 });
+
+test('monitoring dashboard is bounded and alerts exclude browser-submitted failures',async()=>{
+ const {configureMonitoring,monitoringSnapshot}=await import('../lib/soma-monitoring.mjs');const oldFetch=globalThis.fetch,oldWarn=console.warn;let sent=[];console.warn=()=>{};globalThis.fetch=async(url,options)=>{sent.push(JSON.parse(options.body));return new Response(null,{status:204});};
+ try{configureMonitoring({MONITOR_ALERT_URL:'https://alerts.example.test/incoming'});reportFailure('backend_failure','',503,false);assert.equal(sent.length,0);reportFailure('email_failure');assert.equal(sent.length,1);assert.deepEqual(Object.keys(sent[0]).sort(),['event','service','time']);assert.ok(monitoringSnapshot().recent.length<=100);assert.equal(monitoringSnapshot().alertsConfigured,true);reportFailure('email_failure');assert.equal(sent.length,1);}finally{configureMonitoring();globalThis.fetch=oldFetch;console.warn=oldWarn;}
+});

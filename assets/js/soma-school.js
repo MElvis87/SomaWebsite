@@ -61,6 +61,7 @@
     node('p',school.teachers.length+' / 20 teacher seats used · '+school.invitations.length+' invitations reserved'),
     node('a','Your bookmarks and preferences stay with your personal account.'));
    card.lastChild.href='index.html';
+   var summary=node('div');summary.className='school-summary';var free=Math.max(0,20-school.teachers.length-school.invitations.length),expiring=school.classes.filter(function(c){return c.expires-Date.now()<86400000;}).length;summary.append(node('p',free+' seats available'),node('p',school.invitations.length+' pending invitations'),node('p',school.classes.length+' active classrooms'),node('p',expiring+' classrooms expire within 24 hours'));card.appendChild(summary);
    school.teachers.forEach(function(teacher){
     card.appendChild(row(teacher.name||teacher.email,teacher.email,school.isOwner&&teacher.id!==school.owner?{
      label:'Remove teacher',run:function(){mutate({action:'remove-teacher',school:school.id,teacher:teacher.id});}

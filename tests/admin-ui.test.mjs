@@ -5,15 +5,16 @@ import {readFile} from 'node:fs/promises';
 import {makeDOM} from './helpers/dom.mjs';
 const code=await readFile('admin/admin.js','utf8');
 const settle=async()=>{await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));};
-async function dashboard({login=false,authenticated=true,confirmAnswer=true}={}){
+async function dashboard({login=false,authenticated=true,confirmAnswer=true,originalHTML}={}){
   const dom=makeDOM(await readFile('admin/'+(login?'login':'index')+'.html','utf8')),calls=[],storage=new Map();let redirected;
   if(!login)storage.set('somaAdminSession',JSON.stringify({token:'a'.repeat(64),expiresAt:Date.now()+60000}));
+  if(originalHTML){const create=dom.document.createElement;dom.document.createElement=function(tag){const n=create(tag);if(tag==='template')Object.defineProperty(n,'innerHTML',{set(){n.content=makeDOM(originalHTML).document.body;}});return n;};}
   const state={settings:{signupEnabled:true,assistantEnabled:true,miniGameEnabled:true,analyticsEnabled:true,announcement:''},lessons:[{key:'3dgeo.html#collapseOne',id:'collapseOne',page:'3dgeo.html',subject:'Geography',title:'Mountains',notes:['Original note'],published:true}],users:[{id:'learner',name:'<img onerror=bad>',email:'learner@example.test',role:'premium',status:'active',createdAt:'2026-01-01T00:00:00Z'}]};
   state.ads=[{id:'legacy-1',title:'Original ad',type:'image/jpeg',src:'assets/ads/ad-1.jpg',alt:'Advertisement',href:'',pages:['3dbio.html'],active:true,archived:false}];state.adSettings={enabled:true,interval:20,duration:5};
   const timers=new Map(),windowEvents={};let timerId=0;
   const local={getItem:()=> 'dark',setItem(){}};
   const context={AbortSignal,document:dom.document,Node:dom.Element,localStorage:local,sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{replace:url=>redirected=url},crypto,URL,Blob,setTimeout:(fn,ms)=>{var id=++timerId;timers.set(id,{fn,ms});return id;},clearTimeout:id=>timers.delete(id),window:{requestAnimationFrame:()=>1,cancelAnimationFrame(){},innerHeight:800,scrollBy(){},addEventListener:(name,fn)=>windowEvents[name]=fn},confirm:()=>confirmAnswer,
-    fetch:async(url,options)=>{const path=new URL(url,'https://soma.test').pathname.replace('/api/admin/',''),input=typeof options.body==='string'?JSON.parse(options.body):null;calls.push({path,options,input});let response={};if(state.pending)await state.pending;if(state.failPath===path||(state.failReadPath===path&&options.method==='GET'))return new Response(JSON.stringify({error:'Save rejected. Please try again.'}),{status:503});
+    fetch:async(url,options)=>{if(originalHTML&&String(url).startsWith('../'))return new Response(originalHTML);const path=new URL(url,'https://soma.test').pathname.replace('/api/admin/',''),input=typeof options.body==='string'?JSON.parse(options.body):null;calls.push({path,options,input});let response={};if(state.pending)await state.pending;if(state.failPath===path||(state.failReadPath===path&&options.method==='GET'))return new Response(JSON.stringify({error:'Save rejected. Please try again.'}),{status:503});
       if(!authenticated)return new Response(JSON.stringify({error:'Administrator access is required.'}),{status:401});
       if(path==='login')response={token:'b'.repeat(64),expiresAt:Date.now()+3600000};
       if(path==='me')response={user:{name:'Owner',email:'owner@example.test'}};
@@ -197,4 +198,23 @@ test('dragging a block reorders it before release and saves the visible order',a
  const saved=page.calls.find(call=>call.path==='content'&&call.options.method==='PUT');
  assert.deepEqual(saved.input.blocks.map(block=>block.title),['Third','First','Second']);
  assert.ok(page.$('moduleBuilder').querySelector('.module-field-guide summary').getAttribute('aria-label'));
+});
+
+test('lesson browser drafts recover edits without publishing and can be deleted',async()=>{
+ const page=await dashboard();page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();
+ page.$('lessonTitle').value='Recovered mountain lesson';page.events.input({target:page.$('lessonTitle')});page.windowEvents.pagehide();
+ assert.ok([...page.storage.keys()].some(k=>k.startsWith('somaLessonDraft:')));
+ page.$('lessonTitle').value='Changed again';const controls=page.$('lessonForm').querySelector('.admin-draft-tools').querySelectorAll('button');page.emit(controls[0],'click');assert.equal(page.$('lessonTitle').value,'Recovered mountain lesson');
+ assert.equal(page.calls.some(c=>c.path==='content'&&c.options.method==='PUT'),false);
+ page.emit(controls[1],'click');assert.equal([...page.storage.keys()].some(k=>k.startsWith('somaLessonDraft:')),false);
+});
+
+test('content checker flags missing titles without publishing',async()=>{
+ const page=await dashboard();page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();page.$('lessonTitle').value='';const tools=page.$('lessonForm').querySelector('.admin-draft-tools');page.emit(tools.querySelectorAll('button')[2],'click');await page.settle();assert.match(tools.textContent,/Add a topic title/);assert.equal(page.calls.some(c=>c.path==='content'&&c.options.method==='PUT'),false);
+});
+
+test('existing lesson fields populate their draggable section instead of an orphan fallback',async()=>{
+ const originalHTML='<div id="collapseOne"><div class="accordion-body"><div class="learn-block" data-author-section="notes-section" data-author-section-topic="collapseOne"><div class="lb-sec"><h5><span data-author-field="text" data-author-key="heading-1" data-author-topic="collapseOne"></span></h5><p><span data-author-field="text" data-author-key="text-1" data-author-topic="collapseOne"></span></p></div></div></div></div>';
+ const page=await dashboard({originalHTML});page.emit(page.document.querySelector('[data-tab="content"]'),'click');await page.settle();await page.settle();
+ const stack=page.$('originalContentFields').querySelector('.module-original-stack');assert.ok(stack);assert.equal(stack.children.length,1);assert.equal(stack.children[0].dataset.sectionKey,'notes-section');assert.equal(stack.children[0].querySelectorAll('input,textarea').length,2);assert.equal(page.$('originalContentFields').children.length,1);
 });

@@ -30,9 +30,10 @@
     var response=await fetch('/api/admin/'+path,{method:method||'GET',headers,credentials:'omit',cache:'no-store',...(data?{body:JSON.stringify(data)}:{})});
     var result=await response.json().catch(function(){return {};});
     if(!response.ok){if(response.status===401&&!isLogin){sessionStorage.removeItem('somaAdminSession');location.replace('login.html');}throw Error((result.error||'The request could not be completed.')+(response.status>=500&&response.headers.get('X-Request-ID')?' Reference: '+response.headers.get('X-Request-ID'):''));}
+    if(path==='me'&&result.user&&saved)sessionStorage.setItem('somaAdminSession',JSON.stringify({...saved,user:result.user}));
     if(method&&method!=='GET'&&!['login','logout'].includes(path)){
       var label={content:method==='DELETE'?'Lesson restored.':'Lesson saved.',settings:'Site controls saved.',ads:method==='DELETE'?'Ad archived.':'Ad saved.','ads/settings':'Ad delivery settings saved.',announcements:method==='PATCH'?'Announcement archived.':'Announcement published.',users:method==='DELETE'?'Account deleted.':'Account access saved.','users/plan':'Account plan saved.'}[path]||'Changes saved.';
-      if(form&&version===formVersions.get(form))formState(form,'Saved just now',false);toast(label,false);
+      if(form&&version===formVersions.get(form)){formState(form,'Saved just now',false);if(path==='content'&&typeof draftKey==='function')sessionStorage.removeItem(draftKey());}toast(label,false);
     }
     return result;
   }
@@ -57,7 +58,7 @@
       $('password').value='';sessionStorage.setItem('somaAdminSession',JSON.stringify({token:result.token,expiresAt:result.expiresAt}));location.replace('index.html');
     },button);});return;
   }
-  function edited(event){var form=event.target.closest?.('form');if(!form||!Object.values(writeForms).includes(form.id))return;formVersions.set(form,(formVersions.get(form)||0)+1);formState(form,'Unsaved changes',true);}
+  function edited(event){var form=event.target.closest?.('form');if(!form||!Object.values(writeForms).includes(form.id))return;formVersions.set(form,(formVersions.get(form)||0)+1);formState(form,'Unsaved changes',true);if(form.id==='lessonForm'){clearTimeout(draftTimer);draftTimer=setTimeout(storeDraft,600);}}
   document.addEventListener('input',edited);document.addEventListener('change',edited);
   document.addEventListener('invalid',function(event){if(Object.values(writeForms).includes(event.target.closest?.('form')?.id))toast('Please check the highlighted fields before saving.',true);},true);
   window.addEventListener('beforeunload',function(event){if(dirtyForms.size||busyForms.size){event.preventDefault();event.returnValue='';}});
@@ -254,7 +255,7 @@
             originalEdits=Array.from(values.values());dirty();
           });
         }
-        var groups=new Map(),sectionList=node('div',undefined,'module-original-stack'),sectionNodes=Array.from(sourcePage.document.querySelectorAll('[data-author-section]')).filter(function(section){return section.dataset.authorSectionTopic===lesson.id;});
+        var groups=new Map(),sectionList=node('div',undefined,'module-original-stack'),sectionNodes=Array.from(sourcePage.document.querySelectorAll('[data-author-section]')).filter(function(section){return section.dataset.authorSectionTopic===lesson.id&&fields.some(function(item){return item.closest('[data-author-section]')===section;});});
         originalFields.appendChild(sectionList);
         function recordOrder(){
           originalOrder=Array.from(sectionList.children,function(group){return group.dataset.sectionKey;});
@@ -280,7 +281,7 @@
         }
         function fieldPanel(item){
           var section=item.closest('[data-author-section]');
-          var holder=groups.get(section);
+          var holder=groups.get(section?.dataset.authorSection);
           if(!holder)holder=panelFor(null,originalFields);
           var ancestors=[];
           for(var source=item;source&&source!==section&&!source.matches('.accordion-body');source=source.parentElement){
@@ -632,6 +633,31 @@
     if(moduleEditor)moduleEditor.populate(lesson);
     $('previewLesson').href='../'+lesson.key;$('resetLesson').disabled=false;
   }
+
+  function draftKey(){var who=session()?.user?.id||session()?.user?.email||'admin';return 'somaLessonDraft:'+who+':'+selectedKey;}
+  function lessonSnapshot(){return {key:selectedKey,id:selectedKey.split('#')[1],page:$('lessonPage').value,title:$('lessonTitle').value,kind:selectedLessonKind,published:$('lessonPublished').checked,badge:{label:$('topicBadgeLabel').value,icon:$('topicBadgeIcon').value},...moduleEditor?.read()};}
+  var draftTimer;
+  function storeDraft(){if(!selectedKey||!dirtyForms.has($('lessonForm')))return;try{sessionStorage.setItem(draftKey(),JSON.stringify({time:Date.now(),lesson:lessonSnapshot()}));}catch{}}
+  $('lessonForm').addEventListener('input',function(){clearTimeout(draftTimer);draftTimer=setTimeout(storeDraft,600);});
+  $('lessonForm').addEventListener('change',function(){clearTimeout(draftTimer);draftTimer=setTimeout(storeDraft,600);});
+  window.addEventListener('pagehide',storeDraft);
+  var draftTools=node('div',undefined,'admin-draft-tools'),restoreDraft=node('button','Recover browser draft'),clearDraft=node('button','Delete browser draft'),checkContent=node('button','Check content'),validation=node('div');
+  [restoreDraft,clearDraft,checkContent].forEach(function(b){b.type='button';});validation.setAttribute('role','status');draftTools.append(restoreDraft,clearDraft,checkContent,validation);$('lessonForm').prepend(draftTools);
+  restoreDraft.addEventListener('click',function(){try{var saved=JSON.parse(sessionStorage.getItem(draftKey())||'null');if(!saved||Date.now()-saved.time>7*86400000){validation.textContent='No recent browser draft for this lesson.';return;}if(confirm('Recover this browser draft? It will not publish until you save.')){populateLesson(saved.lesson);formState($('lessonForm'),'Recovered draft — review before saving',true);}}catch{validation.textContent='Draft could not be recovered.';}});
+  clearDraft.addEventListener('click',function(){sessionStorage.removeItem(draftKey());validation.textContent='Browser draft deleted.';});
+  function validateContent(lesson){var issues=[];if(!lesson.title.trim())issues.push('Add a topic title.');
+   (lesson.blocks||[]).forEach(function(b,i){var prefix='Block '+(i+1)+': ';if(['notes','overview','fact'].includes(b.type)&&!b.text?.trim())issues.push(prefix+'add text.');if(['quick-facts','concepts'].includes(b.type)&&(!b.items?.length||b.items.some(x=>!x.trim())))issues.push(prefix+'add non-empty list items.');if(b.type==='research'&&!b.links?.length)issues.push(prefix+'add research links.');
+    if(b.type==='quiz'&&(!b.title?.trim()||!b.choices||b.choices.length<2||b.choices.some(x=>!x.trim())||!Number.isInteger(b.answer)||b.answer<0||b.answer>=b.choices.length))issues.push(prefix+'complete the question, choices and correct answer.');
+    if(['model','comparison','grid'].includes(b.type)){if(!b.models?.length)issues.push(prefix+'add a model.');(b.models||[]).forEach(function(m){if(!m.src?.trim())issues.push(prefix+'model source is empty.');});}
+    (b.links||[]).forEach(function(l){try{if(new URL(l.url).protocol!=='https:')throw Error();}catch{issues.push(prefix+'research link must use HTTPS.');}});
+   });return issues;}
+  async function checkLesson(){var lesson=lessonSnapshot(),issues=validateContent(lesson);var paths=new Set();(lesson.blocks||[]).forEach(function(b){(b.models||[]).forEach(function(m){[m.src,m.poster].filter(Boolean).forEach(function(src){try{var u=new URL(src,location.origin+'/');if(u.origin===location.origin)paths.add(u.pathname);}catch{}});});});
+   for(var path of Array.from(paths).slice(0,24)){try{var response=await fetch(path,{method:'HEAD',signal:AbortSignal.timeout(5000)});if(!response.ok||/text\/html/.test(response.headers.get('content-type')||''))issues.push('A local model or thumbnail is unavailable.');}catch{issues.push('A local asset could not be checked.');}}
+   validation.textContent=issues.length?issues.join(' '):'Checks passed. External research/Sketchfab availability needs manual review.';return issues;}
+  checkContent.addEventListener('click',function(){perform(checkLesson,checkContent);});
+  $('lessonForm').addEventListener('submit',function(event){var issues;try{issues=validateContent(lessonSnapshot());}catch{issues=['Complete the content fields.'];}if($('lessonPublished').checked&&issues.length){event.preventDefault();event.stopImmediatePropagation();validation.textContent=issues.join(' ');validation.setAttribute('tabindex','-1');validation.focus();}},true);
+  var monitor=node('article',undefined,'panel'),monitorTitle=node('h2','Errors and alerts'),monitorRefresh=node('button','Refresh error summary'),monitorBody=node('div');monitorRefresh.type='button';monitorBody.setAttribute('role','status');monitor.append(monitorTitle,monitorRefresh,monitorBody);$('overview').appendChild(monitor);
+  monitorRefresh.addEventListener('click',function(){perform(async function(){var report=await api('monitoring');monitorBody.replaceChildren(node('p',report.scope),node('p',report.alertsConfigured?'Webhook alerts configured.':'Alerts need MONITOR_ALERT_URL and optional MONITOR_ALERT_TOKEN server secrets.'));Object.entries(report.totals).forEach(function(pair){monitorBody.appendChild(node('p',pair[0]+': '+pair[1]));});if(!report.recent.length)monitorBody.appendChild(node('p','No recorded events on this instance.'));report.recent.slice(0,20).forEach(function(r){monitorBody.appendChild(node('p',r.time+' · '+r.event+' · '+(r.status||'—')));});},monitorRefresh);});
   var lessonSubject=$('lessonSubject');
   if(lessonSubject){
     Array.from($('lessonPage').children).forEach(function(subject){
