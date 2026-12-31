@@ -1,0 +1,15 @@
+/* Animate only transforms and opacity; all loops meet at identical endpoints. */
+.soma-feature-art{display:block;width:100%;height:100%;max-height:230px;color:var(--primary-color,var(--primary,#4361ee));overflow:hidden}
+.soma-feature-art :is(.sf-float,.sf-orbit,.sf-spark,.sf-signal){transform-box:view-box}
+.soma-feature-art .sf-float{transform-origin:160px 108px;animation:sf-float 6s cubic-bezier(.45,0,.55,1) infinite paused}
+.soma-feature-art .sf-orbit{transform-origin:160px 105px;animation:sf-orbit 18s linear infinite paused}
+.soma-feature-art .sf-spark,.soma-feature-art .sf-signal{animation:sf-pulse 5s cubic-bezier(.45,0,.55,1) infinite paused}
+.features-section-new .row>div:nth-child(2) .sf-float{animation-delay:-2s}
+.features-section-new .row>div:nth-child(3) .sf-float{animation-delay:-4s}
+.soma-feature-art .sf-spark{animation-delay:-1.5s}
+.soma-feature-art .sf-signal{animation-delay:-3s}
+.soma-feature-art.is-active :is(.sf-float,.sf-orbit,.sf-spark,.sf-signal){animation-play-state:running}
+@keyframes sf-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sf-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes sf-pulse{0%,100%{opacity:.65}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.soma-feature-art *{animation:none!important}}
