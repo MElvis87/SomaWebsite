@@ -1,0 +1,759 @@
+{
+  "Biology": [
+    {
+      "name": "Pflanzenzelle/Plant cell",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/72423fbd4e894160aeac61762d9ca592/embed"
+    },
+    {
+      "name": "Animal Cell",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/6a178502879d4bdaa768b44832a4069f/embed"
+    },
+    {
+      "name": "Prokaryotic cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-prokaryotic-cell.glb"
+    },
+    {
+      "name": "Stem-cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-stem-cell.glb"
+    },
+    {
+      "name": "Yeast cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-yeast-cell.glb"
+    },
+    {
+      "name": "DNA",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/60e95170b37549e3b45ee490b74bb112/embed"
+    },
+    {
+      "name": "Skeleton",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/4de7b96a351a4a35b1b6e5415277ff07/embed"
+    },
+    {
+      "name": "Biceps and upper-limb",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-biceps.glb"
+    },
+    {
+      "name": "Bone-cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-bone-cells.glb"
+    },
+    {
+      "name": "Joint",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-joint.glb"
+    },
+    {
+      "name": "Muscle-type comparison",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-muscle-types.glb"
+    },
+    {
+      "name": "Human skeletal",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-skeleton.glb"
+    },
+    {
+      "name": "3d Animated Realistic Human Heart - V2.0",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/168b474fba564f688048212e99b4159d/embed"
+    },
+    {
+      "name": "Circulatory-system",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-human-circulatory-system.glb"
+    },
+    {
+      "name": "Brain Model",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/06b780971c1d474faadc005c1036f1f7/embed"
+    },
+    {
+      "name": "Nerve cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-nerve-cell.glb"
+    },
+    {
+      "name": "Vision defects: myopia and hypermetropia",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-defects.glb"
+    },
+    {
+      "name": "Ear anatomy",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-ear.glb"
+    },
+    {
+      "name": "Eye cutaway",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-eye.glb"
+    },
+    {
+      "name": "Ileum and intestinal surface",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-ileum.glb"
+    },
+    {
+      "name": "Kidney anatomy",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-kidney.glb"
+    },
+    {
+      "name": "Premolar tooth",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-premolar.glb"
+    },
+    {
+      "name": "Skin cross-section",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-skin.glb"
+    },
+    {
+      "name": "Teeth and jaw",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-teeth.glb"
+    },
+    {
+      "name": "Gum tissue",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-thegum.glb"
+    },
+    {
+      "name": "White-blood-cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-wbc.glb"
+    },
+    {
+      "name": "Butterfly",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-butterfly.glb"
+    },
+    {
+      "name": "Chicken anatomy",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-chicken.glb"
+    },
+    {
+      "name": "Cockroach",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-cockroach.glb"
+    },
+    {
+      "name": "Cow",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-cow.glb"
+    },
+    {
+      "name": "Fish",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-fish.glb"
+    },
+    {
+      "name": "Honey bee",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-honey-bee.glb"
+    },
+    {
+      "name": "Millipede",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-millipede.glb"
+    },
+    {
+      "name": "Mitosis stages",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-mitosis.glb"
+    },
+    {
+      "name": "Bacterial Cell Model",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/d8d0207a54b443f68c24deb7673d5f55/embed"
+    },
+    {
+      "name": "Amoeba",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/Amoeba.glb"
+    },
+    {
+      "name": "Dicotyledon seed",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-dicot.glb"
+    },
+    {
+      "name": "Epigeal germination",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-epigeal-germination.glb"
+    },
+    {
+      "name": "Flower structure",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-flower.glb"
+    },
+    {
+      "name": "Plant branching and leaves",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-generic-plant.glb"
+    },
+    {
+      "name": "Hypogeal germination",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-hypogeal-germination.glb"
+    },
+    {
+      "name": "Monocotyledon seed",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-monocot.glb"
+    },
+    {
+      "name": "Mushroom",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-mushroom.glb"
+    },
+    {
+      "name": "Root-hair cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-root-hair-cell.glb"
+    },
+    {
+      "name": "Xylem and phloem",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-xylem-and-phloem.glb"
+    },
+    {
+      "name": "Egg structure",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-egg.glb"
+    },
+    {
+      "name": "Mosquito larva",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-mosquito-larvae-final.glb"
+    },
+    {
+      "name": "Mosquito adult",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-mosquito-model.glb"
+    },
+    {
+      "name": "Mosquito pupa",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/source-mosquito-pupa.glb"
+    },
+    {
+      "name": "Phospholipid bilayer and channel",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/membranes.glb"
+    },
+    {
+      "name": "Mitochondrion cutaway",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/respiration.glb"
+    },
+    {
+      "name": "Chloroplast: grana and stroma",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/photosynthesis.glb"
+    },
+    {
+      "name": "Meiosis: two divisions and four products",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/meiosis.glb"
+    },
+    {
+      "name": "Double circulation: heart, lungs and body",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/circulation.glb"
+    },
+    {
+      "name": "Neuron with myelin and branching terminals",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/neurons.glb"
+    },
+    {
+      "name": "Nephron and surrounding blood supply",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/kidneys.glb"
+    },
+    {
+      "name": "Food-web connections",
+      "source": "Local",
+      "path": "assets/3dmodels/Biology/food-webs.glb"
+    }
+  ],
+  "Chemistry": [
+    {
+      "name": "Bunsen burner",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/source-bunsenburner.glb"
+    },
+    {
+      "name": "Atom",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/8ea2315dc6ae40a4b7c1d2eb75305d2c/embed"
+    },
+    {
+      "name": "Ice - Water molecules",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/be7495bb85b84bc18c615cc4e91103a2/embed"
+    },
+    {
+      "name": "Liebig condenser",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/LiebigCondenser.glb"
+    },
+    {
+      "name": "Carbon-12 shell diagram",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/atomic-structure.glb"
+    },
+    {
+      "name": "Sodium chloride lattice",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/ionic-lattices.glb"
+    },
+    {
+      "name": "Water, methane and carbon dioxide",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/molecular-shape.glb"
+    },
+    {
+      "name": "Balanced reaction: 2H\u2082 + O\u2082 \u2192 2H\u2082O",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/moles.glb"
+    },
+    {
+      "name": "Titration apparatus",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/acids-buffers.glb"
+    },
+    {
+      "name": "Activation energy with and without a catalyst",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/equilibrium.glb"
+    },
+    {
+      "name": "Butane and 2-methylpropane carbon skeletons",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/organic-isomers.glb"
+    },
+    {
+      "name": "Zinc\u2013copper galvanic cell",
+      "source": "Local",
+      "path": "assets/3dmodels/Chemistry/electrochemistry.glb"
+    }
+  ],
+  "Physics": [
+    {
+      "name": "Pendulum",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-pendulum.glb"
+    },
+    {
+      "name": "Vernier caliper",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-vernier-caniper.glb"
+    },
+    {
+      "name": "Pulley systems",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-pulleys.glb"
+    },
+    {
+      "name": "Block and Tackle",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/a25fab89be224ff8be071b93b2dc6f73/embed"
+    },
+    {
+      "name": "Vacuum-flask structure",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-thermos-flask.glb"
+    },
+    {
+      "name": "Electric bell",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/ElectricBell.glb"
+    },
+    {
+      "name": "Capacitor",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-capacitor.glb"
+    },
+    {
+      "name": "Cathode-ray tube",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-crt.glb"
+    },
+    {
+      "name": "Simple electric circuit",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-simple-circuit.glb"
+    },
+    {
+      "name": "USB device",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-usb-wd.glb"
+    },
+    {
+      "name": "LED circuit",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-wc-led.glb"
+    },
+    {
+      "name": "AC motor",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-ac-motor.glb"
+    },
+    {
+      "name": "DC motor",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-dcmotorbaked.glb"
+    },
+    {
+      "name": "Electromagnetic induction",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-induction.glb"
+    },
+    {
+      "name": "Magnet and field",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-magnet.glb"
+    },
+    {
+      "name": "Reed switch",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-reed-switch.glb"
+    },
+    {
+      "name": "Van de Graaff generator",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-van-de-graaf-generator.glb"
+    },
+    {
+      "name": "Glass prism",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-glass-prism.glb"
+    },
+    {
+      "name": "Atomic structure",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-atom.glb"
+    },
+    {
+      "name": "Particle Wave",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/072b42ac6b8d4c93a55f3c524e44b2f3/embed"
+    },
+    {
+      "name": "Electromagnetic-wave propagation",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-propagation-em-waves.glb"
+    },
+    {
+      "name": "Geiger\u2013M\u00fcller tube",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-geiger-muller-tube.glb"
+    },
+    {
+      "name": "Volume by displacement",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/source-finding-volume-of-an-irregular-object.glb"
+    },
+    {
+      "name": "Solar System Model",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/ca0a6f6971a94fcc8d47421342dc6f40/embed"
+    },
+    {
+      "name": "Trolley force diagram",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/forces.glb"
+    },
+    {
+      "name": "Lever, fulcrum and moment arms",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/moments.glb"
+    },
+    {
+      "name": "Pulley lifting and gravitational energy",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/energy.glb"
+    },
+    {
+      "name": "Series lamps with a parallel branch",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/circuits.glb"
+    },
+    {
+      "name": "Transformer core and windings",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/induction.glb"
+    },
+    {
+      "name": "Transverse and longitudinal wave snapshots",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/waves.glb"
+    },
+    {
+      "name": "Convex lens principal rays",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/optics.glb"
+    },
+    {
+      "name": "Particles in solid, liquid and gas",
+      "source": "Local",
+      "path": "assets/3dmodels/Physics/thermal.glb"
+    }
+  ],
+  "Geography": [
+    {
+      "name": "Lush Mountain V1",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/2eec0a89325049d19afc33dafcd46071/embed"
+    },
+    {
+      "name": "Mt. Etna - Geological Map",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/630d92f5d1204a9b83df65424add7863/embed"
+    },
+    {
+      "name": "Fjord landscape",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-fjord.glb"
+    },
+    {
+      "name": "Landscape-feature collection",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-landscapes1.glb"
+    },
+    {
+      "name": "Anemometer",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-anemometer.glb"
+    },
+    {
+      "name": "Barometer",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-barometer.glb"
+    },
+    {
+      "name": "Rain-formation",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-rainformation.glb"
+    },
+    {
+      "name": "Rain gauge",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-raingauge.glb"
+    },
+    {
+      "name": "Stevenson screen",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-stevenson-screen.glb"
+    },
+    {
+      "name": "Windsock",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/source-windsock.glb"
+    },
+    {
+      "name": "Oceanic\u2013continental subduction",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/plate-boundaries.glb"
+    },
+    {
+      "name": "Rock-cycle cross-section",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/rock-cycle.glb"
+    },
+    {
+      "name": "Drainage basin and tributaries",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/rivers.glb"
+    },
+    {
+      "name": "Headlands, bay and longshore transport",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/coasts.glb"
+    },
+    {
+      "name": "Earth\u2019s axial tilt through the year",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/seasons.glb"
+    },
+    {
+      "name": "Solar energy and terrestrial infrared",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/weather-climate.glb"
+    },
+    {
+      "name": "Terrain terraces and contour lines",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/maps-gis.glb"
+    },
+    {
+      "name": "Urban land use and connected streets",
+      "source": "Local",
+      "path": "assets/3dmodels/Geography/settlements.glb"
+    }
+  ],
+  "Computer Studies": [
+    {
+      "name": "Asus Z170-P Motherboard",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/b998596cfc4945a0bc7b016005c39321/embed"
+    },
+    {
+      "name": "Microchip - Prototype",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/7d00abe914664a17b4bf18c6e851e7eb/embed"
+    },
+    {
+      "name": "Router",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/ac86d8ae65a54f4aa99d7d624f71e5f4/embed"
+    },
+    {
+      "name": "Eight-bit register: 01000001",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/binary.glb"
+    },
+    {
+      "name": "Computer: CPU, RAM and solid-state storage",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/cpu-memory.glb"
+    },
+    {
+      "name": "Half-adder logic: AND carry and XOR sum",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/logic-gates.glb"
+    },
+    {
+      "name": "Binary search in an ordered array",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/algorithms.glb"
+    },
+    {
+      "name": "Client, router, DNS and web server",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/networks.glb"
+    },
+    {
+      "name": "Relational tables and enrollment links",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/databases.glb"
+    },
+    {
+      "name": "Browser\u2013server trust boundary",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/cybersecurity.glb"
+    },
+    {
+      "name": "Mesh detail and simplification",
+      "source": "Local",
+      "path": "assets/3dmodels/Computing/graphics-ai.glb"
+    }
+  ],
+  "Culture": [
+    {
+      "name": "African Drum",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/3b09e1d365be4f069417b2f54ba4e7c4/embed"
+    },
+    {
+      "name": "Engalabi (long drum)",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/LongDrum.glb"
+    },
+    {
+      "name": "Kalangu (talking drum)",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/KalanguDrum.glb"
+    },
+    {
+      "name": "Acholi headdress",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/source-acholi-headdress.glb"
+    },
+    {
+      "name": "Adungu construction",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/source-adungu.glb"
+    },
+    {
+      "name": "Tooro royal-crown",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/source-tooro-king-crown.glb"
+    },
+    {
+      "name": "Tooro coronation-outfit",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/source-toro-king-corronation-outfit.glb"
+    },
+    {
+      "name": "European Artifact",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/f8d95e9ae0324e69b257a5e50adeca0e/embed"
+    },
+    {
+      "name": "Jar with Ancient Deity",
+      "source": "Sketchfab",
+      "path": "https://sketchfab.com/models/4632650bcf034b0f8802081e924769a9/embed"
+    },
+    {
+      "name": "Barkcloth materials and beating tool",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/baganda.glb"
+    },
+    {
+      "name": "Gourd-trumpet air-column study",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/basoga.glb"
+    },
+    {
+      "name": "Bowl-lyre construction study",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/madi.glb"
+    },
+    {
+      "name": "Strip weaving: warp and weft",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/kente.glb"
+    },
+    {
+      "name": "Plucked lute construction study",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/gnawa.glb"
+    },
+    {
+      "name": "Finger-plucked instrument: tongue and bridge construction",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/mbira.glb"
+    },
+    {
+      "name": "Flexible fiber bag: mesh and carrying structure",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/papua-noken.glb"
+    },
+    {
+      "name": "Ger structural framework",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/mongol-ger.glb"
+    },
+    {
+      "name": "Ground loom and warp-faced weave",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/bedouin-sadu.glb"
+    },
+    {
+      "name": "Knitted textile: enlarged loop structure",
+      "source": "Local",
+      "path": "assets/3dmodels/Culture/taquile.glb"
+    }
+  ]
+}

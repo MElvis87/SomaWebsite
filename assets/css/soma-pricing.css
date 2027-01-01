@@ -44,6 +44,7 @@
   #pricing>.row {
     display:flex!important;
     flex-wrap:nowrap!important;
+    justify-content:flex-start!important;
     overflow-x:auto;
     scroll-snap-type:x mandatory;
     scroll-behavior:smooth;
@@ -52,7 +53,7 @@
     gap:18px;
     scrollbar-width:thin;
   }
-  #pricing>.row>div { flex:0 0 min(84vw,410px);scroll-snap-align:center; }
+  #pricing>.row>div { flex:0 0 min(100%,410px);scroll-snap-align:start; }
   .soma-pricing-controls { display:flex; }
 }
 @media(prefers-reduced-motion:reduce) {

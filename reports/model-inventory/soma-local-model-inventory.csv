@@ -1,0 +1,131 @@
+subject,model,path
+Biology,Amoeba,assets/3dmodels/Biology/Amoeba.glb
+Biology,Biceps and upper-limb,assets/3dmodels/Biology/source-biceps.glb
+Biology,Bone-cell,assets/3dmodels/Biology/source-bone-cells.glb
+Biology,Butterfly,assets/3dmodels/Biology/source-butterfly.glb
+Biology,Chicken anatomy,assets/3dmodels/Biology/source-chicken.glb
+Biology,Chloroplast: grana and stroma,assets/3dmodels/Biology/photosynthesis.glb
+Biology,Circulatory-system,assets/3dmodels/Biology/source-human-circulatory-system.glb
+Biology,Cockroach,assets/3dmodels/Biology/source-cockroach.glb
+Biology,Cow,assets/3dmodels/Biology/source-cow.glb
+Biology,Dicotyledon seed,assets/3dmodels/Biology/source-dicot.glb
+Biology,"Double circulation: heart, lungs and body",assets/3dmodels/Biology/circulation.glb
+Biology,Ear anatomy,assets/3dmodels/Biology/source-ear.glb
+Biology,Egg structure,assets/3dmodels/Biology/source-egg.glb
+Biology,Epigeal germination,assets/3dmodels/Biology/source-epigeal-germination.glb
+Biology,Eye cutaway,assets/3dmodels/Biology/source-eye.glb
+Biology,Fish,assets/3dmodels/Biology/source-fish.glb
+Biology,Flower structure,assets/3dmodels/Biology/source-flower.glb
+Biology,Food-web connections,assets/3dmodels/Biology/food-webs.glb
+Biology,Gum tissue,assets/3dmodels/Biology/source-thegum.glb
+Biology,Honey bee,assets/3dmodels/Biology/source-honey-bee.glb
+Biology,Human skeletal,assets/3dmodels/Biology/source-skeleton.glb
+Biology,Hypogeal germination,assets/3dmodels/Biology/source-hypogeal-germination.glb
+Biology,Ileum and intestinal surface,assets/3dmodels/Biology/source-ileum.glb
+Biology,Interactive 3D model of a human heart,assets/3dmodels/Heart.glb
+Biology,Joint,assets/3dmodels/Biology/source-joint.glb
+Biology,Kidney anatomy,assets/3dmodels/Biology/source-kidney.glb
+Biology,Meiosis: two divisions and four products,assets/3dmodels/Biology/meiosis.glb
+Biology,Millipede,assets/3dmodels/Biology/source-millipede.glb
+Biology,Mitochondrion cutaway,assets/3dmodels/Biology/respiration.glb
+Biology,Mitosis stages,assets/3dmodels/Biology/source-mitosis.glb
+Biology,Monocotyledon seed,assets/3dmodels/Biology/source-monocot.glb
+Biology,Mosquito adult,assets/3dmodels/Biology/source-mosquito-model.glb
+Biology,Mosquito larva,assets/3dmodels/Biology/source-mosquito-larvae-final.glb
+Biology,Mosquito pupa,assets/3dmodels/Biology/source-mosquito-pupa.glb
+Biology,Muscle-type comparison,assets/3dmodels/Biology/source-muscle-types.glb
+Biology,Mushroom,assets/3dmodels/Biology/source-mushroom.glb
+Biology,Nephron and surrounding blood supply,assets/3dmodels/Biology/kidneys.glb
+Biology,Nerve cell,assets/3dmodels/Biology/source-nerve-cell.glb
+Biology,Neuron with myelin and branching terminals,assets/3dmodels/Biology/neurons.glb
+Biology,Phospholipid bilayer and channel,assets/3dmodels/Biology/membranes.glb
+Biology,Plant branching and leaves,assets/3dmodels/Biology/source-generic-plant.glb
+Biology,Premolar tooth,assets/3dmodels/Biology/source-premolar.glb
+Biology,Prokaryotic cell,assets/3dmodels/Biology/source-prokaryotic-cell.glb
+Biology,Root-hair cell,assets/3dmodels/Biology/source-root-hair-cell.glb
+Biology,Skin cross-section,assets/3dmodels/Biology/source-skin.glb
+Biology,Stem-cell,assets/3dmodels/Biology/source-stem-cell.glb
+Biology,Teeth and jaw,assets/3dmodels/Biology/source-teeth.glb
+Biology,Vision defects: myopia and hypermetropia,assets/3dmodels/Biology/source-defects.glb
+Biology,White-blood-cell,assets/3dmodels/Biology/source-wbc.glb
+Biology,Xylem and phloem,assets/3dmodels/Biology/source-xylem-and-phloem.glb
+Biology,Yeast cell,assets/3dmodels/Biology/source-yeast-cell.glb
+Chemistry,Activation energy with and without a catalyst,assets/3dmodels/Chemistry/equilibrium.glb
+Chemistry,Balanced reaction: 2H₂ + O₂ → 2H₂O,assets/3dmodels/Chemistry/moles.glb
+Chemistry,Bunsen burner,assets/3dmodels/Chemistry/source-bunsenburner.glb
+Chemistry,Butane and 2-methylpropane carbon skeletons,assets/3dmodels/Chemistry/organic-isomers.glb
+Chemistry,Carbon-12 shell diagram,assets/3dmodels/Chemistry/atomic-structure.glb
+Chemistry,Liebig condenser,assets/3dmodels/Chemistry/LiebigCondenser.glb
+Chemistry,Sodium chloride lattice,assets/3dmodels/Chemistry/ionic-lattices.glb
+Chemistry,Titration apparatus,assets/3dmodels/Chemistry/acids-buffers.glb
+Chemistry,"Water, methane and carbon dioxide",assets/3dmodels/Chemistry/molecular-shape.glb
+Chemistry,Zinc–copper galvanic cell,assets/3dmodels/Chemistry/electrochemistry.glb
+Computer Studies,Binary search in an ordered array,assets/3dmodels/Computing/algorithms.glb
+Computer Studies,Browser–server trust boundary,assets/3dmodels/Computing/cybersecurity.glb
+Computer Studies,"Client, router, DNS and web server",assets/3dmodels/Computing/networks.glb
+Computer Studies,"Computer: CPU, RAM and solid-state storage",assets/3dmodels/Computing/cpu-memory.glb
+Computer Studies,Eight-bit register: 01000001,assets/3dmodels/Computing/binary.glb
+Computer Studies,Half-adder logic: AND carry and XOR sum,assets/3dmodels/Computing/logic-gates.glb
+Computer Studies,Mesh detail and simplification,assets/3dmodels/Computing/graphics-ai.glb
+Computer Studies,Relational tables and enrollment links,assets/3dmodels/Computing/databases.glb
+Culture,Acholi headdress,assets/3dmodels/Culture/source-acholi-headdress.glb
+Culture,Adungu construction,assets/3dmodels/Culture/source-adungu.glb
+Culture,Barkcloth materials and beating tool,assets/3dmodels/Culture/baganda.glb
+Culture,Bowl-lyre construction study,assets/3dmodels/Culture/madi.glb
+Culture,Engalabi (long drum),assets/3dmodels/Culture/LongDrum.glb
+Culture,Finger-plucked instrument: tongue and bridge construction,assets/3dmodels/Culture/mbira.glb
+Culture,Flexible fiber bag: mesh and carrying structure,assets/3dmodels/Culture/papua-noken.glb
+Culture,Ger structural framework,assets/3dmodels/Culture/mongol-ger.glb
+Culture,Gourd-trumpet air-column study,assets/3dmodels/Culture/basoga.glb
+Culture,Ground loom and warp-faced weave,assets/3dmodels/Culture/bedouin-sadu.glb
+Culture,Kalangu (talking drum),assets/3dmodels/Culture/KalanguDrum.glb
+Culture,Knitted textile: enlarged loop structure,assets/3dmodels/Culture/taquile.glb
+Culture,Plucked lute construction study,assets/3dmodels/Culture/gnawa.glb
+Culture,Strip weaving: warp and weft,assets/3dmodels/Culture/kente.glb
+Culture,Tooro coronation-outfit,assets/3dmodels/Culture/source-toro-king-corronation-outfit.glb
+Culture,Tooro royal-crown,assets/3dmodels/Culture/source-tooro-king-crown.glb
+Geography,Anemometer,assets/3dmodels/Geography/source-anemometer.glb
+Geography,Barometer,assets/3dmodels/Geography/source-barometer.glb
+Geography,Drainage basin and tributaries,assets/3dmodels/Geography/rivers.glb
+Geography,Earth’s axial tilt through the year,assets/3dmodels/Geography/seasons.glb
+Geography,Fjord landscape,assets/3dmodels/Geography/source-fjord.glb
+Geography,"Headlands, bay and longshore transport",assets/3dmodels/Geography/coasts.glb
+Geography,Landscape-feature collection,assets/3dmodels/Geography/source-landscapes1.glb
+Geography,Oceanic–continental subduction,assets/3dmodels/Geography/plate-boundaries.glb
+Geography,Rain gauge,assets/3dmodels/Geography/source-raingauge.glb
+Geography,Rain-formation,assets/3dmodels/Geography/source-rainformation.glb
+Geography,Rock-cycle cross-section,assets/3dmodels/Geography/rock-cycle.glb
+Geography,Solar energy and terrestrial infrared,assets/3dmodels/Geography/weather-climate.glb
+Geography,Stevenson screen,assets/3dmodels/Geography/source-stevenson-screen.glb
+Geography,Terrain terraces and contour lines,assets/3dmodels/Geography/maps-gis.glb
+Geography,Urban land use and connected streets,assets/3dmodels/Geography/settlements.glb
+Geography,Windsock,assets/3dmodels/Geography/source-windsock.glb
+Physics,AC motor,assets/3dmodels/Physics/source-ac-motor.glb
+Physics,Atomic structure,assets/3dmodels/Physics/source-atom.glb
+Physics,Capacitor,assets/3dmodels/Physics/source-capacitor.glb
+Physics,Cathode-ray tube,assets/3dmodels/Physics/source-crt.glb
+Physics,Convex lens principal rays,assets/3dmodels/Physics/optics.glb
+Physics,DC motor,assets/3dmodels/Physics/source-dcmotorbaked.glb
+Physics,Electric bell,assets/3dmodels/Physics/ElectricBell.glb
+Physics,Electromagnetic induction,assets/3dmodels/Physics/source-induction.glb
+Physics,Electromagnetic-wave propagation,assets/3dmodels/Physics/source-propagation-em-waves.glb
+Physics,Geiger–Müller tube,assets/3dmodels/Physics/source-geiger-muller-tube.glb
+Physics,Glass prism,assets/3dmodels/Physics/source-glass-prism.glb
+Physics,LED circuit,assets/3dmodels/Physics/source-wc-led.glb
+Physics,"Lever, fulcrum and moment arms",assets/3dmodels/Physics/moments.glb
+Physics,Magnet and field,assets/3dmodels/Physics/source-magnet.glb
+Physics,"Particles in solid, liquid and gas",assets/3dmodels/Physics/thermal.glb
+Physics,Pendulum,assets/3dmodels/Physics/source-pendulum.glb
+Physics,Pulley lifting and gravitational energy,assets/3dmodels/Physics/energy.glb
+Physics,Pulley systems,assets/3dmodels/Physics/source-pulleys.glb
+Physics,Reed switch,assets/3dmodels/Physics/source-reed-switch.glb
+Physics,Series lamps with a parallel branch,assets/3dmodels/Physics/circuits.glb
+Physics,Simple electric circuit,assets/3dmodels/Physics/source-simple-circuit.glb
+Physics,Transformer core and windings,assets/3dmodels/Physics/induction.glb
+Physics,Transverse and longitudinal wave snapshots,assets/3dmodels/Physics/waves.glb
+Physics,Trolley force diagram,assets/3dmodels/Physics/forces.glb
+Physics,USB device,assets/3dmodels/Physics/source-usb-wd.glb
+Physics,Vacuum-flask structure,assets/3dmodels/Physics/source-thermos-flask.glb
+Physics,Van de Graaff generator,assets/3dmodels/Physics/source-van-de-graaf-generator.glb
+Physics,Vernier caliper,assets/3dmodels/Physics/source-vernier-caniper.glb
+Physics,Volume by displacement,assets/3dmodels/Physics/source-finding-volume-of-an-irregular-object.glb
