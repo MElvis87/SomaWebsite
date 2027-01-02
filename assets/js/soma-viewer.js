@@ -284,6 +284,7 @@
       mv.setAttribute("interpolation-decay", "120");
       mv.setAttribute("loading", "eager");
       mv.setAttribute("reveal", "auto");
+      if (this.getAttribute("camera-target")) mv.setAttribute("camera-target", this.getAttribute("camera-target"));
       if (this.getAttribute("camera-orbit")) mv.setAttribute("camera-orbit", this.getAttribute("camera-orbit"));
       if (this.getAttribute("ar") !== "false") {
         // Default skips Google's Scene Viewer, which re-downloads the file and may not read Meshopt or KTX2.
@@ -399,6 +400,7 @@
         return b;
       };
       this._spinBtn = mk("pause", "Auto-rotate", function () {
+        if(!self._mv.autoRotate && self.getAttribute("camera-target")){self._closeNote(false);self._mv.cameraTarget=self.getAttribute("camera-target");}
         self._mv.autoRotate = !self._mv.autoRotate;
         self._spin = self._mv.autoRotate;
         self._syncSpin();
@@ -748,7 +750,7 @@
     _reset() {
       var mv = this._mv;
       this._closeNote(false);
-      mv.cameraTarget = "auto auto auto";
+      mv.cameraTarget = this.getAttribute("camera-target") || "auto auto auto";
       mv.cameraOrbit = this.getAttribute("camera-orbit") || "0deg 75deg 105%";
       mv.fieldOfView = "auto";
       if (this.getAttribute("auto-rotate") !== "false" && !reduceMotion && !lowData) { mv.autoRotate = true; this._spin = true; }
@@ -797,7 +799,7 @@
       this._cur.classList.remove("sv-on");
       this._cur = null;
       if (restoreView) {
-        this._mv.cameraTarget = "auto auto auto";
+        this._mv.cameraTarget = this.getAttribute("camera-target") || "auto auto auto";
         this._mv.cameraOrbit = this.getAttribute("camera-orbit") || "0deg 75deg 105%";
         if (this._wasSpinning) this._mv.autoRotate = true;
         this._syncSpin();

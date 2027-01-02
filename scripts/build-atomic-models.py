@@ -37,9 +37,14 @@ for e in rows:
  def node(mesh,position,scale):nodes.append({'mesh':mesh,'translation':position,'scale':[scale]*3})
  total=e['isotope']
  for i in range(total):
-  a=i*2.399963;z=1-2*(i+.5)/total;r=.37*(total/40)**(1/3);v=math.sqrt(1-z*z);node(0 if i<e['z'] else 1,[r*v*math.cos(a),r*z,r*v*math.sin(a)],.13)
+  # Antipodal pairs keep the nucleus bounds and the full model centred at zero.
+  offset=total%2
+  if offset and i==0:position=[0,0,0]
+  else:
+   pair=(i-offset)//2;sign=1 if (i-offset)%2==0 else -1;count=total//2;a=pair*2.399963;z=1-2*(pair+.5)/count;r=.37*(total/40)**(1/3);v=math.sqrt(1-z*z);position=[sign*r*v*math.cos(a),sign*r*z,sign*r*v*math.sin(a)]
+  node(0 if i<e['z'] else 1,position,.13)
  for i,count in enumerate(e['shells']):
-  radius=1.05+i*.7;node(3,[0,0,0],radius)
+  radius=1.05+i*.7;node(3,[0,0,0],radius+.11)
   for j in range(count):
    a=j/count*math.tau+i*.4;node(2,[radius*math.cos(a),0,radius*math.sin(a)],.105)
  doc={'asset':{'version':'2.0','generator':'Soma original atomic teaching model'},'scene':0,'scenes':[{'nodes':list(range(len(nodes)))}],'nodes':nodes,'meshes':meshes,'materials':[{'name':name,'pbrMetallicRoughness':{'baseColorFactor':color,'metallicFactor':.1,'roughnessFactor':.35},'doubleSided':True} for name,color in [('Protons',[.85,.12,.22,1]),('Neutrons',[.2,.45,.85,1]),('Electrons',[.2,.8,.95,1]),('Schematic shells',[.55,.65,.8,1])]],'buffers':[{'byteLength':len(binary)}],'bufferViews':views,'accessors':acc}
