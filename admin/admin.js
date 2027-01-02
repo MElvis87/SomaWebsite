@@ -127,7 +127,7 @@
     if(!list)return null;
     var originalTools=$('originalContentTools'),originalFields=$('originalContentFields');
     var originalLesson, originalEdits, originalOrder, originalVersion=0;
-    var originals=new Map(),fieldLabels={text:'Text',link:'Link address',image:'Image address',model:'GLB or GLTF address',poster:'Thumbnail address',sketchfab:'Sketchfab embed URL',annotation:'Annotation text',answer:'Correct choice index (0 is the first option)', 'legacy-answer':'Correct option (1 yes, 0 no)',explanation:'Answer explanation',title:'Display title',alt:'Alternative text',position:'Position',surface:'Surface coordinates',normal:'Surface direction',at:'Relative coordinates'};
+    var originals=new Map(),fieldLabels={text:'Text',link:'Link address',image:'Image address',model:'GLB or GLTF address',poster:'Thumbnail address',sketchfab:'Sketchfab embed URL',annotation:'Annotation text',answer:'Correct choice index (0 is the first option)', 'legacy-answer':'Correct answer for this choice (1 = correct, 0 = incorrect)',explanation:'Answer explanation',title:'Display title',alt:'Alternative text',position:'Position',surface:'Surface coordinates',normal:'Surface direction',at:'Relative coordinates'};
     function originalEditor(lesson){
       originalLesson=lesson;originalEdits=lesson.originalEdits;originalOrder=lesson.originalOrder;
       originalVersion++;
@@ -153,7 +153,7 @@
       if(section.matches('.learn-block'))return 'Detailed notes';
       if(section.matches('.soma-source-card'))return headingText||'Model and study notes';
       if(section.matches('.soma-lesson-quiz,.quiz'))return 'Quiz';
-      if(section.matches('.soma-quiz-question,.qz-q'))return 'Question';
+      if(section.matches('.soma-quiz-question,.qz-q'))return section.querySelector('legend,.qz-t')?.textContent.trim()||'Question';
       var viewer=section.matches('soma-viewer,[data-author-field="sketchfab"]')?section:
         section.querySelector('soma-viewer,[data-author-field="sketchfab"]');
       if(viewer&&section.matches('.model-container,.comparison-item,.sketchfab-embed-wrapper,soma-viewer,[data-author-field="sketchfab"]')){

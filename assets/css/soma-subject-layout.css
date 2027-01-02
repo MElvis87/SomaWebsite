@@ -95,3 +95,35 @@ body.soma-subject #topicsAccordion :is(.learn-block,.soma-module-notes-viewer,.s
 body.soma-subject #topicsAccordion :is(.lb-sec,.soma-module-block,.soma-source-study,.soma-source-reference) { display:flow-root; overflow-wrap:anywhere; }
 body.soma-subject #topicsAccordion .learn-block { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media(max-width:767.98px){body.soma-subject #topicsAccordion .learn-block{grid-template-columns:minmax(0,1fr)}}
+
+.soma-lesson-quiz>.soma-quiz-heading{font-size:1.05rem;line-height:1.5;font-weight:700;margin:0 0 1.1rem;color:inherit}
+
+/* Managed lessons share the established teaching-card presentation. */
+.soma-module-teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0;min-width:0}
+body.soma-subject #topicsAccordion .soma-module-block{background:rgba(67,97,238,.07);border:1px solid rgba(67,97,238,.15);border-radius:12px;padding:14px 16px;margin:0;min-width:0}
+body.soma-subject #topicsAccordion .soma-module-block>h3{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--primary,#4361ee);margin:0 0 8px;line-height:1.5}
+body.soma-subject #topicsAccordion .soma-module-block p,body.soma-subject #topicsAccordion .soma-module-block li{font-size:.95rem;line-height:1.6}
+.soma-module-teaching-grid>[data-block-type="notes"],.soma-module-teaching-grid>[data-block-type="fact"]{grid-column:1/-1}
+body.soma-subject #topicsAccordion .soma-module-teaching-grid>.soma-module-block p:last-child{margin-bottom:0}
+body.soma-subject #topicsAccordion .soma-module-facts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+body.soma-subject #topicsAccordion .soma-module-facts li{flex:1 1 140px;background:rgba(20,184,166,.12);border:0;border-radius:10px;padding:8px 10px;font-size:.85rem;line-height:1.35}
+body[data-theme="dark"].soma-subject #topicsAccordion .soma-module-block{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+body[data-theme="dark"].soma-subject #topicsAccordion .soma-module-block>h3,body[data-theme="dark"].soma-subject .soma-quiz-heading{color:#4de1ff}
+body[data-theme="dark"].soma-subject #topicsAccordion .soma-module-facts li{background:rgba(77,225,255,.12)}
+body.soma-subject #topicsAccordion .accordion-body>.soma-module-block{margin-block:18px}
+@media(max-width:767.98px){.soma-module-teaching-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Use one quiz surface, with consistent choices and feedback for old/new lessons. */
+body.soma-subject #topicsAccordion .soma-module-block>.soma-lesson-quiz{margin:0;padding:0;border:0;border-radius:0;background:transparent}
+body.soma-subject #topicsAccordion .soma-lesson-quiz>.soma-quiz-heading,
+body.soma-subject #topicsAccordion .soma-lesson-quiz>h5{font-size:.95rem;font-weight:700;line-height:1.5;margin:0 0 12px;color:var(--primary,#4361ee)}
+body[data-theme="dark"].soma-subject #topicsAccordion .soma-lesson-quiz>.soma-quiz-heading,
+body[data-theme="dark"].soma-subject #topicsAccordion .soma-lesson-quiz>h5{color:#4de1ff}
+body.soma-subject #topicsAccordion .soma-quiz-question{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:0 0 14px;min-width:0}
+body.soma-subject #topicsAccordion .soma-quiz-question>legend,
+body.soma-subject #topicsAccordion .soma-quiz-question>.soma-quiz-feedback{grid-column:1/-1;width:100%;font-size:.95rem;line-height:1.6}
+body.soma-subject #topicsAccordion .soma-quiz-question>legend{font-weight:600;margin:0 0 8px}
+body.soma-subject #topicsAccordion .soma-quiz-option{margin:0;min-width:0;overflow-wrap:anywhere;border-radius:10px}
+body.soma-subject #topicsAccordion .soma-lesson-quiz>button{margin:8px 8px 0 0;min-height:44px}
+body.soma-subject #topicsAccordion .soma-module-viewer>h4{font-size:1.1rem;line-height:1.5;margin:0 0 .5rem}
+body.soma-subject #topicsAccordion .soma-module-block[data-block-type="research"] a{overflow-wrap:anywhere;text-underline-offset:3px}

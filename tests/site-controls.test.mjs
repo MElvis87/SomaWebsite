@@ -117,3 +117,15 @@ test('side placement groups the preceding notes and retains comparison viewers',
  assert.equal(body.querySelector('.soma-module-comparison').children.length,2);
  assert.ok(body.querySelector('.soma-module-viewer-centered'));
 });
+
+test('standalone and model-associated module quizzes share a heading without replacing editable questions',async()=>{
+ const quiz={type:'quiz',title:'What supports test tubes?',choices:['Rack','Funnel'],answer:0,explanation:'A rack holds the tubes.'};
+ const page=await site({settings:{},lessons:[{id:'custom-quizzes',published:true,title:'Lab',notes:[],blocks:[quiz,{type:'model',title:'Viewer',models:[{title:'Tube',src:'assets/3dmodels/Example.glb',quiz}]}]}]});
+ const forms=page.document.querySelectorAll('.soma-lesson-quiz');assert.equal(forms.length,2);
+ for(const form of forms){assert.equal(form.querySelector('.soma-quiz-heading').textContent,'❓ Check your understanding');assert.equal(form.querySelector('legend').textContent,quiz.title);assert.equal(form.querySelectorAll('.soma-quiz-heading').length,1);}
+});
+
+test('new teaching cards share an ordered grid while viewers keep their own layout',async()=>{
+ const blocks=[{type:'overview',title:'Overview',text:'Introduction'},{type:'concepts',title:'Key concepts',items:['Concept']},{type:'quick-facts',title:'Quick facts',items:['Fact']},{type:'notes',title:'Detailed notes',text:'Details'},{type:'model',title:'Explore',models:[{title:'Model',src:'assets/3dmodels/Example.glb'}]}];
+ const p=await site({settings:{},lessons:[{id:'custom-uniform',title:'Lab',published:true,notes:[],blocks}]});const body=p.document.getElementById('custom-uniform').querySelector('.accordion-body'),grid=body.querySelector('.soma-module-teaching-grid');assert.equal(grid.children.length,4);assert.deepEqual(grid.children.map(n=>n.dataset.blockType),['overview','concepts','quick-facts','notes']);assert.ok(body.querySelector('.soma-module-single'));assert.equal(grid.querySelector('soma-viewer'),null);
+});

@@ -27,6 +27,7 @@
   }
   function renderQuiz(block,key) {
     var form=element('form',undefined,'soma-lesson-quiz'),question=element('fieldset',undefined,'soma-quiz-question');
+    form.appendChild(element('h3','❓ Check your understanding','soma-quiz-heading'));
     question.dataset.answer=String(block.answer);
     question.appendChild(element('legend',block.title));
     block.choices.forEach(function(text, choice){
@@ -44,6 +45,7 @@
     var previousSection;
     lesson.blocks.forEach(function(block, index) {
       var section=element('section',undefined,'soma-note-card soma-module-block');
+      section.dataset.blockType=block.type;
       section.id=block.id||lesson.id+'-section-'+index;
       section.dataset.bookmarkable=String(block.bookmarkable!==false);
       if(block.type!=='quiz')section.appendChild(element('h3',block.title));
@@ -89,6 +91,15 @@
       }
       previousSection=section;
     });
+    // Group consecutive teaching cards without changing the admin's block order.
+    // Viewer comparison and explicit notes/viewer rows remain separate.
+    var arranged=[],run=null;
+    Array.from(body.children).forEach(function(section){
+      if(['overview','concepts','quick-facts','notes','fact'].includes(section.dataset.blockType)){
+        if(!run){run=element('div',undefined,'soma-module-teaching-grid');arranged.push(run);}run.appendChild(section);
+      }else{run=null;arranged.push(section);}
+    });
+    body.replaceChildren(...arranged);
   }
   function placeNewLesson(item, accordion, placement) {
     if (!placement) { accordion.appendChild(item); return; }

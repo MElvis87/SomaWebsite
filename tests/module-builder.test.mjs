@@ -131,3 +131,13 @@ test('block bookmarks keep stable identifiers and the administrator visibility c
  assert.equal(validateLesson({...base,blocks:[{...block,bookmarkable:true}]}).blocks[0].bookmarkable,true);
  assert.throws(()=>validateLesson({...base,blocks:[{...block,id:'bad#id'}]}),/identifier/);
 });
+
+for(const page of [...new Set(catalog.map(lesson=>lesson.page))]){
+ test(page+' legacy quizzes expose explanations, correct answers and choice text to the builder',async()=>{
+  const html=await readFile(page,'utf8');
+  const questions=[...html.matchAll(/<div\b[^>]*class="qz-q"[^>]*>/g)];assert.ok(questions.length>0);
+  for(const [tag] of questions){assert.match(tag,/data-ex="[^"]+"/);assert.match(tag,/data-author-field="explanation"/);assert.match(tag,/data-author-key="[^"]+"/);}
+  const options=[...html.matchAll(/<button\b[^>]*class="qz-o"[^>]*>[\s\S]*?<\/button>/g)];assert.ok(options.length>0);
+  for(const [option] of options){assert.match(option,/data-c="[01]"/);assert.match(option,/data-author-field="legacy-answer"/);assert.match(option,/data-author-field="text"[^>]*>[^<]+/);}
+ });
+}
