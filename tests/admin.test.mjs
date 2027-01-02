@@ -76,13 +76,13 @@ test('lesson and model edits can be published, hidden and restored without accep
     const catalog=await f.api('admin/content','GET',null,token);assert.ok(catalog.data.lessons.length>100);
     const lesson={key:'3dgeo.html#custom-mountains',title:'Mountain inquiry',notes:['Folded mountains form through deformation and uplift.'],modelSrc:'assets/3dmodels/Mountain.glb',poster:'assets/images/mountain.webp',published:true};
     assert.equal((await f.api('admin/content','PUT',lesson,token)).status,200);
-    const config=await f.api('site/config?page=3dgeo.html');assert.equal(config.data.lessons[0].title,lesson.title);
+    const config=await f.api('site/config?page=3dgeo.html');assert.equal(config.data.lessons.find(l=>l.key===lesson.key).title,lesson.title);
     assert.ok(retrieve('Mountain inquiry','3dcomp.html',[],config.data.lessons).some(entry=>entry.url===lesson.key));
     assert.equal((await f.api('admin/content','PUT',{...lesson,modelSrc:'javascript:alert(1)'},token)).status,400);
     await f.api('admin/content','PUT',{...lesson,published:false},token);const hidden=(await f.api('site/config?page=3dgeo.html')).data.lessons;
-    assert.equal(hidden[0].notes,undefined);assert.equal(hidden[0].modelSrc,undefined);
+    assert.equal(hidden.find(l=>l.key===lesson.key).notes,undefined);assert.equal(hidden.find(l=>l.key===lesson.key).modelSrc,undefined);
     assert.ok(!retrieve('Mountain inquiry','3dcomp.html',[],hidden).some(entry=>entry.url===lesson.key));
-    await f.api('admin/content','DELETE',{key:lesson.key},token);assert.equal((await f.api('site/config?page=3dgeo.html')).data.lessons.length,0);
+    await f.api('admin/content','DELETE',{key:lesson.key},token);assert.ok(!(await f.api('site/config?page=3dgeo.html')).data.lessons.some(l=>l.key===lesson.key));
   }finally{f.sqlite.close();}
 });
 
