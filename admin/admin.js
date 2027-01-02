@@ -543,7 +543,7 @@
     }
     function add(block, expanded){
       block.id=block.id||'block-'+crypto.randomUUID();
-      var labels={overview:'Overview','quick-facts':'Quick facts',concepts:'Key concepts',notes:'Detailed notes',research:'Research links',fact:'Fun fact',model:'Single viewer',comparison:'Side by side',grid:'Model grid',quiz:'Quiz question'};
+      var labels={overview:'Overview','quick-facts':'Quick facts',concepts:'Key concepts',notes:'Detailed notes',research:'Research links',fact:'Fun fact',model:'Single viewer',comparison:'Side by side',grid:'Model grid',atom:'Atomic element explorer',quiz:'Quiz question'};
       var card=node('article',undefined,'module-block-editor');
       var name=labels[block.type],row=makeStackRow(card,list,name,expanded,dirty);
       var panel=row.panel,toggle=row.toggle;
@@ -570,6 +570,8 @@
         (block.links||[{}]).forEach(addLink);
         panel.appendChild(button('Add research link',function(){if(links.children.length<12){addLink({});dirty();}}));
         card.readModuleBlock=function(){return {type:'research',title:title.value,links:Array.from(links.children,function(row){return row.readModuleLink();})};};
+      }else if(block.type==='atom'){
+        var atomic=field(panel,'Starting atomic number (1–20)',block.element||1),atomNotes=field(panel,'Teaching notes',block.notes||'',true),switchLabel=node('label',undefined,'check'),switcher=node('input');atomic.type='number';atomic.min='1';atomic.max='20';switcher.type='checkbox';switcher.checked=block.allowSelection!==false;switchLabel.append(switcher,node('span','Allow learners to switch elements'));panel.appendChild(switchLabel);guide(panel,'Reusable simplified shell model. No uploaded file needed. Built-in element facts and isotope counts are reference data; your heading and teaching notes are editable here.');card.readModuleBlock=function(){return {type:'atom',title:title.value,element:Number(atomic.value),allowSelection:switcher.checked,notes:atomNotes.value};};
       }else if(block.type==='quiz'){
         var choices=field(panel,'Choices, one per line',(block.choices||[]).join('\n'),true),answer=field(panel,'Correct choice number',(block.answer??0)+1),explanation=field(panel,'Answer explanation',block.explanation,true);
         answer.type='number';answer.min='1';answer.max='5';

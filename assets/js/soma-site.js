@@ -60,6 +60,8 @@
           var item=element('li'),link=element('a',entry.label);
           link.href=entry.url;link.target='_blank';link.setAttribute('rel','noopener noreferrer');item.appendChild(link);sources.appendChild(item);
         });section.appendChild(sources);
+      } else if(block.type==='atom') {
+        var atom=element('soma-atom-viewer');atom.setAttribute('element',String(block.element));if(block.allowSelection===false)atom.setAttribute('fixed','');section.appendChild(atom);if(block.notes)section.appendChild(element('p',block.notes));
       } else if(block.type==='quiz') {
         section.appendChild(renderQuiz(block,lesson.id+'-quiz-'+index));
       } else {

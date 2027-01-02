@@ -96,4 +96,4 @@ for (const lesson of lessons) {
 const unique = [...new Map(chunks.map(chunk => [chunk.url + "|" + chunk.title, chunk])).values()];
 await writeFile("lib/soma-knowledge.mjs", "// Generated from public Soma content. Run npm run build:assistant after lesson changes.\nexport default " + JSON.stringify(unique, null, 2) + ";\n");
 console.log("Built " + unique.length + " public Soma guide entries.");
-await writeFile('lib/soma-admin-catalog.mjs','// Generated public lesson catalog. Run npm run build:assistant.\nexport default '+JSON.stringify([...new Map(catalog.map(item=>[item.key,item])).values()],null,2)+';\n');
+await writeFile('lib/soma-admin-catalog.mjs',"// Generated public lesson catalog. Run npm run build:assistant.\nimport atomLessons from './soma-atom-lessons.mjs';\nexport default [...atomLessons,..."+JSON.stringify([...new Map(catalog.map(item=>[item.key,item])).values()],null,2)+'];\n');
